@@ -10,6 +10,7 @@ export function checkHeaders(get) {
     'Permissions-Policy': (v) => v.length > 0,
     'Cross-Origin-Opener-Policy': (v) => v === 'same-origin',
     'Cross-Origin-Resource-Policy': (v) => v === 'same-origin',
+    'Cross-Origin-Embedder-Policy': (v) => v === 'require-corp' || v === 'credentialless',
   };
   for (const [name, ok] of Object.entries(must)) {
     const v = get(name);

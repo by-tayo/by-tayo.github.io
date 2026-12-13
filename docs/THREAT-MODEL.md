@@ -57,6 +57,6 @@ Independent scans of the deployed site, run 2026-12-13:
 | Mozilla HTTP Observatory | A+, score 145/100, 12 of 12 tests passed ([PDF](scans/observatory-2026-12-13.pdf)) |
 | Security Headers (securityheaders.com) | A+, all six graded headers present (Strict-Transport-Security, Content-Security-Policy, Permissions-Policy, Referrer-Policy, X-Content-Type-Options, X-Frame-Options) ([PDF](scans/securityheaders-2026-12-13.pdf)) |
 
-Not set: `Cross-Origin-Embedder-Policy`. Observatory scores it 0 (no penalty) and Security Headers lists it under upcoming headers.
+`Cross-Origin-Embedder-Policy: require-corp` was added after these scans (Observatory scored it 0 and Security Headers listed it as an upcoming header). The scans above predate it.
 
 A scan grade is a point-in-time result and says nothing about the rest of this model, such as account security or dependencies.
