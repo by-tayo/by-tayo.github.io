@@ -2,7 +2,7 @@
   // Cloudflare static-assets deploy: serves the prerendered ./dist folder.
   // public/_headers (copied into dist) is applied automatically.
   // "name" must match the project name you chose in the Cloudflare dashboard.
-  "name": "by-tayo",
+  "name": "by-tayo-github-io",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist"
