@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   // Canonical origin used for <link rel="canonical"> and og:url.
   // Set SITE_URL in the Cloudflare Pages project (Settings > Variables) once the final domain is known.
-  site: process.env.SITE_URL ?? 'https://by-tayo.vercel.app',
+  site: process.env.SITE_URL ?? 'https://by-tayo-github-io.taniaiortiz.workers.dev',
 
   // Fully prerendered: `npm run build` emits plain files into ./dist and there is no server runtime.
   output: 'static',

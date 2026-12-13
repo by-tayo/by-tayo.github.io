@@ -2,7 +2,7 @@
 
 Built with [Astro](https://astro.build) 7 (static output), strict TypeScript, Tailwind CSS v4 and content collections.
 The page ships **no client JavaScript** and makes **no external requests**.
-Live at [by-tayo.vercel.app](https://by-tayo.vercel.app).
+Live at [by-tayo-github-io.taniaiortiz.workers.dev](https://by-tayo-github-io.taniaiortiz.workers.dev).
 
 ## Commands
 
