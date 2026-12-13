@@ -3,7 +3,7 @@ import headersFile from '../../public/_headers?raw'
 import AsciiHeading from './AsciiHeading.astro'
 
 /**
- * "Privacy & performance", "Security headers" and "Delivery". The header table is read from
+ * "Privacy & performance" and "Security headers". The header table is read from
  * public/_headers at build time, so what this page says is exactly what the file sets.
  */
 const headerRows = headersFile
@@ -27,13 +27,6 @@ const why: Record<string, string> = {
   'X-XSS-Protection': 'Turns off the old browser XSS filter, which caused bugs of its own; the CSP covers this.',
 }
 
-const steps = [
-  { title: 'Local development', body: 'Content collections, Tailwind and Astro components, written in strict TypeScript.' },
-  { title: 'Public GitHub repository', body: 'Source and history are public. A push to main triggers deployment.' },
-  { title: 'Cloudflare build', body: 'npm run build prerenders everything into static files in dist/.' },
-  { title: 'Cloudflare edge over HTTPS', body: 'The files are served from the edge with the security headers above.' },
-  { title: 'Visitor browser', body: 'Receives prerendered HTML. No origin server, no scripts, no trackers.' },
-]
 ---
 
 <section id="privacy" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
@@ -95,17 +88,5 @@ const steps = [
       </table>
     </div>
 
-    <p class="mt-14 font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg)]">Delivery</p>
-    <ol class="mt-4 grid gap-3 sm:grid-cols-5">
-      {
-        steps.map((step, i) => (
-          <li class="rounded-xl border border-[var(--line)] p-4">
-            <span class="font-mono text-xs text-[var(--muted)]">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="mt-2 font-mono text-sm font-bold text-[var(--fg)]">{step.title}</h3>
-            <p class="mt-2 text-xs leading-relaxed text-[var(--muted)]">{step.body}</p>
-          </li>
-        ))
-      }
-    </ol>
   </div>
 </section>

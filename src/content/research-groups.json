@@ -6,9 +6,9 @@
     "org": "UTSA Cyber Jedis",
     "role": "Member",
     "start": "Oct 2025",
-    "end": "Present",
+    "end": "Dec 2026",
     "points": [
-      "Study nation-state advanced persistent threat (APT) tactics and the campaigns they run.",
+      "Studied nation-state advanced persistent threat (APT) tactics and the campaigns they run.",
       "Presented on APT groups to the research group."
     ]
   },
@@ -19,10 +19,10 @@
     "org": "UTSA Cyber Jedis",
     "role": "Member",
     "start": "Oct 2025",
-    "end": "Present",
+    "end": "Dec 2026",
     "points": [
-      "Work through adversary tactics, techniques, and procedures (TTPs) and indicators of compromise (IOCs), mapped against MITRE ATT&CK.",
-      "Run TryHackMe and Hack The Box labs with the group to practice hunting techniques hands-on."
+      "Worked through adversary tactics, techniques, and procedures (TTPs) and indicators of compromise (IOCs), mapped against MITRE ATT&CK.",
+      "Ran TryHackMe and Hack The Box labs with the group to practice hunting techniques hands-on."
     ]
   }
 ]

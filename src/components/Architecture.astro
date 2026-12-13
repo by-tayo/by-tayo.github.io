@@ -1,0 +1,39 @@
+---
+/**
+ * "Architecture": how a change travels from the editor to the visitor's browser. It sits directly
+ * above "How this site works". Every step describes the repo and hosting as they are today.
+ */
+const steps = [
+  { title: 'Local development', body: 'Content collections, Tailwind and Astro components, written in strict TypeScript.' },
+  { title: 'Public GitHub repository', body: 'Source and history are public. A push to main triggers deployment.' },
+  { title: 'Cloudflare build', body: 'npm run build prerenders everything into static files in dist/.' },
+  { title: 'Cloudflare edge over HTTPS', body: 'The files are served from the edge with the security headers listed further down.' },
+  { title: 'Visitor browser', body: 'Receives prerendered HTML. No origin server, no scripts, no trackers.' },
+]
+---
+
+<section id="architecture" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
+  <div class="mx-auto max-w-5xl">
+    <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Delivery</p>
+    <h2 class="mt-3 font-mono text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">Architecture</h2>
+
+    <div data-reveal class="mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]">
+      <p>
+        From my editor to your browser: a push to main is built into static files and served from Cloudflare&rsquo;s
+        edge. There is no origin server and no backend at request time.
+      </p>
+    </div>
+
+    <ol class="mt-10 grid gap-3 sm:grid-cols-5">
+      {
+        steps.map((step, i) => (
+          <li class="rounded-xl border border-[var(--line)] p-4">
+            <span class="font-mono text-xs text-[var(--muted)]">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-2 font-mono text-sm font-bold text-[var(--fg)]">{step.title}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-[var(--muted)]">{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
