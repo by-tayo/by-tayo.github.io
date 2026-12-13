@@ -51,7 +51,7 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - The deployed site sends the headers listed in `public/_headers` and documents them on the page under "How this site works" and "Privacy & performance".
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what could go wrong, the control for each risk, and what is still open.
 - Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Both are pinned to exact commit hashes.
-- Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (145/100) and Security Headers A+. The saved reports are in [docs/scans](docs/scans).
+- Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
 
 ## Known gaps and what's next
 

@@ -50,13 +50,13 @@ Automated (GitHub Actions, both passing as of 2026-12-13):
 - **Security checks:** rebuilds the site and inspects the output (no scripts, no external requests, header rules, `security.txt` expiry).
 - **Live site check:** fetches the deployed site and applies the same header rules to the real response.
 
-Independent scans of the deployed site, run 2026-12-13:
+Independent scans of the deployed site, run 2026-12-13, before and after adding `Cross-Origin-Embedder-Policy: require-corp`:
 
-| Scanner | Result |
-| --- | --- |
-| Mozilla HTTP Observatory | A+, score 145/100, 12 of 12 tests passed ([PDF](scans/observatory-2026-12-13.pdf)) |
-| Security Headers (securityheaders.com) | A+, all six graded headers present (Strict-Transport-Security, Content-Security-Policy, Permissions-Policy, Referrer-Policy, X-Content-Type-Options, X-Frame-Options) ([PDF](scans/securityheaders-2026-12-13.pdf)) |
+| Scanner | Before COEP | After COEP |
+| --- | --- | --- |
+| Mozilla HTTP Observatory | A+, 145/100, 12 of 12 tests ([PDF](scans/mozilla-observatory-before-coep.pdf)) | A+, 155/100, 12 of 12 tests. The COEP test scored +10 ([PDF](scans/mozilla-observatory-after-coep.pdf)) |
+| Security Headers | A+, six graded headers present ([PDF](scans/security-headers-before-coep.pdf)) | A+, same six headers. COEP is no longer listed as an upcoming header ([PDF](scans/security-headers-after-coep.pdf)) |
 
-`Cross-Origin-Embedder-Policy: require-corp` was added after these scans (Observatory scored it 0 and Security Headers listed it as an upcoming header). The scans above predate it.
+The six graded headers on Security Headers are Strict-Transport-Security, Content-Security-Policy, Permissions-Policy, Referrer-Policy, X-Content-Type-Options and X-Frame-Options.
 
 A scan grade is a point-in-time result and says nothing about the rest of this model, such as account security or dependencies.
