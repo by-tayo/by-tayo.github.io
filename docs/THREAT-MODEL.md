@@ -33,7 +33,7 @@ Static Astro site, zero client-side JavaScript, no backend, no forms, no databas
 | 5 | Downgrade or man-in-the-middle on the connection | 3 | HSTS (one year, `includeSubDomains`, `preload`), `upgrade-insecure-requests` | `preload` only makes a domain eligible. A `workers.dev` subdomain cannot be on the preload list. |
 | 6 | Secrets committed to the public repo | 1 | Secret scanning and push protection on. History (44 commits at the time) scanned with no secrets found. | Low |
 | 7 | Third-party tracking or data leakage from the page | 3 | No external requests, no cookies, self-hosted fonts, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy` | Cloudflare still sees normal request logs. |
-| 8 | Header or CSP regression after an edit | 1, 2 | Checked by hand after changes | **Open:** no automated check yet. Planned CI tests. |
+| 8 | Header or CSP regression after an edit | 1, 2 | `scripts/security-check.mjs` runs in CI on every push and fails on any script, external request, missing or weakened header, or expired `security.txt`. `scripts/live-check.mjs` checks the deployed site's real headers after each push and daily. | Low. The checks only cover the rules written into them. |
 | 9 | Unreviewed change reaches production | 1 | CodeQL runs on pushes | **Open:** I push straight to `main`. Decide whether to require pull requests. |
 | 10 | A researcher finds a flaw and has no safe way to report it | n/a | `SECURITY.md`, `/.well-known/security.txt`, GitHub private vulnerability reporting | `security.txt` expires 2027-06-13 and must be renewed. |
 
@@ -45,5 +45,16 @@ Static Astro site, zero client-side JavaScript, no backend, no forms, no databas
 
 ## Verification
 
-- Response headers were checked in the browser's DevTools on the live Cloudflare URL.
-- Planned: automated header and no-script checks in CI, plus independent scans (Mozilla Observatory, Security Headers). Results will be recorded here once run.
+Automated (GitHub Actions, both passing as of 2026-12-13):
+
+- **Security checks:** rebuilds the site and inspects the output (no scripts, no external requests, header rules, `security.txt` expiry).
+- **Live site check:** fetches the deployed site and applies the same header rules to the real response.
+
+Independent scans of the deployed site, run 2026-12-13:
+
+| Scanner | Result |
+| --- | --- |
+| Mozilla HTTP Observatory | A+, score 145/100, 12 of 12 tests passed |
+| Security Headers (securityheaders.com) | A+, all six graded headers present (Strict-Transport-Security, Content-Security-Policy, Permissions-Policy, Referrer-Policy, X-Content-Type-Options, X-Frame-Options) |
+
+A scan grade is a point-in-time result and says nothing about the rest of this model, such as account security or dependencies.
