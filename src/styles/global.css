@@ -1,35 +1,73 @@
 @import 'tailwindcss';
 
-/* class-based dark mode (Tailwind v4) */
-@custom-variant dark (&:where(.dark, .dark *));
+/* ------------------------------------------------------------------ */
+/*  Fonts: self-hosted (npm packages, bundled and hashed by Vite).     */
+/*  Nothing is loaded from Google Fonts or any other third party.      */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
 
-/* ------------------------------------------------------------------ */
-/*  Theme tokens — black / white / gray only                           */
-/* ------------------------------------------------------------------ */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Theme tokens: black / white / gray only                            */
+/*                                                                     */
+/*  No JavaScript. The theme follows the visitor's system setting, and */
+/*  the sun switch (a hidden checkbox + label in Base.astro) flips it  */
+/*  to the opposite using :has(). The choice is not remembered between */
+/*  visits, which would need JS or cookies.                            */
+/*  --theme-light is 1 in light mode and 0 in dark mode; it drives     */
+/*  the switch animation and the topo texture blend.                   */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+  --theme-light: 0;
+  --topo-blend: screen;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --theme-light: 1;
+    --topo-blend: multiply;
+  }
+}
+:root:has(#theme-toggle:checked) {
+  color-scheme: light;
+  --theme-light: 1;
+  --topo-blend: multiply;
+}
+@media (prefers-color-scheme: light) {
+  :root:has(#theme-toggle:checked) {
+    color-scheme: dark;
+    --theme-light: 0;
+    --topo-blend: screen;
+  }
 }
 
 :root {
-  --bg: #ffffff;
-  --fg: #18181b;
-  --muted: #52525b;
-  --line: rgba(0, 0, 0, 0.1);
-  --line-strong: rgba(0, 0, 0, 0.22);
-  --grid: rgba(0, 0, 0, 0.05);
-  color-scheme: light;
-}
-
-.dark {
-  --bg: #0a0a0a;
-  --fg: #f4f4f5;
-  --muted: #a1a1aa;
-  --line: rgba(255, 255, 255, 0.1);
-  --line-strong: rgba(255, 255, 255, 0.24);
-  --grid: rgba(255, 255, 255, 0.045);
-  color-scheme: dark;
+  --bg: light-dark(#ffffff, #0a0a0a);
+  --fg: light-dark(#18181b, #f4f4f5);
+  --muted: light-dark(#52525b, #a1a1aa);
+  --line: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+  --line-strong: light-dark(rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.24));
+  --grid: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.045));
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -41,7 +79,9 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
 }
 
 ::selection {
@@ -66,18 +106,49 @@ section[id] {
   scroll-margin-top: 5.5rem;
 }
 
-/* custom cursor: hide the native one on fine pointers once JS is active */
-@media (pointer: fine) {
-  .has-cursor,
-  .has-cursor a,
-  .has-cursor button,
-  .has-cursor [role='switch'],
-  .has-cursor input,
-  .has-cursor textarea,
-  .has-cursor label,
-  .has-cursor summary {
-    cursor: none;
-  }
+/* ------------------------------------------------------------------ */
+/*  Sun theme switch (pure CSS)                                        */
+/* ------------------------------------------------------------------ */
+.theme-switch {
+  position: fixed;
+  right: 1rem;
+  top: 1rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  width: 4rem;
+  height: 2.25rem;
+  padding: 0 0.25rem;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.theme-input:focus-visible + .theme-switch {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.theme-knob {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--fg);
+  /* 0 in dark (knob left), 1.75rem in light (knob right) */
+  translate: calc(var(--theme-light) * 1.75rem) 0;
+  transition: translate 0.25s var(--ease-out-expo);
+}
+.theme-sun-ray {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--theme-light));
+  opacity: var(--theme-light);
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
 }
 
 /* ================================================================== */
@@ -93,54 +164,56 @@ section[id] {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 40%, transparent 100%);
 }
 
-/* topographic line image — drop the file at /public/topo.png */
+/* topographic line image (src/assets/topo.png, bundled and hashed) */
 .hero-topo {
-  background-image: url('/topo.png');
+  background-image: url('../assets/topo.png');
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
-  opacity: 0.2;
-  mix-blend-mode: multiply;
+  opacity: calc(0.3 - 0.1 * var(--theme-light));
+  mix-blend-mode: var(--topo-blend);
+  filter: invert(calc(1 - var(--theme-light)));
   -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 45%, #000 58%, transparent 100%);
   mask-image: radial-gradient(ellipse 92% 88% at 50% 45%, #000 58%, transparent 100%);
 }
-.dark .hero-topo {
-  filter: invert(1);
-  mix-blend-mode: screen;
-  opacity: 0.3;
-}
 
-/* same image as a small texture behind the photo frame */
-.topo-tile {
-  background-image: url('/topo.png');
-  background-position: center;
-  background-size: cover;
-  mix-blend-mode: multiply;
-}
-.dark .topo-tile {
-  filter: invert(1);
-  mix-blend-mode: screen;
-}
-
-/* ASCII-art name -------------------------------------------------- */
+/* ASCII-art headings (pre-rendered at build time, see src/lib/ascii.ts) ------ */
 .ascii-name {
   position: relative;
   z-index: 1;
   line-height: 0;
+  container-type: inline-size;
 }
 .ascii-pre {
-  margin: 0;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 11px;
-  line-height: 11px;
+  /* --cols is the character grid width. The type is sized so the whole grid fits the container
+     (a monospace character is 0.6em wide) and never grows past 11px. */
+  font-size: min(11px, calc(100cqw / (var(--cols) * 0.6)));
+  width: fit-content;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+  line-height: 1;
   letter-spacing: 0;
   white-space: pre;
-  overflow: hidden;
   color: var(--fg);
   user-select: none;
   text-shadow: 0 0 20px color-mix(in srgb, var(--fg) 22%, transparent);
   animation: ascii-flicker 7s infinite;
   will-change: opacity, filter;
+}
+.ascii-cols-87 {
+  --cols: 87;
+}
+.ascii-cols-101 {
+  --cols: 101;
+}
+.ascii-cols-116 {
+  --cols: 116;
+}
+.ascii-cols-135 {
+  --cols: 135;
+}
+.ascii-cols-155 {
+  --cols: 155;
 }
 
 /* CRT-style flicker: mostly steady, with brief dips and one hard blink */
@@ -246,18 +319,6 @@ section[id] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .scroll-cue__ringtext,
-  .scroll-cue__wheel,
-  .scroll-cue__chevrons,
-  .ascii-pre {
-    animation: none !important;
-  }
-}
-
 /* ================================================================== */
 /*  TOOLS CONVEYOR BELT                                                */
 /* ================================================================== */
@@ -280,9 +341,14 @@ section[id] {
   list-style: none;
   min-width: 100%;
   animation-name: marquee-scroll;
+  animation-duration: 38s;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
+}
+/* Second row is a little slower and runs the other way (no inline styles: the CSP forbids them). */
+.marquee__viewport:nth-child(even) .marquee__track {
+  animation-duration: 47s;
 }
 
 .marquee__track--reverse {
@@ -302,7 +368,9 @@ section[id] {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--muted);
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .marquee__chip:hover {
@@ -319,45 +387,57 @@ section[id] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track {
-    animation: none !important;
-  }
-  .marquee__viewport {
-    overflow-x: auto;
-  }
-}
-
 /* ================================================================== */
-/*  SCROLL REVEAL + ENTRANCE ANIMATIONS (Astro port of framer-motion)  */
+/*  SCROLL REVEAL + ENTRANCE ANIMATIONS                                */
 /* ================================================================== */
-/* Same easing as the old framer-motion EASE constant. */
-:root {
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+/* Scroll-driven reveal. Browsers without animation-timeline just show everything,
+   so the content is always visible and no script is needed. */
+@supports (animation-timeline: view()) {
+  [data-reveal] {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  [data-reveal='right'] {
+    animation-name: reveal-right;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes reveal-right {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
 }
 
-/* Hidden state applies only when JS is running (html.js), so no-JS visitors see everything. */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.45s var(--ease-out-expo),
-    transform 0.45s var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0s);
+/* Portrait: iris reveal as it scrolls into view */
+@supports (animation-timeline: view()) {
+  .photo-iris {
+    animation: iris linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 35%;
+  }
 }
-.js [data-reveal='slow'] {
-  transition-duration: 0.6s;
-}
-.js [data-reveal='right'] {
-  transform: translateX(30px);
-  transition-duration: 0.7s;
-}
-.js [data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
+@keyframes iris {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    clip-path: circle(75% at 50% 50%);
+  }
 }
 
-/* Hero entrances (previously framer-motion `initial` → `animate`). */
+/* Hero entrances */
 .hero-title {
   animation: fade-in 0.7s var(--ease-out-expo) 0.1s both;
 }
@@ -385,14 +465,79 @@ section[id] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .js [data-reveal] {
-    transform: none !important;
-    transition: opacity 0.2s linear;
+/* ================================================================== */
+/*  EVENT DETAILS (native popover: no JavaScript)                      */
+/* ================================================================== */
+/* Each event card is a button with `popovertarget`; the browser opens the popover, closes it on
+   Escape or an outside click, and handles focus. */
+.event-dialog {
+  opacity: 0;
+  transform: translateY(20px) scale(0.97);
+  transition:
+    opacity 0.3s var(--ease-out-expo),
+    transform 0.3s var(--ease-out-expo),
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+.event-dialog:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .event-dialog:popover-open {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
   }
+}
+.event-dialog::backdrop {
+  background: rgb(0 0 0 / 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+.event-dialog:popover-open::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .event-dialog:popover-open::backdrop {
+    opacity: 0;
+  }
+}
+/* lock page scroll while a popover is open */
+body:has(:popover-open) {
+  overflow: hidden;
+}
+
+/* ================================================================== */
+/*  Reduced motion                                                     */
+/* ================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-cue__ringtext,
+  .scroll-cue__wheel,
+  .scroll-cue__chevrons,
+  .ascii-pre,
+  .marquee__track,
   .hero-title,
   .hero-cue,
-  .scroll-cue {
-    animation: none;
+  .scroll-cue,
+  [data-reveal],
+  .photo-iris {
+    animation: none !important;
+  }
+  .marquee__viewport {
+    overflow-x: auto;
+  }
+  .event-dialog,
+  .event-dialog::backdrop,
+  .theme-knob,
+  .theme-sun-ray {
+    transition: none;
   }
 }

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "utsa-cyber-jedis",
+    "order": 0,
+    "short": "UTSA",
+    "org": "UTSA Cyber Jedis",
+    "title": "Marketing Officer",
+    "start": "Aug 2025",
+    "end": "May 2026",
+    "points": [
+      "Ran the club’s presence on Instagram, LinkedIn, YouTube, and Twitch — setting up channels, photographing events, and creating content to raise awareness (579 Instagram followers).",
+      "Posted announcements for upcoming events and collaborations to the club’s 1,078-member Discord server, and shared the club’s activities and research groups with students.",
+      "Collaborated with other departments and student organizations to increase the club’s visibility.",
+      "Led 5 workshops for club members."
+    ]
+  },
+  {
+    "id": "laredo-college-ethical-hackers",
+    "order": 1,
+    "short": "LC",
+    "org": "Laredo College Ethical Hackers",
+    "title": "Marketer & Treasurer",
+    "start": "Aug 2021",
+    "end": "May 2023",
+    "points": [
+      "Led 5 hands-on workshops: Wi-Fi Pineapple, Flipper Zero, Raspberry Pi, Wireshark, and software development (Python, Git, and full-stack fundamentals).",
+      "Showed members how to build a XAMPP server for web development and web security practice.",
+      "Deployed images to 30+ college workstations over the network in preparation for incoming students.",
+      "Conducted meetings and coordinated study sessions with club members to keep engagement up.",
+      "Directed the club’s promotional video, increasing club visibility, and managed the LC Ethical Hackers Instagram (59 followers).",
+      "Provided library books to students and supported the club’s weekly podcast and Cybersecurity Awareness Month activities."
+    ]
+  }
+]

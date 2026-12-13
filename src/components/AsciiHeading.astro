@@ -1,0 +1,29 @@
+---
+import { asciiArt } from '../lib/ascii'
+
+/**
+ * Section heading as ASCII art, rendered at build time (see src/lib/ascii.ts). No JavaScript.
+ * `cols` is the width of the character grid; pick the one that matches the container's widest
+ * size (87 = max-w-xl, 101 = 2xl, 116 = 3xl, 135 = 4xl, 155 = 5xl). The CSS scales the type down
+ * to fit narrower containers. Under 640px the art is too coarse to read, so plain text shows instead.
+ * Decorative only: pair it with a real heading (sr-only) next to it.
+ */
+interface Props {
+  text: string
+  cols: 87 | 101 | 116 | 135 | 155
+  plainClass?: string
+}
+
+const { text, cols, plainClass = 'text-[clamp(1.9rem,9vw,2.6rem)]' } = Astro.props
+const art = asciiArt(text, cols)
+---
+
+<div class="ascii-name w-full" aria-hidden="true">
+  <span
+    class:list={[
+      'block text-center font-mono font-bold leading-[1.05] tracking-tight text-[var(--fg)] sm:hidden',
+      plainClass,
+    ]}>{text}</span
+  >
+  <pre class:list={['ascii-pre hidden sm:block', `ascii-cols-${cols}`]}>{art}</pre>
+</div>

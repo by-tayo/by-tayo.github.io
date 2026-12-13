@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site'
 import ScrollCue from './ScrollCue.astro'
-import AsciiName from './AsciiName'
+import AsciiHeading from './AsciiHeading.astro'
 ---
 
 <section
@@ -13,7 +13,7 @@ import AsciiName from './AsciiName'
 
   <h1 class="hero-title relative z-10 w-full max-w-5xl">
     <span class="sr-only">{site.name} — {site.role}</span>
-    <AsciiName client:load text={site.name} plainClassName="text-[clamp(2.6rem,14vw,4rem)]" />
+    <AsciiHeading text={site.name} cols={155} plainClass="text-[clamp(2.6rem,14vw,4rem)]" />
   </h1>
 
   <div class="hero-cue absolute bottom-6 right-6 z-10 sm:bottom-10 sm:right-10">

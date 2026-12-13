@@ -1,31 +1,34 @@
 ---
 import { site } from '../data/site'
-import AsciiName from './AsciiName'
-import ContactForm from './ContactForm'
-import { BoxIcon, FlagIcon, GitHubIcon, LinkedInIcon, MailIcon, MapPinIcon } from './icons'
+import AsciiHeading from './AsciiHeading.astro'
+import Icon from './Icon.astro'
+import type { IconName } from '../lib/icons'
 
-type Row = { Icon: (p: { className?: string }) => unknown; label: string; href?: string }
+type Row = { icon: IconName; label: string; href?: string | undefined }
 
 const primary: Row[] = [
-  { Icon: MailIcon, label: site.email, href: `mailto:${site.email}` },
-  { Icon: MapPinIcon, label: site.location },
+  { icon: 'mail', label: site.email, href: `mailto:${site.email}` },
+  { icon: 'map-pin', label: site.location },
 ]
+const hackthebox: string = site.socials.hackthebox
 const social: Row[] = [
-  { Icon: GitHubIcon, label: 'GitHub', href: site.socials.github },
-  { Icon: LinkedInIcon, label: 'LinkedIn', href: site.socials.linkedin },
-  { Icon: FlagIcon, label: 'TryHackMe', href: site.socials.tryhackme },
+  { icon: 'github', label: 'GitHub', href: site.socials.github },
+  { icon: 'linkedin', label: 'LinkedIn', href: site.socials.linkedin },
+  { icon: 'flag', label: 'TryHackMe', href: site.socials.tryhackme },
   // Hack The Box stays hidden until a profile link is added in src/data/site.ts.
-  { Icon: BoxIcon, label: 'Hack The Box', href: (site.socials.hackthebox as string) || undefined },
-].filter((r) => r.label !== 'Hack The Box' || r.href)
+  ...(hackthebox ? [{ icon: 'box', label: 'Hack The Box', href: hackthebox } satisfies Row] : []),
+]
 
 const isExternal = (href: string) => href.startsWith('http')
+const FIELD =
+  'w-full rounded-lg border border-[var(--line)] bg-transparent px-3.5 py-2.5 text-sm text-[var(--fg)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--fg)]'
 ---
 
 <section id="contact" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
   <div class="mx-auto max-w-5xl">
     <h2 class="sr-only">Contact</h2>
     <div aria-hidden="true" class="mx-auto w-full max-w-xs sm:max-w-xl md:max-w-2xl">
-      <AsciiName client:visible={{ rootMargin: '300px' }} text="Contact" charPx={11} />
+      <AsciiHeading text="Contact" cols={101} />
     </div>
 
     <div data-reveal="slow" class="mt-12 grid gap-12 sm:grid-cols-2 sm:gap-12 md:gap-16">
@@ -41,7 +44,7 @@ const isExternal = (href: string) => href.startsWith('http')
             { rows: social, cls: 'mt-6 flex flex-wrap gap-x-8 gap-y-3' },
           ].map(({ rows, cls }) => (
             <ul class={cls}>
-              {rows.map(({ Icon, label, href }) => (
+              {rows.map(({ icon, label, href }) => (
                 <li>
                   {href ? (
                     <a
@@ -51,14 +54,14 @@ const isExternal = (href: string) => href.startsWith('http')
                       class="flex items-center gap-3 text-[var(--muted)] transition hover:text-[var(--fg)]"
                     >
                       <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--line)]">
-                        <Icon className="h-4 w-4" />
+                        <Icon name={icon} class="h-4 w-4" />
                       </span>
                       <span class="text-sm">{label}</span>
                     </a>
                   ) : (
                     <span class="flex items-center gap-3 text-[var(--muted)]">
                       <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--line)]">
-                        <Icon className="h-4 w-4" />
+                        <Icon name={icon} class="h-4 w-4" />
                       </span>
                       <span class="text-sm">{label}</span>
                     </span>
@@ -68,25 +71,20 @@ const isExternal = (href: string) => href.startsWith('http')
             </ul>
           ))
         }
-
-        <a
-          href={site.socials.tryhackme}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="mt-6 inline-block rounded-lg transition hover:opacity-85"
-        >
-          <img
-            src={site.tryhackmeBadge}
-            alt="TryHackMe profile badge for bytayo: level, rank, streak, badges and rooms completed"
-            width="329"
-            height="88"
-            loading="lazy"
-            class="h-auto w-full max-w-[329px] rounded-lg"
-          />
-        </a>
       </div>
 
-      <ContactForm client:visible={{ rootMargin: '200px' }} />
+      <!-- No JavaScript and no backend: submitting hands the subject and message to the visitor's own mail app. -->
+      <form action={`mailto:${site.email}`} method="get" enctype="text/plain" class="space-y-3">
+        <input name="subject" aria-label="Subject" placeholder="Subject" class={FIELD} />
+        <textarea name="body" required rows={5} aria-label="Message" placeholder="Message" class:list={[FIELD, 'resize-y']}
+        ></textarea>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-[var(--fg)] px-5 py-3 text-sm font-semibold text-[var(--bg)] transition hover:opacity-85"
+        >
+          Send Message
+        </button>
+      </form>
     </div>
   </div>
 </section>

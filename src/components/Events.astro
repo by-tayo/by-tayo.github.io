@@ -1,0 +1,110 @@
+---
+import { getOrdered } from '../lib/collections'
+import AsciiHeading from './AsciiHeading.astro'
+
+/**
+ * Events list. Each row opens its details in a native popover (popovertarget): the browser handles
+ * open, close, Escape, outside-click and focus, so no JavaScript is needed.
+ */
+const events = await getOrdered('events')
+---
+
+<section id="events" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
+  <div class="mx-auto max-w-5xl">
+    <h2 class="sr-only">Events</h2>
+    <div aria-hidden="true" class="mx-auto w-full max-w-[15rem] sm:max-w-md md:max-w-xl">
+      <AsciiHeading text="Events" cols={87} />
+    </div>
+
+    <ol data-reveal="slow" class="mt-12 divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
+      {
+        events.map(({ id, data: ev }) => (
+          <li>
+            <button
+              type="button"
+              popovertarget={`event-${id}`}
+              class="group flex w-full cursor-pointer items-center gap-4 py-6 text-left sm:gap-6"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-mono text-base font-bold tracking-tight text-[var(--fg)] sm:text-lg">{ev.name}</h3>
+                  <span aria-hidden="true" class="text-[var(--muted)] transition group-hover:text-[var(--fg)]">
+                    +
+                  </span>
+                </div>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                  {ev.org}
+                  {ev.location ? ` · ${ev.location}` : ''}
+                </p>
+              </div>
+              <span class="shrink-0 font-mono text-xs text-[var(--muted)] sm:text-[13px]">{ev.date}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  {
+    events.map(({ id, data: ev }) => (
+      <div
+        id={`event-${id}`}
+        popover="auto"
+        aria-label={ev.name}
+        class="event-dialog m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-[var(--line-strong)] bg-[var(--bg)] p-6 text-[var(--fg)] shadow-2xl shadow-black/60 sm:p-8"
+      >
+        <button
+          type="button"
+          popovertarget={`event-${id}`}
+          popovertargetaction="hide"
+          aria-label="Close"
+          class="absolute right-4 top-4 cursor-pointer rounded-lg border border-[var(--line)] p-1.5 text-[var(--muted)] transition hover:text-[var(--fg)]"
+        >
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <p class="pr-8 font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">
+          {ev.org} · {ev.date}
+          {ev.location ? ` · ${ev.location}` : ''}
+        </p>
+        <h3 class="mt-2 font-mono text-xl font-bold tracking-tight text-[var(--fg)]">{ev.name}</h3>
+        <p class="mt-5 text-sm leading-relaxed text-[var(--muted)]">{ev.description}</p>
+
+        {ev.images && ev.images.length > 0 && (
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            {ev.images.map((src) => (
+              <img
+                src={src}
+                alt={`${ev.name} — photo`}
+                loading="lazy"
+                class="aspect-square w-full rounded-lg border border-[var(--line)] bg-[var(--fg)]/[0.04] object-contain p-1"
+              />
+            ))}
+          </div>
+        )}
+
+        {[
+          { title: 'Highlights', items: ev.highlights },
+          { title: 'Results', items: ev.results },
+        ].map(
+          ({ title, items }) =>
+            items.length > 0 && (
+              <>
+                <p class="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg)]">{title}</p>
+                <ul class="mt-2 space-y-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                  {items.map((item) => (
+                    <li class="flex gap-2">
+                      <span class="text-[var(--fg)]">&ndash;</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ),
+        )}
+      </div>
+    ))
+  }
+</section>

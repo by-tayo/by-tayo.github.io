@@ -1,0 +1,28 @@
+[
+  {
+    "id": "cyber-warfare-research-group",
+    "order": 0,
+    "name": "Cyber Warfare Research Group",
+    "org": "UTSA Cyber Jedis",
+    "role": "Member",
+    "start": "Oct 2025",
+    "end": "Present",
+    "points": [
+      "Study nation-state advanced persistent threat (APT) tactics and the campaigns they run.",
+      "Presented on APT groups to the research group."
+    ]
+  },
+  {
+    "id": "threat-hunting-and-intelligence-research-group",
+    "order": 1,
+    "name": "Threat Hunting and Intelligence Research Group",
+    "org": "UTSA Cyber Jedis",
+    "role": "Member",
+    "start": "Oct 2025",
+    "end": "Present",
+    "points": [
+      "Work through adversary tactics, techniques, and procedures (TTPs) and indicators of compromise (IOCs), mapped against MITRE ATT&CK.",
+      "Run TryHackMe and Hack The Box labs with the group to practice hunting techniques hands-on."
+    ]
+  }
+]

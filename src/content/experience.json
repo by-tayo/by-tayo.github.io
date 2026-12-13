@@ -1,0 +1,92 @@
+[
+  {
+    "id": "txdot-cybersecurity-analyst-intern-0",
+    "order": 0,
+    "short": "TXDOT",
+    "company": "Texas Department of Transportation",
+    "title": "Cybersecurity Analyst Intern",
+    "start": "Sept 2026",
+    "end": "Present"
+  },
+  {
+    "id": "pypl-cybersecurity-engineer-intern-1",
+    "order": 1,
+    "short": "PYPL",
+    "company": "PayPal",
+    "title": "Cybersecurity Engineer Intern",
+    "start": "Jun 2026",
+    "end": "Sept 2026"
+  },
+  {
+    "id": "cpse-it-technician-intern-2",
+    "order": 2,
+    "short": "CPSE",
+    "company": "CPS Energy",
+    "title": "IT Technician Intern",
+    "start": "Jan 2026",
+    "end": "May 2026"
+  },
+  {
+    "id": "heb-network-engineering-intern-3",
+    "order": 3,
+    "short": "HEB",
+    "company": "H-E-B, Inc.",
+    "title": "Network Engineering Intern",
+    "start": "May 2025",
+    "end": "Aug 2025"
+  },
+  {
+    "id": "ibc-aml-analyst-4",
+    "order": 4,
+    "short": "IBC",
+    "company": "IBC Bank",
+    "title": "AML Analyst",
+    "start": "Mar 2024",
+    "end": "Aug 2024"
+  },
+  {
+    "id": "ut-geospatial-data-analyst-intern-5",
+    "order": 5,
+    "short": "UT",
+    "company": "University of Texas at Austin",
+    "title": "Geospatial Data Analyst Intern",
+    "start": "Jun 2023",
+    "end": "Aug 2023"
+  },
+  {
+    "id": "lc-information-technology-help-desk-6",
+    "order": 6,
+    "short": "LC",
+    "company": "Laredo College",
+    "title": "Information Technology Help Desk",
+    "start": "Jan 2023",
+    "end": "May 2023"
+  },
+  {
+    "id": "tamuk-aerospace-engineer-intern-7",
+    "order": 7,
+    "short": "TAMUK",
+    "company": "Texas A&M University–Kingsville",
+    "title": "Aerospace Engineer Intern",
+    "start": "May 2022",
+    "end": "Aug 2022"
+  },
+  {
+    "id": "tamuk-data-analyst-intern-8",
+    "order": 8,
+    "short": "TAMUK",
+    "company": "Texas A&M University–Kingsville",
+    "title": "Data Analyst Intern",
+    "start": "May 2022",
+    "end": "Aug 2022"
+  },
+  {
+    "id": "lc-leaps-student-undergraduate-researcher-9",
+    "order": 9,
+    "short": "LC",
+    "company": "Laredo College",
+    "title": "LEAPS Student Undergraduate Researcher",
+    "start": "Jan 2021",
+    "end": "May 2022"
+  }
+]

@@ -1,0 +1,18 @@
+# Security headers, applied by Cloudflare Pages at the edge (Netlify reads this format too).
+# GitHub Pages and `npm run preview` do NOT apply this file.
+#
+# The site ships no JavaScript, so the policy has no script-src or connect-src: with
+# default-src 'none' they fall back to 'none', i.e. scripts and network requests are blocked.
+# Stylesheets, fonts and images are all same-origin files (see astro.config.mjs).
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action mailto:; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Build output is content-hashed, so it can be cached for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

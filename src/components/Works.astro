@@ -1,19 +1,21 @@
 ---
-import { projects } from '../data/site'
-import AsciiName from './AsciiName'
+import { getOrdered } from '../lib/collections'
+import AsciiHeading from './AsciiHeading.astro'
+
+const projects = (await getOrdered('projects')).map((e) => e.data)
 ---
 
 <section id="works" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
   <div class="mx-auto max-w-5xl">
     <h2 class="sr-only">Selected works</h2>
     <div aria-hidden="true" class="mx-auto w-full max-w-[17rem] sm:max-w-md md:max-w-xl">
-      <AsciiName client:visible={{ rootMargin: '300px' }} text="Works" charPx={11} />
+      <AsciiHeading text="Works" cols={87} />
     </div>
 
     <ol class="mt-12 divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
       {
         projects.map((project, i) => (
-          <li data-reveal style={`--reveal-delay: ${Math.min(i, 4) * 0.05}s`} class="py-9 sm:py-10">
+          <li data-reveal class="py-9 sm:py-10">
             <div class="flex items-start justify-between gap-4">
               <h3 class="font-mono text-lg font-bold tracking-tight text-[var(--fg)] sm:text-xl">
                 {project.title}
