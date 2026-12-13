@@ -1,0 +1,27 @@
+name: Security checks
+
+# Rebuilds the site and fails if it breaks a promise made on the Privacy page:
+# no scripts, no external requests, strict headers, CSP not weakened, security.txt not expired.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 13 * * 1' # weekly, so an expiring security.txt is noticed
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/security-check.mjs
