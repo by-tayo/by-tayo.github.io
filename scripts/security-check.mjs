@@ -2,6 +2,7 @@
 // Fails (exit 1) if the build breaks any promise made on the Privacy page.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { checkHeaders } from './header-rules.mjs';
 
 const DIST = 'dist';
 const failures = [];
@@ -64,31 +65,7 @@ if (!existsSync(hdrPath)) {
 } else {
   const hdr = readFileSync(hdrPath, 'utf8');
   const get = (name) => hdr.match(new RegExp(`^\\s+${name}:\\s*(.+)$`, 'im'))?.[1].trim();
-  const must = {
-    'Strict-Transport-Security': (v) => /max-age=(\d+)/.test(v) && Number(v.match(/max-age=(\d+)/)[1]) >= 31536000,
-    'X-Content-Type-Options': (v) => v.toLowerCase() === 'nosniff',
-    'X-Frame-Options': (v) => v.toUpperCase() === 'DENY',
-    'Referrer-Policy': (v) => v.length > 0,
-    'Permissions-Policy': (v) => v.length > 0,
-    'Cross-Origin-Opener-Policy': (v) => v === 'same-origin',
-    'Cross-Origin-Resource-Policy': (v) => v === 'same-origin',
-  };
-  for (const [name, ok] of Object.entries(must)) {
-    const v = get(name);
-    if (!v) fail(`missing header: ${name}`);
-    else if (!ok(v)) fail(`weak header value: ${name}: ${v}`);
-  }
-  const csp = get('Content-Security-Policy');
-  if (!csp) fail('missing header: Content-Security-Policy');
-  else {
-    if (!/(^|;\s*)default-src 'none'/.test(csp)) fail("CSP must start from default-src 'none'");
-    if (/unsafe-inline|unsafe-eval/.test(csp)) fail('CSP allows unsafe-inline or unsafe-eval');
-    if (/script-src|connect-src/.test(csp)) fail('CSP allows scripts or connections (site ships none)');
-    if (/(^|[\s;])\*([\s;]|$)|https?:/.test(csp)) fail('CSP contains a wildcard or external origin');
-    for (const d of ["frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"]) {
-      if (!csp.includes(d)) fail(`CSP missing directive: ${d}`);
-    }
-  }
+  for (const m of checkHeaders(get)) fail(m);
 }
 
 // 5. security.txt present and not expired.
