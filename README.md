@@ -38,4 +38,4 @@ Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<a
 | `NODE_VERSION`         | `22` (also set in `.node-version`)                                     |
 | `SITE_URL` (optional)  | Final public origin, used for canonical and og URLs, e.g. `https://example.com` |
 
-`public/_headers` is applied by Cloudflare Pages at the edge. GitHub Pages (see `.github/workflows/deploy-pages.yml`) ignores it.
+`public/_headers` is applied by Cloudflare Pages at the edge. Vercel and `npm run preview` ignore it.
