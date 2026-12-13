@@ -28,7 +28,7 @@ Live at [by-tayo-github-io.taniaiortiz.workers.dev](https://by-tayo-github-io.ta
 
 Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<audio controls>`), scroll reveals (CSS `animation-timeline: view()`) and the contact form (`mailto:`) are all plain HTML and CSS. Fonts are self-hosted from npm packages.
 
-## Deploying on Cloudflare Pages
+## Deploying on Cloudflare (Workers static assets)
 
 | Setting                | Value                                                                  |
 | ---------------------- | ---------------------------------------------------------------------- |
@@ -38,4 +38,4 @@ Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<a
 | `NODE_VERSION`         | `22` (also set in `.node-version`)                                     |
 | `SITE_URL` (optional)  | Final public origin, used for canonical and og URLs, e.g. `https://example.com` |
 
-`public/_headers` is applied by Cloudflare Pages at the edge. Vercel and `npm run preview` ignore it.
+`public/_headers` is applied by Cloudflare at the edge. Vercel and `npm run preview` ignore it.

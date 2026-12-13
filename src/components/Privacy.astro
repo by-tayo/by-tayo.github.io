@@ -30,7 +30,7 @@ const why: Record<string, string> = {
 const steps = [
   { title: 'Local development', body: 'Content collections, Tailwind and Astro components, written in strict TypeScript.' },
   { title: 'Public GitHub repository', body: 'Source and history are public. A push to main triggers deployment.' },
-  { title: 'Cloudflare Pages build', body: 'npm run build prerenders everything into static files in dist/.' },
+  { title: 'Cloudflare build', body: 'npm run build prerenders everything into static files in dist/.' },
   { title: 'Cloudflare edge over HTTPS', body: 'The files are served from the edge with the security headers above.' },
   { title: 'Visitor browser', body: 'Receives prerendered HTML. No origin server, no scripts, no trackers.' },
 ]
@@ -65,7 +65,7 @@ const steps = [
         preload lists but does not by itself add it to them.
       </p>
       <p>
-        The headers are applied by Cloudflare Pages at the edge. Running <code class="font-mono text-[var(--fg)]">npm run preview</code>
+        The headers are applied by Cloudflare at the edge. Running <code class="font-mono text-[var(--fg)]">npm run preview</code>
         locally serves the same HTML without them.
       </p>
     </div>
