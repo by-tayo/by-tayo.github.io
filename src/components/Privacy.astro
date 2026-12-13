@@ -14,6 +14,19 @@ const headerRows = headersFile
     return { name: line.slice(0, i).trim(), value: line.slice(i + 1).trim() }
   })
 
+// Plain-language reason for each header, keyed by header name. Values come from public/_headers.
+const why: Record<string, string> = {
+  'Strict-Transport-Security': 'Browsers use HTTPS only for a year, subdomains included; the domain is eligible for preload lists.',
+  'Content-Security-Policy': 'Everything is denied by default, then only same-origin styles, images, fonts and media are allowed back. No scripts run at all.',
+  'X-Content-Type-Options': 'Stops browsers guessing a file type and treating data as code.',
+  'X-Frame-Options': 'Older-browser backup for frame-ancestors: no other site can put this page in a frame.',
+  'Referrer-Policy': 'Other sites only ever see the origin, never the full page address.',
+  'Permissions-Policy': 'Opts out of powerful browser features this site never uses.',
+  'Cross-Origin-Opener-Policy': 'Cuts window links with pages from other origins.',
+  'Cross-Origin-Resource-Policy': 'Other origins cannot embed this site\u2019s files in their pages.',
+  'X-XSS-Protection': 'Turns off the old browser XSS filter, which caused bugs of its own; the CSP covers this.',
+}
+
 const steps = [
   { title: 'Local development', body: 'Content collections, Tailwind and Astro components, written in strict TypeScript.' },
   { title: 'Public GitHub repository', body: 'Source and history are public. A push to main triggers deployment.' },
@@ -65,6 +78,7 @@ const steps = [
           <tr class="border-b border-[var(--line-strong)] text-[var(--muted)]">
             <th scope="col" class="px-4 py-3 font-medium">Header</th>
             <th scope="col" class="px-4 py-3 font-medium">Value</th>
+            <th scope="col" class="px-4 py-3 font-medium">Why</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[var(--line)]">
@@ -73,6 +87,7 @@ const steps = [
               <tr class="align-top">
                 <th scope="row" class="whitespace-nowrap px-4 py-3 font-bold text-[var(--fg)]">{row.name}</th>
                 <td class="break-all px-4 py-3 text-[var(--muted)]">{row.value}</td>
+                <td class="min-w-[14rem] px-4 py-3 font-sans leading-relaxed text-[var(--muted)]">{why[row.name] ?? ''}</td>
               </tr>
             ))
           }
