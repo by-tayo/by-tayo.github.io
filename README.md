@@ -47,5 +47,24 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 ## Security
 
 - See [SECURITY.md](SECURITY.md) for how to report a vulnerability. Private vulnerability reporting is enabled on this repository.
-- Dependabot alerts and security updates, malware alerts, secret scanning with push protection, and CodeQL code scanning are enabled.
+- Dependabot alerts and security updates, malware alerts, secret scanning with push protection, and CodeQL code scanning are enabled. Two-factor authentication is on for GitHub and Cloudflare.
 - The deployed site sends the headers listed in `public/_headers` and documents them on the page under "How this site works" and "Privacy & performance".
+- [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what could go wrong, the control for each risk, and what is still open.
+- Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Both are pinned to exact commit hashes.
+- Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (145/100) and Security Headers A+. The saved reports are in [docs/scans](docs/scans).
+
+## Known gaps and what's next
+
+Open items, most important first:
+
+1. **Protect `main`.** Block force pushes and branch deletion with a ruleset. Pull requests and required checks are not required yet, because this is a solo repository.
+2. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
+3. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
+4. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
+5. **Action hashes do not update themselves.** Dependabot version updates for GitHub Actions are off. Turn them on, or re-check the pinned versions by hand now and then.
+
+Ideas, not commitments:
+
+- Re-run both scans after any header change and save the new reports.
+- Add an OpenSSF Scorecard run and a software bill of materials (SBOM).
+- Add `Cross-Origin-Embedder-Policy`-style checks for new pages if the site ever grows beyond one page.
