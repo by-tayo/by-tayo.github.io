@@ -1,12 +1,13 @@
 ---
-import { toolRows } from '../data/site'
+import { getOrdered } from '../lib/collections'
 
 /**
- * Tools conveyor belt — two rows of monospace chips scrolling in opposite
- * directions. Each row renders its list twice so the CSS translation can loop
- * seamlessly; the duplicate is hidden from screen readers. Motion pauses on
- * hover and is disabled entirely under prefers-reduced-motion (see global.css).
+ * Tools conveyor belt: two rows of monospace chips scrolling in opposite directions.
+ * Each row renders its list twice so the CSS translation can loop seamlessly; the duplicate is
+ * hidden from screen readers. Motion pauses on hover and is off under prefers-reduced-motion.
+ * Row speed differs via CSS (no inline styles; the CSP forbids them).
  */
+const rows = await getOrdered('tools')
 ---
 
 <section id="tools" aria-label="Tools and technologies" class="border-t border-[var(--line)] py-12 sm:py-16">
@@ -16,20 +17,19 @@ import { toolRows } from '../data/site'
 
   <div class="marquee mt-8 space-y-3">
     {
-      toolRows.map((row, rowIndex) => {
+      rows.map((row, rowIndex) => {
         const trackClass = ['marquee__track', rowIndex % 2 === 1 && 'marquee__track--reverse']
-        const duration = `animation-duration: ${38 + rowIndex * 9}s`
         return (
           <div class="marquee__viewport">
-            <ul class:list={trackClass} style={duration}>
-              {row.map((tool) => (
+            <ul class:list={trackClass}>
+              {row.data.items.map((tool) => (
                 <li>
                   <span class="marquee__chip">{tool}</span>
                 </li>
               ))}
             </ul>
-            <ul aria-hidden="true" class:list={trackClass} style={duration}>
-              {row.map((tool) => (
+            <ul aria-hidden="true" class:list={trackClass}>
+              {row.data.items.map((tool) => (
                 <li>
                   <span class="marquee__chip">{tool}</span>
                 </li>

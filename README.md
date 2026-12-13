@@ -1,6 +1,7 @@
 # My Portfolio Website
 
-Built with [Astro](https://astro.build), React islands for the interactive pieces, and Tailwind CSS v4.
+Built with [Astro](https://astro.build) 7 (static output), strict TypeScript, Tailwind CSS v4 and content collections.
+The page ships **no client JavaScript** and makes **no external requests**.
 Live at [by-tayo.vercel.app](https://by-tayo.vercel.app).
 
 ## Commands
@@ -10,14 +11,31 @@ Live at [by-tayo.vercel.app](https://by-tayo.vercel.app).
 | `npm install`     | Install dependencies                              |
 | `npm run dev`     | Local dev server at `localhost:4321`              |
 | `npm run build`   | Type-check (`astro check`) and build to `./dist/` |
-| `npm run preview` | Preview the production build locally              |
+| `npm run preview` | Preview the production build (without `_headers`) |
 | `npm run lint`    | Lint with oxlint                                  |
 
 ## Where things live
 
-- `src/data/site.ts`: all content (experience, projects, events, research, tools). Edit text here.
+- `src/content/*.json`: all the lists (projects, events, experience, leadership, research, certifications, tools). Edit text here. Schemas are in `src/content.config.ts`, so a typo fails the build.
+- `src/data/site.ts`: name, email, links and the music tracks.
 - `src/pages/index.astro`: page order.
-- `src/components/*.astro`: static sections, rendered to plain HTML at build time.
-- `src/components/*.tsx`: interactive React islands (ASCII name, theme toggle, cursor, photo, music player, events modal, contact form).
-- `src/styles/global.css`: theme tokens, animations, scroll reveals.
-- `public/`: résumé PDF, photos, music, images.
+- `src/components/*.astro`: sections, rendered to plain HTML at build time. ASCII headings are generated at build time by `src/lib/ascii.ts`.
+- `src/styles/global.css`: theme tokens, fonts, animations, popover styles.
+- `public/_headers`: security headers and caching rules (CSP, HSTS, ...). The "Security headers" table on the site is read from this file.
+- `public/`: résumé PDF, music, event images.
+
+## How it avoids JavaScript
+
+Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<audio controls>`), scroll reveals (CSS `animation-timeline: view()`) and the contact form (`mailto:`) are all plain HTML and CSS. Fonts are self-hosted from npm packages.
+
+## Deploying on Cloudflare Pages
+
+| Setting                | Value                                                                  |
+| ---------------------- | ---------------------------------------------------------------------- |
+| Framework preset       | Astro                                                                  |
+| Build command          | `npm run build`                                                        |
+| Build output directory | `dist`                                                                 |
+| `NODE_VERSION`         | `22` (also set in `.node-version`)                                     |
+| `SITE_URL` (optional)  | Final public origin, used for canonical and og URLs, e.g. `https://example.com` |
+
+`public/_headers` is applied by Cloudflare Pages at the edge. GitHub Pages (see `.github/workflows/deploy-pages.yml`) ignores it.

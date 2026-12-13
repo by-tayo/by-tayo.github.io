@@ -1,21 +1,22 @@
 ---
-import { leadership } from '../data/site'
-import AsciiName from './AsciiName'
+import { getOrdered } from '../lib/collections'
+import AsciiHeading from './AsciiHeading.astro'
+
+const leadership = (await getOrdered('leadership')).map((e) => e.data)
 ---
 
 <section id="leadership" class="border-t border-[var(--line)] px-5 py-20 sm:py-28">
   <div class="mx-auto max-w-5xl">
     <h2 class="sr-only">Leadership</h2>
     <div aria-hidden="true" class="mx-auto w-full max-w-xl sm:max-w-3xl md:max-w-4xl">
-      <AsciiName client:visible={{ rootMargin: '300px' }} text="Leadership" charPx={11} />
+      <AsciiHeading text="Leadership" cols={135} />
     </div>
 
     <ol class="mt-14 divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
       {
-        leadership.map((role, i) => (
+        leadership.map((role) => (
           <li
             data-reveal
-            style={`--reveal-delay: ${Math.min(i, 5) * 0.05}s`}
             class="flex items-start gap-4 py-6 sm:gap-6"
           >
             <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--line)] font-mono text-[10px] font-bold tracking-tight text-[var(--fg)]">

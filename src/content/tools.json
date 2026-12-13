@@ -1,0 +1,48 @@
+[
+  {
+    "id": "security",
+    "order": 0,
+    "items": [
+      "Microsoft Sentinel",
+      "Microsoft Defender XDR",
+      "Defender for Endpoint",
+      "Advanced Hunting",
+      "Splunk",
+      "KQL",
+      "Abnormal Security",
+      "Cisco Secure Endpoint",
+      "Cisco Secure Malware Analytics",
+      "VirusTotal",
+      "Dell Absolute",
+      "Nessus",
+      "ServiceNow",
+      "Microsoft Azure",
+      "AWS"
+    ]
+  },
+  {
+    "id": "dev",
+    "order": 1,
+    "items": [
+      "Python",
+      "PowerShell",
+      "Java",
+      "JavaScript",
+      "SQL",
+      "Git",
+      "GitLab",
+      "Azure DevOps",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "Linux",
+      "EJBCA",
+      "OpenSSL",
+      "Prometheus",
+      "Grafana",
+      "Elasticsearch",
+      "Apache Kafka",
+      "FastAPI"
+    ]
+  }
+]

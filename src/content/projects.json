@@ -1,0 +1,149 @@
+[
+  {
+    "id": "system-information-exporter",
+    "order": 0,
+    "title": "System Information Exporter",
+    "summary": "Host-level metrics exporter (FastAPI + Prometheus client) exposing CPU, memory, disk, network, process, and GPU stats — scrape-ready for Prometheus/Grafana, with Alertmanager rules and an IsolationForest anomaly detector. Runs per-device across a Tailscale VPN.",
+    "stack": [
+      "FastAPI",
+      "Prometheus",
+      "Grafana",
+      "psutil",
+      "scikit-learn",
+      "Docker",
+      "Tailscale"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/sys-exp"
+      }
+    ]
+  },
+  {
+    "id": "docker-exporter",
+    "order": 1,
+    "title": "Docker Exporter",
+    "summary": "Prometheus exporter for Docker image / container / volume / build-cache resource usage. Pairs with the System Information Exporter's Prometheus + Grafana stack.",
+    "stack": [
+      "Python",
+      "Prometheus",
+      "Docker",
+      "Grafana"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/docker-exp"
+      }
+    ]
+  },
+  {
+    "id": "ai-powered-phishing-detector",
+    "order": 2,
+    "title": "AI-Powered Phishing Detector",
+    "summary": "Full-stack phishing detection for URLs and emails: TF-IDF + Logistic Regression / Random Forest / XGBoost and a fine-tuned DistilBERT transformer, plus email header/content heuristics and OpenPhish live lookups. FastAPI API, Plotly Dash UI, AWS infrastructure via Terraform.",
+    "stack": [
+      "Python",
+      "scikit-learn",
+      "XGBoost",
+      "DistilBERT",
+      "FastAPI",
+      "Plotly Dash",
+      "Terraform",
+      "AWS"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/ai-phishing-detector"
+      }
+    ]
+  },
+  {
+    "id": "cloudhub",
+    "order": 3,
+    "title": "CloudHUB",
+    "summary": "Self-hosted private productivity workspace powered by Nextcloud on AWS EC2, reachable only over a Tailscale VPN with zero inbound ports. Bulk files live on a home TrueNAS SCALE server (ZFS, running as a Hyper-V VM) whose SMB share is mounted into Nextcloud over the same tailnet, so no ports are opened on the home network. The server is rebuildable from Terraform, a Nextcloud Assistant backed by a local Ollama model adds private AI chat and summaries, and a Python Discord bot handles file uploads, document summaries, status checks, and storage alerts.",
+    "stack": [
+      "Nextcloud",
+      "AWS EC2",
+      "Tailscale",
+      "Docker",
+      "TrueNAS SCALE",
+      "ZFS",
+      "Terraform",
+      "Ollama",
+      "Python",
+      "Discord"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/CloudHUB"
+      },
+      {
+        "label": "Build report",
+        "href": "https://github.com/by-tayo/CloudHUB/blob/main/report/CloudHUB-Build-Report.pdf"
+      }
+    ]
+  },
+  {
+    "id": "azure-soc-homelab",
+    "order": 4,
+    "title": "Azure SOC HomeLab",
+    "summary": "SIEM simulation on Microsoft Azure — a deliberately exposed honeypot VM streaming attack telemetry into a cloud SIEM, with KQL detections and geo-mapped intrusion attempts.",
+    "stack": [
+      "Microsoft Azure",
+      "Microsoft Sentinel",
+      "Log Analytics",
+      "KQL"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/azure-soclab"
+      }
+    ]
+  },
+  {
+    "id": "ad-homelab",
+    "order": 5,
+    "title": "AD HomeLab",
+    "summary": "Active Directory home lab: a Windows Server 2022 domain controller running AD DS, DNS, DHCP, and RAS/NAT, a Windows 11 domain client, and 1,000+ users provisioned via PowerShell — a base for corporate-network security simulation.",
+    "stack": [
+      "Windows Server 2022",
+      "Active Directory",
+      "PowerShell",
+      "VMware Workstation"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/ad-homelab"
+      }
+    ]
+  },
+  {
+    "id": "centralized-logging-and-monitoring-system",
+    "order": 6,
+    "title": "Centralized Logging & Monitoring System",
+    "summary": "End-to-end containerized logging pipeline — Filebeat → Kafka → Logstash → Elasticsearch → Kibana — with Nagios health monitoring, an Elasticsearch Watcher for error-rate alerting, importable Kibana dashboards, and a CI smoke test that stands the whole stack up and asserts a parsed log document.",
+    "stack": [
+      "Elasticsearch",
+      "Logstash",
+      "Kibana",
+      "Filebeat",
+      "Kafka",
+      "Nagios",
+      "Docker Compose",
+      "GitHub Actions"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/elk_stack"
+      }
+    ]
+  }
+]

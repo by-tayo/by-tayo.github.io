@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cysa",
+    "order": 0,
+    "short": "CYSA+",
+    "name": "CompTIA CySA+",
+    "issuer": "CompTIA",
+    "date": "Mar 2025"
+  },
+  {
+    "id": "sec",
+    "order": 1,
+    "short": "SEC+",
+    "name": "CompTIA Security+",
+    "issuer": "CompTIA",
+    "date": "Nov 2024"
+  }
+]
