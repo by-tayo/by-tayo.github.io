@@ -1,4 +1,4 @@
-# Security headers, applied by Cloudflare Pages at the edge (Netlify reads this format too).
+# Security headers, applied by Cloudflare (Workers static assets) at the edge (Netlify reads this format too).
 # GitHub Pages and `npm run preview` do NOT apply this file.
 #
 # The site ships no JavaScript, so the policy has no script-src or connect-src: with
