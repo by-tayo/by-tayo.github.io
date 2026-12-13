@@ -67,4 +67,3 @@ Ideas, not commitments:
 
 - Re-run both scans after any header change and save the new reports.
 - Add an OpenSSF Scorecard run and a software bill of materials (SBOM).
-- Add `Cross-Origin-Embedder-Policy`-style checks for new pages if the site ever grows beyond one page.
