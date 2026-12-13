@@ -78,7 +78,11 @@ export function asciiArt(text: string, cols: number): string {
     lines.push(line.trimEnd())
   }
 
-  const art = lines.join('\n')
+  // Trim blank rows and the shared left margin so the art centres on its real ink, not on its grid.
+  while (lines.length > 0 && lines[0]?.trim() === '') lines.shift()
+  while (lines.length > 0 && lines[lines.length - 1]?.trim() === '') lines.pop()
+  const indent = Math.min(...lines.filter((l) => l.trim() !== '').map((l) => l.length - l.trimStart().length))
+  const art = lines.map((l) => l.slice(indent)).join('\n')
   cache.set(key, art)
   return art
 }

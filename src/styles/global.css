@@ -194,6 +194,8 @@ section[id] {
   line-height: 1;
   letter-spacing: 0;
   white-space: pre;
+  /* The hero is text-center; without this each line of art is centred separately, which skews the letters. */
+  text-align: left;
   /* JetBrains Mono joins runs like === and ## into ligatures, which bends the letter shapes. */
   font-variant-ligatures: none;
   font-feature-settings: 'liga' 0, 'calt' 0;
