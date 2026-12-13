@@ -23,7 +23,7 @@
     "@fontsource/inter": "^5.3.2",
     "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/node": "^24.13.3",
+    "@types/node": "^26.6.12",
     "oxlint": "^1.79.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2"
