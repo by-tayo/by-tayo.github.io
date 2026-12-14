@@ -89,5 +89,21 @@ const why: Record<string, string> = {
       </table>
     </div>
 
+    <div data-reveal class="mt-10 max-w-3xl space-y-4 text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg)]">Checked, not just claimed</p>
+      <p>
+        On every push, GitHub Actions rebuilds the site and fails if the result contains a script, an external
+        request, a missing or weakened security header, or an expired <code class="font-mono text-[var(--fg)]">security.txt</code>.
+        A second check fetches the live site and tests the headers Cloudflare actually sends, after each deploy and
+        once a day.
+      </p>
+      <p>
+        Independent scans on 13 December 2026: Mozilla HTTP Observatory A+ (155 out of 100, 12 of 12 tests passed)
+        and Security Headers A+. The
+        <a class="underline underline-offset-4 hover:text-[var(--fg)]" href="https://github.com/by-tayo/by-tayo.github.io/blob/main/docs/THREAT-MODEL.md">threat model</a>
+        and the saved scan reports are in the public repository.
+      </p>
+    </div>
+
   </div>
 </section>
