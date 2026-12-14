@@ -7,7 +7,6 @@
   "rules": {},
   "ignorePatterns": [
     ".astro",
-    "dist",
-    "_reference"
+    "dist"
   ]
 }
