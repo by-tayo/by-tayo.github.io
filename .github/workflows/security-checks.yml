@@ -26,5 +26,6 @@ jobs:
       # Fails on high or critical advisories in shipped dependencies, and on tampered registry signatures.
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit signatures
+      - run: npm run lint
       - run: npm run build
       - run: node scripts/security-check.mjs
