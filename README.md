@@ -38,7 +38,11 @@ Cloudflare builds and deploys every push to `main` through Workers Builds. `wran
 | Build command          | `npm run build`                                                        |
 | Deploy command         | `npx wrangler deploy`                                                  |
 | `NODE_VERSION`         | `22` (also set in `.node-version`)                                     |
+| Production branch      | `main`                                                                 |
+| Builds for preview branches | Off (see below)                                                   |
 | `SITE_URL` (optional)  | Final public origin, used for canonical and og URLs, e.g. `https://example.com` |
+
+Preview builds are turned off on purpose. Cloudflare builds branches and pull requests with `npx wrangler preview`, which failed on every Dependabot branch, and the site only needs `main` built. Checks on pull requests still run in GitHub Actions.
 
 `public/_headers` is applied by Cloudflare at the edge. Vercel and `npm run preview` ignore it.
 
@@ -61,6 +65,8 @@ Open items, most important first:
 2. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
 3. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
 4. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
+
+5. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Revisit when the Astro tooling catches up.
 
 Ideas, not commitments:
 
