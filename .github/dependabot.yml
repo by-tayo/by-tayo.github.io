@@ -12,6 +12,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # TypeScript 7 breaks @astrojs/check (supports TypeScript 5 and 6 only).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The build runs on Node 22, so keep the types on the Node 24 line until that changes.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]
