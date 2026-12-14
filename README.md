@@ -53,6 +53,8 @@ There is no origin server and no backend at request time. A push to `main` is bu
 
 Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<audio controls>`), scroll reveals (CSS `animation-timeline: view()`) and the contact link (`mailto:`) are all plain HTML and CSS. Fonts are self-hosted from npm packages.
 
+The JavaScript that GitHub counts in this repository is build and CI tooling only: `astro.config.mjs` and the check scripts in `scripts/`. It runs on the build machine and in GitHub Actions and is never sent to visitors. The built site contains no `.js` files, and the Security checks workflow fails if one appears.
+
 ## Deploying on Cloudflare (Workers static assets)
 
 Cloudflare builds and deploys every push to `main` through Workers Builds. `wrangler.jsonc` points the deployment at `./dist`, and its `name` must match the Cloudflare project name.
