@@ -4,13 +4,7 @@
     "typescript",
     "oxc"
   ],
-  "rules": {
-      "warn",
-      {
-        "allowConstantExport": true
-      }
-    ]
-  },
+  "rules": {},
   "ignorePatterns": [
     ".astro",
     "dist",
