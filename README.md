@@ -85,16 +85,15 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 
 ## Known gaps and what's next
 
-Status as of 2026-12-14: the checks, scans and hardening above are done and passing, and `main` is protected by a ruleset that blocks force pushes and branch deletion.
+Status as of 2026-12-14: the checks, scans and hardening above are done and passing, and `main` is protected by a ruleset: no force pushes, no branch deletion, and every change needs a pull request with the Security checks job (`check`) passing. Required approvals are set to 0 because this is a solo repository.
 
 Open items, most important first:
 
-1. **Pull requests and required checks on `main` are not required yet.** The ruleset only blocks force pushes and deletion, because this is a solo repository. Requiring pull requests and the Security checks job is the next step if the repository gets other contributors.
-2. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
-3. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
-4. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
+1. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
+2. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
+3. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
 
-5. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
+4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 
 Ideas, not commitments:
 

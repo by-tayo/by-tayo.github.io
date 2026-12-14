@@ -34,7 +34,7 @@ Static Astro site, zero client-side JavaScript, no backend, no forms, no databas
 | 6 | Secrets committed to the public repo | 1 | Secret scanning and push protection on. History (44 commits at the time) scanned with no secrets found. | Low |
 | 7 | Third-party tracking or data leakage from the page | 3 | No external requests, no cookies, self-hosted fonts, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy` | Cloudflare still sees normal request logs. |
 | 8 | Header or CSP regression after an edit | 1, 2 | `scripts/security-check.mjs` runs in CI on every push and fails on any script, external request, missing or weakened header, or expired `security.txt`. `scripts/live-check.mjs` checks the deployed site's real headers after each push and daily. | Low. The checks only cover the rules written into them. |
-| 9 | Unreviewed change reaches production | 1 | CodeQL runs on pushes. A ruleset on `main` blocks force pushes and branch deletion, so history cannot be rewritten. | **Partly open:** I can still push straight to `main`. Decide whether to require pull requests and the Security checks job. |
+| 9 | Unreviewed change reaches production | 1 | CodeQL runs on pushes. A ruleset on `main` blocks force pushes and deletion, and requires a pull request with the Security checks job (`check`) passing. | Required approvals are 0 because I am the only author, so nobody else reviews a change. |
 | 10 | A researcher finds a flaw and has no safe way to report it | n/a | `SECURITY.md`, `/.well-known/security.txt`, GitHub private vulnerability reporting | `security.txt` expires 2027-06-13 and must be renewed. |
 
 ## Out of scope
