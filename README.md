@@ -4,6 +4,30 @@ Built with [Astro](https://astro.build) 7 (static output), strict TypeScript, Ta
 The page ships **no client JavaScript** and makes **no external requests**.
 Live at [by-tayo-github-io.taniaiortiz.workers.dev](https://by-tayo-github-io.taniaiortiz.workers.dev).
 
+## Architecture
+
+```mermaid
+flowchart LR
+  dev["Local development<br/>Astro, strict TypeScript"] -->|git push to main| repo["Public GitHub repository"]
+  repo --> ci["GitHub Actions<br/>Security checks, CodeQL, Scorecard"]
+  repo -->|Workers Builds| build["Cloudflare build<br/>npm run build, wrangler deploy"]
+  build --> edge["Cloudflare edge over HTTPS<br/>security headers from _headers"]
+  edge --> visitor["Visitor's browser<br/>static HTML, no scripts"]
+  live["Live site check<br/>GitHub Actions"] -.->|fetches and tests headers| edge
+```
+
+There is no origin server and no backend at request time. A push to `main` is built into static files and served from Cloudflare's edge.
+
+| Layer | What it uses |
+| --- | --- |
+| Framework | Astro 7, static output, no client JavaScript |
+| Language | Strict TypeScript |
+| Styling | Tailwind CSS v4, self-hosted Inter and JetBrains Mono fonts |
+| Content | JSON content collections validated by schemas at build time |
+| Hosting | Cloudflare Workers static assets |
+| Automation | GitHub Actions: security checks, live site check, CodeQL, OpenSSF Scorecard |
+| Dependencies | Dependabot version and security updates, `npm audit` in CI |
+
 ## Commands
 
 | Command           | What it does                                      |
