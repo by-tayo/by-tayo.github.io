@@ -79,6 +79,7 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - See [SECURITY.md](SECURITY.md) for how to report a vulnerability. Private vulnerability reporting is enabled on this repository.
 - Dependabot alerts and security updates, malware alerts, secret scanning with push protection, and CodeQL code scanning are enabled. Two-factor authentication is on for GitHub and Cloudflare.
 - The deployed site sends the headers listed in `public/_headers` and documents them on the page under "How this site works" and "Privacy & performance".
+- [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) is the step-by-step setup, with what failed along the way and the lessons learned. Read it if you want to copy this setup.
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what could go wrong, the control for each risk, and what is still open.
 - [docs/SECURE-CODING.md](docs/SECURE-CODING.md) maps each practice to the standard it follows (OWASP, NIST SSDF, OpenSSF Scorecard) and to where it is enforced.
 - Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Security checks also run `npm audit` (fails on high or critical advisories in shipped dependencies) and `npm audit signatures`. An **OpenSSF Scorecard** workflow scores the repository's supply-chain practices weekly, and `.github/dependabot.yml` keeps the pinned action hashes and npm dependencies updated. All workflows are pinned to exact commit hashes.
@@ -91,9 +92,8 @@ Status as of 2026-12-14: the checks, scans and hardening above are done and pass
 Open items, most important first:
 
 1. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
-2. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
+2. **Five moderate `npm audit` findings** remain, all from one `css-what` advisory that reaches the project through `svgo` and `astro`. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
 3. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
-
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 
 Ideas, not commitments:
