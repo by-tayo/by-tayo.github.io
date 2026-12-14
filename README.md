@@ -59,9 +59,11 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 
 ## Known gaps and what's next
 
+Status as of 2026-12-13: the checks, scans and hardening above are done and passing. The next step is protecting `main` (item 1), which is planned for 2026-12-14.
+
 Open items, most important first:
 
-1. **Protect `main`.** Block force pushes and branch deletion with a ruleset. Pull requests and required checks are not required yet, because this is a solo repository.
+1. **Protect `main` (next).** Block force pushes and branch deletion with a ruleset. Pull requests and required checks are not required yet, because this is a solo repository.
 2. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
 3. **Three moderate `css-what` advisories** (via `svgo`) remain. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
 4. **No custom domain yet.** With one, the site can be submitted to the HSTS preload list, `SITE_URL` and the `security.txt` Canonical line need updating, and the scans should be re-run.
