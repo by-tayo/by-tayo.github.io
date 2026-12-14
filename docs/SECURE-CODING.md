@@ -25,8 +25,8 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 
 ## Frameworks used as references
 
-- [OWASP Top 10](https://owasp.org/www-project-top-ten/): checked each category and noted which ones apply to a static site.
-- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/): used as a checklist for the configuration and HTTP header requirements.
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/): mapped to this site to see which categories apply to a static site. This is a reference, not a formal assessment.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/): used as a reference for the configuration and HTTP header requirements. It is not a full ASVS verification.
 - [OWASP Secure Headers Project](https://owasp.org/www-project-secure-headers/): baseline for `public/_headers`.
 - [NIST SSDF (SP 800-218)](https://csrc.nist.gov/projects/ssdf): secure development practices behind the CI, review and disclosure setup.
 - [OpenSSF Scorecard](https://securityscorecards.dev/) and [SLSA](https://slsa.dev/): supply-chain and build-integrity checks.
@@ -38,4 +38,3 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 - **Approvals on pull requests.** The ruleset requires a pull request and a passing check, but requires 0 approvals because I am the only author.
 - **Extra scanners.** An OWASP ZAP baseline scan, gitleaks over the full history and Semgrep are not set up yet.
 - **Dev-dependency scripts.** `npm ci` runs install scripts in CI. Using `--ignore-scripts` has not been tested with the Astro build.
-- **Header tests.** `scripts/header-rules.mjs` accepts any non-empty `Referrer-Policy` and `Permissions-Policy`, so a weakened value would still pass.

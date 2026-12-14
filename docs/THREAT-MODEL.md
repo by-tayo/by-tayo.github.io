@@ -1,6 +1,6 @@
 # Threat model: by-tayo portfolio site
 
-Status: DRAFT. Controls below are ones that exist in this repo or were checked in the live site's response headers. Items marked **Open** are gaps, not claims.
+Status: reviewed 14 December 2026. Controls below are ones that exist in this repo or were checked in the live site's response headers. Items marked **Open** are gaps, not claims.
 
 ## What is being protected
 
