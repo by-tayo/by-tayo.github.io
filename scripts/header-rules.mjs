@@ -3,11 +3,12 @@
 export function checkHeaders(get) {
   const problems = [];
   const must = {
-    'Strict-Transport-Security': (v) => Number(v.match(/max-age=(\d+)/)?.[1] ?? 0) >= 31536000,
+    'Strict-Transport-Security': (v) =>
+      Number(v.match(/max-age=(\d+)/)?.[1] ?? 0) >= 31536000 && /includeSubDomains/i.test(v),
     'X-Content-Type-Options': (v) => v.toLowerCase() === 'nosniff',
     'X-Frame-Options': (v) => v.toUpperCase() === 'DENY',
-    'Referrer-Policy': (v) => v.length > 0,
-    'Permissions-Policy': (v) => v.length > 0,
+    'Referrer-Policy': (v) => ['no-referrer', 'same-origin', 'strict-origin', 'strict-origin-when-cross-origin'].includes(v.toLowerCase()),
+    'Permissions-Policy': (v) => ['camera', 'microphone', 'geolocation', 'payment', 'usb'].every((f) => v.includes(`${f}=()`)),
     'Cross-Origin-Opener-Policy': (v) => v === 'same-origin',
     'Cross-Origin-Resource-Policy': (v) => v === 'same-origin',
     'Cross-Origin-Embedder-Policy': (v) => v === 'require-corp' || v === 'credentialless',
