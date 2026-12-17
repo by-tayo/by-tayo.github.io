@@ -50,16 +50,16 @@ const why: Record<string, string> = {
         with <code class="font-mono text-[var(--fg)]">Cache-Control: public, max-age=31536000, immutable</code>.
       </p>
       <p>
-        The Content-Security-Policy is an allowlist that starts from <code class="font-mono text-[var(--fg)]">default-src 'none'</code>
+        The Content-Security-Policy is an allowlist that starts from <code class="font-mono text-[var(--fg)]">default-src 'none'</code>{' '}
         and then permits only same-origin styles, images, fonts and media. Astro is set to never inline stylesheets,
         so no <code class="font-mono text-[var(--fg)]">'unsafe-inline'</code> is needed. With no scripts on the page,
-        no script source is allowed at all. <code class="font-mono text-[var(--fg)]">frame-ancestors 'none'</code> and
+        no script source is allowed at all. <code class="font-mono text-[var(--fg)]">frame-ancestors 'none'</code> and{' '}
         <code class="font-mono text-[var(--fg)]">X-Frame-Options: DENY</code> stop the page from being framed. HSTS is set for a
         year with <code class="font-mono text-[var(--fg)]">preload</code>, which makes the domain eligible for browser
         preload lists but does not by itself add it to them.
       </p>
       <p>
-        The headers are applied by Cloudflare at the edge. Running <code class="font-mono text-[var(--fg)]">npm run preview</code>
+        The headers are applied by Cloudflare at the edge. Running <code class="font-mono text-[var(--fg)]">npm run preview</code>{' '}
         locally serves the same HTML without them.
       </p>
     </div>
@@ -99,8 +99,8 @@ const why: Record<string, string> = {
       </p>
       <p>
         Independent scans on 13 December 2026: Mozilla HTTP Observatory A+ (155 out of 100, 12 of 12 tests passed)
-        and Security Headers A+. The
-        <a class="underline underline-offset-4 hover:text-[var(--fg)]" href="https://github.com/by-tayo/by-tayo.github.io/blob/main/docs/THREAT-MODEL.md">threat model</a>
+        and Security Headers A+. The{' '}
+        <a class="underline underline-offset-4 hover:text-[var(--fg)]" href="https://github.com/by-tayo/by-tayo.github.io/blob/main/docs/THREAT-MODEL.md">threat model</a>{' '}
         and the saved scan reports are in the public repository.
       </p>
     </div>
