@@ -20,6 +20,8 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 | Actions pinned to commit SHAs, least-privilege workflow permissions | OpenSSF Scorecard, SLSA build integrity | `.github/workflows/*.yml` |
 | Supply-chain posture measured | OpenSSF Scorecard | `.github/workflows/scorecard.yml` |
 | Protected `main`: no force pushes or deletion, pull request and the `check` job required | NIST SSDF PS.1, OpenSSF Scorecard (Branch-Protection) | Repository ruleset `rulethemain` |
+| Domain and transport: DNSSEC, CAA limiting which certificate authorities may issue, minimum TLS 1.2, HTTPS on the same host before the www redirect, HSTS preload submitted | ASVS V9, RFC 8659 (CAA), RFC 4033 (DNSSEC) | Cloudflare dashboard (DNS and SSL/TLS settings), not version-controlled |
+| Email spoofing blocked for a domain that sends no mail: SPF `-all`, DMARC `p=reject`, empty DKIM key | RFC 7208 (SPF), RFC 7489 (DMARC) | Cloudflare DNS records |
 | Vulnerability disclosure | RFC 9116, NIST SSDF RV.1 | `SECURITY.md`, `public/.well-known/security.txt`, GitHub private vulnerability reporting |
 | Independent scans kept as evidence | OWASP Secure Headers Project | [scans](scans) (Mozilla Observatory, Security Headers) |
 
@@ -34,7 +36,8 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 
 ## Planned or not done
 
-- **HSTS preload submission.** The site now has its own domain, bytayo.com, which can be submitted to the HSTS preload list. Not submitted yet. See item 5 of the threat model.
+- **HSTS preload is pending.** bytayo.com was submitted on 2026-12-19 and reaches browsers with future releases. See item 5 of the threat model.
+- **Cloudflare settings as code.** DNS records, redirect rules and TLS settings are set in the dashboard, so a change there does not show in this repository or its checks.
 - **Approvals on pull requests.** The ruleset requires a pull request and a passing check, but requires 0 approvals because I am the only author.
 - **Extra scanners.** An OWASP ZAP baseline scan, gitleaks over the full history and Semgrep are not set up yet.
 - **Dev-dependency scripts.** `npm ci` runs install scripts in CI. Using `--ignore-scripts` has not been tested with the Astro build.

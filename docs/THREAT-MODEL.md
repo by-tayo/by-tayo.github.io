@@ -30,18 +30,20 @@ Static Astro site, zero client-side JavaScript, no backend, no forms, no databas
 | 2 | Malicious or vulnerable npm package alters the build output | 4 | Lockfile, Dependabot alerts and security updates, malware alerts, `npm audit` | Three moderate advisories remain (`css-what` via `svgo`), build-time only. The only automatic fix downgrades Astro, so I accepted the risk for now. |
 | 3 | Script injection (XSS) in a visitor's browser | 3 | No JavaScript shipped. CSP starts from `default-src 'none'` with no `script-src`, so scripts are blocked. | Low. A future page that adds a script would be blocked by the CSP. |
 | 4 | Clickjacking (site framed by another page) | 3 | `frame-ancestors 'none'`, `X-Frame-Options: DENY` | Low |
-| 5 | Downgrade or man-in-the-middle on the connection | 3 | HSTS (one year, `includeSubDomains`, `preload`), `upgrade-insecure-requests` | The `preload` directive in my header does not submit anything. Observatory reports the host as preloaded, most likely because the shared `workers.dev` domain is on the preload list. The custom domain bytayo.com needs its own submission, which has not been made yet. |
+| 5 | Downgrade or man-in-the-middle on the connection | 3 | HSTS (one year, `includeSubDomains`, `preload`), `upgrade-insecure-requests` | On the custom domain, Cloudflare also sends HSTS at the edge (12 months, `includeSubDomains`, `preload`), so the redirect from bytayo.com carries it too. Minimum TLS 1.2. bytayo.com passed the hstspreload.org eligibility check and was submitted on 2026-12-19; until it ships in browsers, a visitor's very first plain-HTTP request is still unprotected. |
 | 6 | Secrets committed to the public repo | 1 | Secret scanning and push protection on. History (44 commits at the time) scanned with no secrets found. | Low |
 | 7 | Third-party tracking or data leakage from the page | 3 | No external requests, no cookies, self-hosted fonts, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy` | Cloudflare still sees normal request logs. |
 | 8 | Header or CSP regression after an edit | 1, 2 | `scripts/security-check.mjs` runs in CI on every push and fails on any script, external request, missing or weakened header, or expired `security.txt`. `scripts/live-check.mjs` checks the deployed site's real headers after each push and daily. | Low. The checks only cover the rules written into them. |
 | 9 | Unreviewed change reaches production | 1 | CodeQL runs on pushes. A ruleset on `main` blocks force pushes and deletion, and requires a pull request with the Security checks job (`check`) passing. | Required approvals are 0 because I am the only author, so nobody else reviews a change. |
 | 10 | A researcher finds a flaw and has no safe way to report it | n/a | `SECURITY.md`, `/.well-known/security.txt`, GitHub private vulnerability reporting | `security.txt` expires 2027-06-13 and must be renewed. |
+| 11 | Forged DNS answers or a mis-issued certificate send visitors to a fake copy of the site | 3 | DNSSEC on bytayo.com, CAA record limiting issuance to `letsencrypt.org` plus the authorities Cloudflare publishes for its own certificates | Low. Depends on resolvers validating DNSSEC and on certificate authorities honouring CAA. |
+| 12 | Someone sends email pretending to be from @bytayo.com, for example to recruiters | n/a | SPF `-all`, DMARC `p=reject`, empty DKIM key: the domain declares that it sends no mail | Low. Depends on the receiving mail server enforcing DMARC. These records must change before any @bytayo.com mailbox is set up. |
 
 ## Out of scope
 
 - Compromise of Cloudflare, GitHub or npm themselves.
 - Denial of service (handled by Cloudflare's edge, not tested here).
-- Anything about a custom domain, since none is configured yet.
+- Changes made directly in the Cloudflare dashboard (DNS, redirect rules, TLS settings). They are not version-controlled, so this repository's checks do not see them.
 
 ## Verification
 

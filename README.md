@@ -83,6 +83,7 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what could go wrong, the control for each risk, and what is still open.
 - [docs/SECURE-CODING.md](docs/SECURE-CODING.md) maps each practice to the standard it follows (OWASP, NIST SSDF, OpenSSF Scorecard) and to where it is enforced.
 - Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Security checks also run `npm audit` (fails on high or critical advisories in shipped dependencies) and `npm audit signatures`. An **OpenSSF Scorecard** workflow scores the repository's supply-chain practices weekly, and `.github/dependabot.yml` keeps the pinned action hashes and npm dependencies updated. All workflows are pinned to exact commit hashes.
+- Custom domain, set up 2026-12-19: www.bytayo.com is the canonical address. `http://bytayo.com` upgrades to HTTPS on the same host, then a Cloudflare Redirect Rule sends it to www with a 301. At the Cloudflare edge: Always Use HTTPS, minimum TLS 1.2 (TLS 1.3 on), and HSTS for 12 months with `includeSubDomains` and `preload`, which also covers the redirect. In DNS: DNSSEC turned on, a CAA record allowing `letsencrypt.org` (Cloudflare publishes the other certificate authorities it uses), and records that block email spoofing for a domain that sends no mail (SPF `-all`, DMARC `p=reject`, an empty DKIM key). bytayo.com was submitted to the HSTS preload list on 2026-12-19 and is pending. These settings live in the Cloudflare dashboard, not in this repository.
 - Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
 
 ## Known gaps and what's next
@@ -93,13 +94,12 @@ Open items, most important first:
 
 1. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
 2. **Five moderate `npm audit` findings** remain, all from one `css-what` advisory that reaches the project through `svgo` and `astro`. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
-3. **Custom domain is live** (Dec 2026): www.bytayo.com is the canonical address and bytayo.com serves the same site. `SITE_URL`, the `security.txt` Canonical line and the live check point to www.bytayo.com. Still to do: re-run the scans against www.bytayo.com and decide whether to submit it to the HSTS preload list.
+3. **Re-run the scans against www.bytayo.com.** The custom domain and its hardening went live on 2026-12-19 (see below), but the saved reports are from the workers.dev address.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 
 Ideas, not commitments:
 
 - Re-run both scans after any header change and save the new reports.
 - Add a software bill of materials (SBOM).
-- With a custom domain: turn on DNSSEC and add CAA records in Cloudflare.
 - Set up a Cloudflare notification for failed builds, so a broken deploy is noticed without opening the dashboard.
 - If preview builds are ever turned back on, protect the preview URLs with Cloudflare Access.
