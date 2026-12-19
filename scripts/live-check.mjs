@@ -3,7 +3,7 @@
 // Retries for a few minutes so it can run right after a push while Cloudflare is still deploying.
 import { checkHeaders } from './header-rules.mjs';
 
-const base = (process.argv[2] || process.env.SITE_URL || 'https://bytayo.com').replace(/\/$/, '');
+const base = (process.argv[2] || process.env.SITE_URL || 'https://www.bytayo.com').replace(/\/$/, '');
 const attempts = Number(process.env.ATTEMPTS ?? 10);
 const delayMs = Number(process.env.DELAY_MS ?? 30000);
 

@@ -2,7 +2,7 @@
 
 Built with [Astro](https://astro.build) 7 (static output), strict TypeScript, Tailwind CSS v4 and content collections.
 The page ships **no client JavaScript** and makes **no external requests**.
-Live at [bytayo.com](https://bytayo.com). The original [workers.dev address](https://by-tayo-github-io.taniaiortiz.workers.dev) still serves the same build.
+Live at [www.bytayo.com](https://www.bytayo.com) (bytayo.com serves the same site). The original [workers.dev address](https://by-tayo-github-io.taniaiortiz.workers.dev) still serves the same build.
 
 ## Architecture
 
@@ -93,7 +93,7 @@ Open items, most important first:
 
 1. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
 2. **Five moderate `npm audit` findings** remain, all from one `css-what` advisory that reaches the project through `svgo` and `astro`. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
-3. **Custom domain is live at bytayo.com** (Dec 2026); `SITE_URL`, the `security.txt` Canonical line and the live check point to it. Still to do: re-run the scans against bytayo.com and decide whether to submit it to the HSTS preload list.
+3. **Custom domain is live** (Dec 2026): www.bytayo.com is the canonical address and bytayo.com serves the same site. `SITE_URL`, the `security.txt` Canonical line and the live check point to www.bytayo.com. Still to do: re-run the scans against www.bytayo.com and decide whether to submit it to the HSTS preload list.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 
 Ideas, not commitments:

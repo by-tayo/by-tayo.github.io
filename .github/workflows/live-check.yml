@@ -23,4 +23,4 @@ jobs:
           node-version: 22
       - run: node scripts/live-check.mjs
         env:
-          SITE_URL: https://bytayo.com
+          SITE_URL: https://www.bytayo.com
