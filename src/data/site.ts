@@ -2,7 +2,6 @@
 export const site = {
   name: 'Tania Ortiz',
   role: 'Security Engineer',
-  tagline: 'The mindset of an analyst, the abilities of an engineer.',
   email: 'taniaiortiz@protonmail.com',
   location: 'San Antonio, TX',
   resumeUrl: '/Tania-Ortiz-Resume.pdf', // drop the PDF in /public
