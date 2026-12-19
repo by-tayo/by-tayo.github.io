@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   // Canonical origin used for <link rel="canonical"> and og:url.
   // Defaults to the custom domain; SITE_URL (Cloudflare build variable) overrides it.
-  site: process.env.SITE_URL ?? 'https://bytayo.com',
+  site: process.env.SITE_URL ?? 'https://www.bytayo.com',
 
   // Fully prerendered: `npm run build` emits plain files into ./dist and there is no server runtime.
   output: 'static',

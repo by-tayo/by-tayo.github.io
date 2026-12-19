@@ -67,7 +67,7 @@ Saved reports are in [`docs/scans`](scans). The control for each risk is in the 
 
 1. Fork or copy the repository and replace the content in `src/content/` (JSON files).
 2. Create a Cloudflare Workers project with the settings in step 2, and set `name` in `wrangler.jsonc` to match.
-3. Change `SITE_URL` (the default in `scripts/live-check.mjs` and `astro.config.mjs` is my domain, bytayo.com) and the `security.txt` contact and expiry.
+3. Change `SITE_URL` (the default in `scripts/live-check.mjs` and `astro.config.mjs` is my domain, www.bytayo.com) and the `security.txt` contact and expiry.
 4. Run `npm ci`, `npm run lint`, `npm run build` and `npm run security:check` locally before the first push.
 5. Push, wait for the Cloudflare build, then run `npm run live:check` and both independent scans.
 6. Turn on the ruleset and the GitHub security features.
