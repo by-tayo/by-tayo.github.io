@@ -1,0 +1,92 @@
+---
+/** Renders one lab or CTF page: heading, content with the shared components, previous/next links. */
+import { render } from 'astro:content'
+import DocLayout from '../../layouts/DocLayout.astro'
+import { docComponents } from './index'
+import { sectionMeta, type NavGroup, type NavPage, type Section } from '../../lib/writeups'
+
+interface Props {
+  section: Section
+  groups: NavGroup[]
+  group: NavGroup
+  page: NavPage
+}
+const { section, groups, group, page } = Astro.props
+const { Content } = await render(page.entry)
+const i = group.pages.indexOf(page)
+const prev = group.pages[i - 1]
+const next = group.pages[i + 1]
+const { title, description } = page.entry.data
+---
+
+<DocLayout
+  section={section}
+  sectionTitle={sectionMeta[section].title}
+  groups={groups}
+  current={page.href}
+  title={title}
+  description={description}
+>
+  <nav aria-label="Breadcrumb" class="font-mono text-xs text-[var(--muted)]">
+    <ol class="flex flex-wrap items-center gap-2">
+      <li><a href={`/${section}/`} class="transition hover:text-[var(--fg)]">{sectionMeta[section].title}</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={group.href} class="transition hover:text-[var(--fg)]">{group.title}</a></li>
+      {
+        i > 0 && (
+          <>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-[var(--fg)]">{page.label}</li>
+          </>
+        )
+      }
+    </ol>
+  </nav>
+
+  <h1 class="mt-5 max-w-3xl font-mono text-2xl font-bold leading-tight tracking-tight text-[var(--fg)] sm:text-3xl">{title}</h1>
+  <p class="mt-4 max-w-3xl text-base leading-relaxed text-[var(--muted)]">{description}</p>
+
+  {
+    i === 0 && group.links && group.links.length > 0 && (
+      <ul class="mt-5 flex flex-wrap gap-2">
+        {group.links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3.5 py-1.5 font-mono text-xs text-[var(--muted)] transition hover:border-[var(--fg)] hover:text-[var(--fg)]"
+            >
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <article class="doc-prose mt-10 max-w-3xl">
+    <Content components={docComponents} />
+  </article>
+
+  {
+    (prev || next) && (
+      <nav aria-label="Previous and next page" class="mt-16 grid max-w-3xl gap-3 border-t border-[var(--line)] pt-8 sm:grid-cols-2">
+        {prev ? (
+          <a href={prev.href} class="doc-card doc-card--link">
+            <span class="font-mono text-xs text-[var(--muted)]">← Previous</span>
+            <span class="doc-card__title">{prev.label}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a href={next.href} class="doc-card doc-card--link sm:text-right">
+            <span class="font-mono text-xs text-[var(--muted)]">Next →</span>
+            <span class="doc-card__title sm:justify-end">{next.label}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+</DocLayout>

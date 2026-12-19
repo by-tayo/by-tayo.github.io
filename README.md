@@ -23,7 +23,7 @@ There is no origin server and no backend at request time. A push to `main` is bu
 | Framework | Astro 7, static output, no client JavaScript |
 | Language | Strict TypeScript |
 | Styling | Tailwind CSS v4, self-hosted Inter and JetBrains Mono fonts |
-| Content | JSON content collections validated by schemas at build time |
+| Content | JSON content collections for the home page, MDX collections for the Labs and CTFs pages, all validated by schemas at build time |
 | Hosting | Cloudflare Workers static assets |
 | Automation | GitHub Actions: security checks, live site check, CodeQL, OpenSSF Scorecard |
 | Dependencies | Dependabot version and security updates, `npm audit` in CI |
@@ -41,8 +41,9 @@ There is no origin server and no backend at request time. A push to `main` is bu
 ## Where things live
 
 - `src/content/*.json`: all the lists (projects, events, experience, leadership, research, certifications, tools). Edit text here. Schemas are in `src/content.config.ts`, so a typo fails the build.
+- `src/content/labs/<lab>/*.mdx` and `src/content/ctfs/<platform>/<room>/*.mdx`: the lab builds (`/labs/`) and CTF writeups (`/ctfs/`), one MDX file per page, with screenshots in an `images/` folder beside them. `src/data/writeups.ts` lists the groups and their index-page text. Pages can use `<Steps>`, `<Card>`, `<Note>`, `<Tip>`, `<Warning>`, `<Accordion>` and `<Frame>` (in `src/components/doc/`), all plain HTML.
 - `src/data/site.ts`: name, email, links and the music tracks.
-- `src/pages/index.astro`: page order.
+- `src/pages/index.astro`: home page section order. `src/pages/labs/` and `src/pages/ctfs/`: the index pages and one route per lab or writeup page.
 - `src/components/*.astro`: sections, rendered to plain HTML at build time. ASCII headings are generated at build time by `src/lib/ascii.ts`.
 - `src/styles/global.css`: theme tokens, fonts, animations, popover styles.
 - `public/_headers`: security headers and caching rules (CSP, HSTS, ...). The "Security headers" table on the site is read from this file.
@@ -51,7 +52,7 @@ There is no origin server and no backend at request time. A push to `main` is bu
 
 ## How it avoids JavaScript
 
-Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<audio controls>`), scroll reveals (CSS `animation-timeline: view()`) and the contact link (`mailto:`) are all plain HTML and CSS. Fonts are self-hosted from npm packages.
+Theme switch (checkbox + `:has()`), event details (native `popover`), music (`<audio controls>`), scroll reveals (CSS `animation-timeline: view()`), the contact link (`mailto:`), and the collapsible sections and mobile page list on the Labs and CTFs pages (`<details>`) are all plain HTML and CSS. Code blocks are highlighted at build time with Prism, which uses classes rather than inline styles. Fonts are self-hosted from npm packages.
 
 The JavaScript that GitHub counts in this repository is build and CI tooling only: `astro.config.mjs` and the check scripts in `scripts/`. It runs on the build machine and in GitHub Actions and is never sent to visitors. The built site contains no `.js` files, and the Security checks workflow fails if one appears.
 
@@ -97,6 +98,7 @@ Open items, most important first:
 2. **Five moderate `npm audit` findings** remain, all from one `css-what` advisory that reaches the project through `svgo` and `astro`. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
 3. **Confirm HSTS preload.** bytayo.com was submitted on 2026-12-19. Check [hstspreload.org](https://hstspreload.org/) until the status reads "preloaded", then update item 5 of the threat model.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
+5. **GCP Labs and Cisco Packet Tracer writeups.** Moved from Mintlify on 2026-12-19 as outlines only, so they are listed as in progress on `/labs/` without pages. Add them as `src/content/labs/gcp-labs/` and `src/content/labs/packet-tracer/` once written, and move their entries from `labsInProgress` to `labGroups` in `src/data/writeups.ts`.
 
 Ideas, not commitments:
 

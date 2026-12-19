@@ -1,0 +1,49 @@
+---
+/** Sidebar listing every group and page in a section. Rendered twice by DocLayout (desktop, mobile). */
+import type { NavGroup, Section } from '../../lib/writeups'
+
+interface Props {
+  section: Section
+  sectionTitle: string
+  groups: NavGroup[]
+  current: string
+}
+const { section, sectionTitle, groups, current } = Astro.props
+const link = 'block rounded-md px-2 py-1 transition hover:text-[var(--fg)]'
+---
+
+<nav aria-label={`${sectionTitle} pages`} class="text-sm">
+  <a
+    href={`/${section}/`}
+    class:list={[link, 'font-mono text-xs uppercase tracking-[0.18em]', current === `/${section}/` ? 'text-[var(--fg)]' : 'text-[var(--muted)]']}
+    aria-current={current === `/${section}/` ? 'page' : undefined}
+  >
+    All {sectionTitle.toLowerCase()}
+  </a>
+  {
+    groups.map((group) => (
+      <div class="mt-6">
+        <p class="px-2 font-mono text-xs font-bold text-[var(--fg)]">{group.title}</p>
+        <ul class="mt-2 space-y-0.5 border-l border-[var(--line)]">
+          {group.pages.map((page) => (
+            <li>
+              <a
+                href={page.href}
+                aria-current={page.href === current ? 'page' : undefined}
+                class:list={[
+                  link,
+                  '-ml-px border-l pl-3',
+                  page.href === current
+                    ? 'border-[var(--fg)] font-medium text-[var(--fg)]'
+                    : 'border-transparent text-[var(--muted)]',
+                ]}
+              >
+                {page.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

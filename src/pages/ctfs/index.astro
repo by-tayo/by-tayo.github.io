@@ -1,0 +1,55 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro'
+import GroupCards from '../../components/doc/GroupCards.astro'
+import { Steps, Step, Warning } from '../../components/doc/exports'
+import { getSectionNav } from '../../lib/writeups'
+
+const groups = await getSectionNav('ctfs')
+const description =
+  'Capture the Flag writeups: TryHackMe and HackTheBox walkthroughs worked start to finish, explaining why each technique works.'
+---
+
+<DocLayout section="ctfs" sectionTitle="CTFs" groups={groups} current="/ctfs/" title="CTF writeups" description={description}>
+  <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Capture the Flag</p>
+  <h1 class="mt-3 font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">CTF writeups</h1>
+  <div class="doc-prose mt-6 max-w-3xl">
+    <p>
+      A CTF writeup is a documented walkthrough of a Capture the Flag challenge: a controlled, intentionally vulnerable
+      environment built for learning. Each writeup records the commands run, the reasoning behind each decision, and the
+      vulnerabilities exploited at each stage, with the focus on why a technique works, not only what to run.
+    </p>
+    <p>
+      Work through the challenge yourself first, then use the writeup to check your approach or fill a gap. The learning
+      happens in the struggle.
+    </p>
+  </div>
+
+  <h2 class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">Writeups and reference</h2>
+  <div class="mt-4 max-w-3xl"><GroupCards groups={groups} /></div>
+
+  <h2 id="hackthebox" class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">HackTheBox</h2>
+  <p class="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--muted)]">
+    Coming soon. Machine writeups will follow the same structure, from enumeration to root, and cover retired machines
+    only, in line with HackTheBox's policy on sharing solutions.
+  </p>
+
+  <div class="doc-prose mt-12 max-w-3xl">
+    <h2>Reading along</h2>
+    <p>Writeups are meant to be read alongside an active terminal. Commands appear as they were run.</p>
+    <Steps>
+      <Step title="Deploy the target">
+        Start the room or machine named at the top of the writeup and connect through the VPN or a browser-based attack box.
+      </Step>
+      <Step title="Work through enumeration">
+        Run each command against your own instance and compare the output. Differences are normal and usually worth investigating.
+      </Step>
+      <Step title="Move into exploitation">
+        Each step explains why a technique works, not only what to run. Read before copying.
+      </Step>
+    </Steps>
+    <Warning>
+      Every technique here was performed against intentionally vulnerable machines on platforms you are authorized to
+      attack. Only test systems you own or have written permission to test.
+    </Warning>
+  </div>
+</DocLayout>

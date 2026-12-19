@@ -1,0 +1,66 @@
+---
+/**
+ * Layout for the Labs and CTFs sections: a top bar back to the main site, the section's page list
+ * (a sidebar on wide screens, a <details> menu on small ones), and the page itself. No JavaScript.
+ */
+import Base from './Base.astro'
+import SideNav from '../components/doc/SideNav.astro'
+import { site } from '../data/site'
+import type { NavGroup, Section } from '../lib/writeups'
+
+interface Props {
+  section: Section
+  sectionTitle: string
+  groups: NavGroup[]
+  /** URL of the current page, used to mark it in the page list. */
+  current: string
+  /** Page title (without the site name) and description, for <title> and link previews. */
+  title: string
+  description: string
+}
+const { section, sectionTitle, groups, current, title, description } = Astro.props
+const navLink = 'transition hover:text-[var(--fg)]'
+---
+
+<Base title={`${title} · ${site.name}`} description={description}>
+  <header class="border-b border-[var(--line)]">
+    <div class="mx-auto flex max-w-6xl items-center gap-6 py-5 pl-5 pr-24">
+      <a href="/" class="font-mono text-sm font-bold tracking-tight text-[var(--fg)]">{site.name}</a>
+      <nav aria-label="Site sections">
+        <ul class="flex gap-5 font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
+          <li>
+            <a href="/labs/" class:list={[navLink, section === 'labs' && 'text-[var(--fg)]']} aria-current={section === 'labs' ? 'true' : undefined}>Labs</a>
+          </li>
+          <li>
+            <a href="/ctfs/" class:list={[navLink, section === 'ctfs' && 'text-[var(--fg)]']} aria-current={section === 'ctfs' ? 'true' : undefined}>CTFs</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-6xl px-5 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-14">
+    <aside class="hidden py-12 lg:block">
+      <div class="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto pb-8">
+        <SideNav section={section} sectionTitle={sectionTitle} groups={groups} current={current} />
+      </div>
+    </aside>
+
+    <main class="min-w-0 pb-20 pt-8 lg:pt-12">
+      <details class="doc-mobile-nav mb-8 lg:hidden">
+        <summary class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg)]">{sectionTitle} pages</summary>
+        <div class="pb-2 pt-4">
+          <SideNav section={section} sectionTitle={sectionTitle} groups={groups} current={current} />
+        </div>
+      </details>
+      <slot />
+    </main>
+  </div>
+
+  <footer class="border-t border-[var(--line)]">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 font-mono text-xs text-[var(--muted)]">
+      <a href="/" class={navLink}>← Back to {site.name}</a>
+      <span>Labs are built in isolated environments. CTF writeups cover retired or practice targets, with flags masked.</span>
+    </div>
+  </footer>
+</Base>

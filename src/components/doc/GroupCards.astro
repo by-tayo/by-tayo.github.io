@@ -1,0 +1,28 @@
+---
+/** Index-page cards: one per lab or CTF group, linking to its first page. */
+import type { NavGroup } from '../../lib/writeups'
+
+interface Props {
+  groups: NavGroup[]
+}
+const { groups } = Astro.props
+---
+
+<ul class="grid gap-3 sm:grid-cols-2">
+  {
+    groups.map((group) => (
+      <li>
+        <a href={group.href} class="doc-card doc-card--link h-full">
+          {group.kicker && <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">{group.kicker}</span>}
+          <span class="doc-card__title">
+            {group.title} <span aria-hidden="true">→</span>
+          </span>
+          <span class="doc-card__body">{group.summary}</span>
+          <span class="mt-auto pt-2 font-mono text-xs text-[var(--muted)]">
+            {group.pages.length} {group.pages.length === 1 ? 'page' : 'pages'}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

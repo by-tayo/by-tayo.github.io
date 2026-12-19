@@ -1,0 +1,69 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro'
+import GroupCards from '../../components/doc/GroupCards.astro'
+import { Steps, Step, Note } from '../../components/doc/exports'
+import { getSectionNav } from '../../lib/writeups'
+import { labsInProgress } from '../../data/writeups'
+
+const groups = await getSectionNav('labs')
+const description =
+  'Infrastructure, cloud, and detection lab builds, each documented from architecture through validation, including what broke.'
+---
+
+<DocLayout section="labs" sectionTitle="Labs" groups={groups} current="/labs/" title="Labs" description={description}>
+  <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Lab builds</p>
+  <h1 class="mt-3 font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">Labs</h1>
+  <div class="doc-prose mt-6 max-w-3xl">
+    <p>
+      CTF writeups capture short, focused engagements. This section is for the other kind of work: builds that take
+      weeks, get torn down and rebuilt, and are worth documenting because the interesting parts happen between the
+      steps.
+    </p>
+    <p>
+      Each lab follows the same structure: what it is, how it's laid out, how it was built, how it was configured, and
+      what actually happened when it was tested.
+    </p>
+  </div>
+
+  <h2 class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">Lab builds</h2>
+  <div class="mt-4 max-w-3xl"><GroupCards groups={groups} /></div>
+
+  <h2 class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">In progress</h2>
+  <ul class="mt-4 max-w-3xl divide-y divide-[var(--line)] border-y border-[var(--line)]">
+    {
+      labsInProgress.map((lab) => (
+        <li class="flex flex-wrap items-baseline justify-between gap-3 py-4">
+          <div>
+            <p class="font-mono text-sm font-bold text-[var(--fg)]">{lab.title}</p>
+            <p class="mt-1 text-sm text-[var(--muted)]">{lab.summary}</p>
+          </div>
+          {lab.links?.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-xs text-[var(--muted)] transition hover:text-[var(--fg)]"
+            >
+              {link.label} ↗
+            </a>
+          ))}
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="doc-prose mt-12 max-w-3xl">
+    <h2>How each lab is documented</h2>
+    <Steps>
+      <Step title="Overview">The objective of the build, what it covers, and the skills it exercises.</Step>
+      <Step title="Architecture">Topology, addressing or resource layout, and the components involved.</Step>
+      <Step title="Build">Provisioning and setup, in the order it was actually done.</Step>
+      <Step title="Configuration">The settings, policies, and pipelines that make the environment do something useful.</Step>
+      <Step title="Validation">What was tested, what broke, and what would be done differently next time.</Step>
+    </Steps>
+    <Note>
+      These are lab environments built for learning. Configurations are chosen to make concepts observable, not to serve
+      as production hardening guidance.
+    </Note>
+  </div>
+</DocLayout>

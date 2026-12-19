@@ -18,9 +18,15 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
 
+  markdown: {
+    // Prism marks code with token classes. Shiki (the default) writes inline style="" attributes,
+    // which the CSP (no 'unsafe-inline') and the security check would both reject.
+    syntaxHighlight: 'prism',
+  },
+
   integrations: [
     // No UI framework integration on purpose: nothing hydrates, so no framework JavaScript is shipped.
-    // MDX stays available for future writeups; it adds no client code.
+    // MDX powers the Labs and CTFs pages (src/content/labs, src/content/ctfs); it adds no client code.
     mdx(),
   ],
 
