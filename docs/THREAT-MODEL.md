@@ -59,6 +59,13 @@ Independent scans of the deployed site, run 2026-12-13, before and after adding 
 | Mozilla HTTP Observatory | A+, 145/100, 12 of 12 tests ([PDF](scans/mozilla-observatory-before-coep.pdf)) | A+, 155/100, 12 of 12 tests. The COEP test scored +10 ([PDF](scans/mozilla-observatory-after-coep.pdf)) |
 | Security Headers | A+, six graded headers present ([PDF](scans/security-headers-before-coep.pdf)) | A+, same six headers. COEP is no longer listed as an upcoming header ([PDF](scans/security-headers-after-coep.pdf)) |
 
+Rerun on 2026-12-19 against the custom domain www.bytayo.com, after the Cloudflare hardening (edge HSTS, TLS 1.2 minimum, redirect to HTTPS on the same host first):
+
+| Scanner | www.bytayo.com |
+| --- | --- |
+| Mozilla HTTP Observatory | A+, 155/100, 12 of 12 tests. Redirection test: first redirect is to HTTPS on the same host ([PDF](scans/mozilla-observatory-www-bytayo-2026-12-19.pdf)) |
+| Security Headers | A+, same six headers ([PDF](scans/security-headers-www-bytayo-2026-12-19.pdf)) |
+
 The six graded headers on Security Headers are Strict-Transport-Security, Content-Security-Policy, Permissions-Policy, Referrer-Policy, X-Content-Type-Options and X-Frame-Options.
 
 A scan grade is a point-in-time result and says nothing about the rest of this model, such as account security or dependencies.
