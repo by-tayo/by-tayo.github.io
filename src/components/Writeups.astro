@@ -4,7 +4,8 @@ import AsciiHeading from './AsciiHeading.astro'
 import Icon from './Icon.astro'
 import type { IconName } from '../lib/icons'
 
-const channels: { icon: IconName; label: string; desc: string; href: string }[] = [
+// Internal sections open in the same tab; outside publications open in a new one.
+const channels: { icon: IconName; label: string; desc: string; href: string; internal?: boolean }[] = [
   {
     icon: 'substack',
     label: 'Substack',
@@ -13,9 +14,17 @@ const channels: { icon: IconName; label: string; desc: string; href: string }[] 
   },
   {
     icon: 'docs',
-    label: 'Mintlify',
-    desc: 'Project showcases and CTF writeups, with labs, custom tooling, and POCs',
-    href: site.socials.mintlify,
+    label: 'Labs',
+    desc: 'Lab builds documented from architecture through validation, including what broke',
+    href: '/labs/',
+    internal: true,
+  },
+  {
+    icon: 'flag',
+    label: 'CTFs',
+    desc: 'CTF writeups worked start to finish, explaining why each technique works',
+    href: '/ctfs/',
+    internal: true,
   },
   {
     icon: 'globe',
@@ -35,9 +44,13 @@ const channels: { icon: IconName; label: string; desc: string; href: string }[] 
 
     <ul data-reveal="slow" class="mt-12 divide-y divide-[var(--line-strong)] border-y border-[var(--line-strong)]">
       {
-        channels.map(({ icon, label, desc, href }) => (
+        channels.map(({ icon, label, desc, href, internal }) => (
           <li>
-            <a href={href} target="_blank" rel="noopener noreferrer" class="group flex items-center gap-4 py-6 sm:gap-6">
+            <a
+              href={href}
+              {...(internal ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+              class="group flex items-center gap-4 py-6 sm:gap-6"
+            >
               <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--line)] text-[var(--fg)]">
                 <Icon name={icon} class="h-4 w-4" />
               </span>
@@ -48,7 +61,7 @@ const channels: { icon: IconName; label: string; desc: string; href: string }[] 
                     aria-hidden="true"
                     class="text-[var(--muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--fg)]"
                   >
-                    ↗
+                    {internal ? '→' : '↗'}
                   </span>
                 </div>
                 <p class="mt-1 text-sm text-[var(--muted)]">{desc}</p>

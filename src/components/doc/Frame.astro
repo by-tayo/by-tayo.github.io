@@ -1,0 +1,12 @@
+---
+/** Screenshot with a caption (Mintlify <Frame caption>). */
+interface Props {
+  caption?: string
+}
+const { caption } = Astro.props
+---
+
+<figure class="doc-frame">
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

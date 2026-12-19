@@ -1,0 +1,10 @@
+---
+/** Grid of cards (Mintlify <CardGroup cols={n}>). */
+interface Props {
+  cols?: number
+}
+const { cols = 2 } = Astro.props
+const grid = { 1: '', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }[cols] ?? 'sm:grid-cols-2'
+---
+
+<div class:list={['doc-cards not-prose grid gap-3', grid]}><slot /></div>

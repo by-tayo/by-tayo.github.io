@@ -546,3 +546,320 @@ body:has(:popover-open) {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Labs and CTFs pages (src/layouts/DocLayout.astro, src/content/)    */
+/*  Long-form text, callouts, steps, cards and code. All plain CSS:    */
+/*  collapsible parts use <details>, so nothing needs JavaScript.      */
+/* ------------------------------------------------------------------ */
+.doc-prose {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+@media (min-width: 640px) {
+  .doc-prose {
+    font-size: 16px;
+  }
+}
+.doc-prose > * + * {
+  margin-top: 1.1em;
+}
+.doc-prose :where(h2, h3, h4) {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  scroll-margin-top: 1.5rem;
+}
+.doc-prose h2 {
+  margin-top: 2.4em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--line);
+  font-size: 1.25em;
+}
+.doc-prose h3 {
+  margin-top: 1.9em;
+  font-size: 1.05em;
+}
+.doc-prose h4 {
+  margin-top: 1.5em;
+  font-size: 0.95em;
+}
+.doc-prose :where(strong, b) {
+  color: var(--fg);
+  font-weight: 600;
+}
+.doc-prose a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.doc-prose a:hover {
+  text-decoration-color: var(--fg);
+}
+.doc-prose :where(ul, ol):not(.doc-steps) {
+  padding-left: 1.3em;
+}
+.doc-prose ul:not(.doc-steps) {
+  list-style: disc;
+}
+.doc-prose ol:not(.doc-steps) {
+  list-style: decimal;
+}
+.doc-prose li + li {
+  margin-top: 0.4em;
+}
+.doc-prose li::marker {
+  color: var(--muted);
+}
+.doc-prose hr {
+  border-color: var(--line);
+}
+.doc-prose blockquote {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 1em;
+}
+.doc-prose :not(pre) > code {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.1em 0.35em;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.doc-prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: light-dark(#f4f4f5, #111113);
+  padding: 1rem 1.1rem;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.doc-prose pre code {
+  font-family: inherit;
+}
+.doc-prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.doc-prose :where(th, td) {
+  border: 1px solid var(--line);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+.doc-prose th {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.doc-prose img {
+  height: auto;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+/* Syntax highlighting: Prism adds token classes (no inline styles, so the CSP stays strict). Grayscale
+   to match the site, with weight and opacity doing the work color would. */
+.doc-prose .token:is(.comment, .prolog, .doctype, .cdata) {
+  color: var(--muted);
+  font-style: italic;
+}
+.doc-prose .token:is(.keyword, .builtin, .function, .selector, .important, .atrule) {
+  font-weight: 700;
+}
+.doc-prose .token:is(.string, .char, .attr-value, .regex, .url) {
+  color: light-dark(#3f3f46, #d4d4d8);
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+}
+.doc-prose .token:is(.punctuation, .operator) {
+  color: var(--muted);
+}
+.doc-prose .token:is(.number, .boolean, .constant, .variable, .parameter) {
+  color: light-dark(#27272a, #e4e4e7);
+  font-style: italic;
+}
+
+/* Callouts (<Note>, <Info>, <Tip>, <Warning>) */
+.doc-aside {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: 0.6rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.95em;
+}
+.doc-aside--warning {
+  border-left-color: var(--fg);
+}
+.doc-aside__label {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.doc-aside__body > * + * {
+  margin-top: 0.6em;
+}
+.doc-aside__body {
+  margin-top: 0.35rem;
+}
+
+/* Numbered steps (<Steps>, <Step>) */
+.doc-steps {
+  counter-reset: doc-step;
+  list-style: none;
+  padding: 0;
+}
+.doc-step {
+  counter-increment: doc-step;
+  position: relative;
+  padding: 0 0 1.4rem 2.75rem;
+  border-left: 1px solid var(--line);
+  margin-left: 0.85rem;
+}
+.doc-step:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.doc-step + .doc-step {
+  margin-top: 0;
+}
+.doc-step::before {
+  content: counter(doc-step);
+  position: absolute;
+  left: -0.85rem;
+  top: -0.1rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.doc-step__title {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+.doc-step__body > * + * {
+  margin-top: 0.75em;
+}
+.doc-step__body {
+  margin-top: 0.35rem;
+}
+
+/* Cards (<Card>, <CardGroup>, index cards, previous/next) */
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  text-decoration: none;
+}
+.doc-prose .doc-card {
+  text-decoration: none;
+}
+.doc-card--link {
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.doc-card--link:hover {
+  border-color: var(--fg);
+}
+.doc-card__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.doc-card__body {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.doc-cards {
+  margin-top: 1.1em;
+}
+
+/* Collapsible sections (<Accordion>) and the mobile page list */
+.doc-accordions > .doc-accordion + .doc-accordion {
+  margin-top: 0.5rem;
+}
+.doc-accordion,
+.doc-mobile-nav {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.doc-accordion > summary,
+.doc-mobile-nav > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--fg);
+}
+.doc-accordion > summary {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+.doc-accordion > summary::-webkit-details-marker,
+.doc-mobile-nav > summary::-webkit-details-marker {
+  display: none;
+}
+.doc-accordion > summary::after,
+.doc-mobile-nav > summary::after {
+  content: '+';
+  float: right;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+.doc-accordion[open] > summary::after,
+.doc-mobile-nav[open] > summary::after {
+  content: '\2212';
+}
+.doc-accordion__body {
+  margin-top: 0.75rem;
+}
+.doc-accordion__body > * + * {
+  margin-top: 0.75em;
+}
+.doc-accordion:focus-within,
+.doc-mobile-nav:focus-within {
+  border-color: var(--line-strong);
+}
+
+/* Screenshots with captions (<Frame>) */
+.doc-frame figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85em;
+  text-align: center;
+}
+.doc-frame :where(p) {
+  margin: 0;
+}

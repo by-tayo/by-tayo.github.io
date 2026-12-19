@@ -1,0 +1,13 @@
+---
+/** Collapsible section (Mintlify <Accordion>) built on <details>, which needs no JavaScript. */
+interface Props {
+  title: string
+  icon?: string
+}
+const { title } = Astro.props
+---
+
+<details class="doc-accordion">
+  <summary>{title}</summary>
+  <div class="doc-accordion__body"><slot /></div>
+</details>

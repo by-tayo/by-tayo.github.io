@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content'
-import { file } from 'astro/loaders'
+import { file, glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 
 /**
@@ -112,7 +112,33 @@ const tools = defineCollection({
   }),
 })
 
+/**
+ * Lab builds and CTF writeups: one MDX file per page, in folders per lab or room
+ * (src/content/labs/<lab>/<page>.mdx, src/content/ctfs/<platform>/<room>/<page>.mdx).
+ * Groups and their order on the index pages are defined in src/data/writeups.ts.
+ */
+const docPage = z.object({
+  title: z.string(),
+  /** Short name for the sidebar; defaults to the title. */
+  navTitle: z.string().optional(),
+  description: z.string(),
+  /** Position within its folder in the sidebar (lowest first). */
+  order,
+})
+
+const labs = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/labs' }),
+  schema: docPage,
+})
+
+const ctfs = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/ctfs' }),
+  schema: docPage,
+})
+
 export const collections = {
+  labs,
+  ctfs,
   projects,
   events,
   experience,

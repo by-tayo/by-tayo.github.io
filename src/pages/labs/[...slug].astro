@@ -1,0 +1,15 @@
+---
+import DocPage from '../../components/doc/DocPage.astro'
+import { getSectionNav } from '../../lib/writeups'
+
+export async function getStaticPaths() {
+  const groups = await getSectionNav('labs')
+  return groups.flatMap((group) =>
+    group.pages.map((page) => ({ params: { slug: page.slug }, props: { groups, group, page } })),
+  )
+}
+
+const { groups, group, page } = Astro.props
+---
+
+<DocPage section="labs" groups={groups} group={group} page={page} />

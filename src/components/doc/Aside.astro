@@ -1,0 +1,13 @@
+---
+/** Callout box replacing Mintlify's <Note>, <Info>, <Tip> and <Warning>. Plain HTML, no script. */
+interface Props {
+  kind: 'note' | 'info' | 'tip' | 'warning'
+}
+const { kind } = Astro.props
+const label = { note: 'Note', info: 'Info', tip: 'Tip', warning: 'Warning' }[kind]
+---
+
+<aside class:list={['doc-aside', `doc-aside--${kind}`]} aria-label={label}>
+  <p class="doc-aside__label">{label}</p>
+  <div class="doc-aside__body"><slot /></div>
+</aside>
