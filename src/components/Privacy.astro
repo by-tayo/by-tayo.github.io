@@ -55,8 +55,8 @@ const why: Record<string, string> = {
         so no <code class="font-mono text-[var(--fg)]">'unsafe-inline'</code> is needed. With no scripts on the page,
         no script source is allowed at all. <code class="font-mono text-[var(--fg)]">frame-ancestors 'none'</code> and{' '}
         <code class="font-mono text-[var(--fg)]">X-Frame-Options: DENY</code> stop the page from being framed. HSTS is set for a
-        year with <code class="font-mono text-[var(--fg)]">preload</code>, which makes the domain eligible for browser
-        preload lists but does not by itself add it to them.
+        year with <code class="font-mono text-[var(--fg)]">preload</code>. That directive alone adds nothing to browser
+        preload lists, so bytayo.com was submitted to the HSTS preload list in December 2026; the submission is pending.
       </p>
       <p>
         The headers are applied by Cloudflare at the edge. Running <code class="font-mono text-[var(--fg)]">npm run preview</code>{' '}
@@ -90,6 +90,16 @@ const why: Record<string, string> = {
     </div>
 
     <div data-reveal class="mt-10 max-w-3xl space-y-4 text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg)]">Domain</p>
+      <p>
+        A request to bytayo.com is first upgraded to HTTPS on the same name, then redirected to www.bytayo.com.
+        DNSSEC signs the domain&rsquo;s DNS records, and a CAA record limits which certificate authorities may issue
+        certificates for it. SPF, DMARC and DKIM records state that this domain sends no email, so mail servers that
+        check DMARC reject messages pretending to come from @bytayo.com.
+      </p>
+    </div>
+
+    <div data-reveal class="mt-10 max-w-3xl space-y-4 text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]">
       <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--fg)]">Checked, not just claimed</p>
       <p>
         On every push, GitHub Actions rebuilds the site and fails if the result contains a script, an external
@@ -98,8 +108,8 @@ const why: Record<string, string> = {
         once a day.
       </p>
       <p>
-        Independent scans on 13 December 2026: Mozilla HTTP Observatory A+ (155 out of 100, 12 of 12 tests passed)
-        and Security Headers A+. The{' '}
+        Independent scans of www.bytayo.com on 19 December 2026: Mozilla HTTP Observatory A+ (155 out of 100, 12 of 12
+        tests passed) and Security Headers A+. The{' '}
         <a class="underline underline-offset-4 hover:text-[var(--fg)]" href="https://github.com/by-tayo/by-tayo.github.io/blob/main/docs/THREAT-MODEL.md">threat model</a>{' '}
         and the saved scan reports are in the public repository.
       </p>
