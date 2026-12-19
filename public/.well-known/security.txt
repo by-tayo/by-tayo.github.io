@@ -1,4 +1,4 @@
 Contact: mailto:taniaiortiz@protonmail.com
 Expires: 2027-06-13T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://by-tayo-github-io.taniaiortiz.workers.dev/.well-known/security.txt
+Canonical: https://bytayo.com/.well-known/security.txt

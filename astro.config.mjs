@@ -6,8 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   // Canonical origin used for <link rel="canonical"> and og:url.
-  // Set SITE_URL in the Cloudflare Pages project (Settings > Variables) once the final domain is known.
-  site: process.env.SITE_URL ?? 'https://by-tayo-github-io.taniaiortiz.workers.dev',
+  // Defaults to the custom domain; SITE_URL (Cloudflare build variable) overrides it.
+  site: process.env.SITE_URL ?? 'https://bytayo.com',
 
   // Fully prerendered: `npm run build` emits plain files into ./dist and there is no server runtime.
   output: 'static',

@@ -34,7 +34,7 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 
 ## Planned or not done
 
-- **Custom domain.** The site runs on `workers.dev`, which cannot be submitted to the HSTS preload list. See item 5 of the threat model.
+- **HSTS preload submission.** The site now has its own domain, bytayo.com, which can be submitted to the HSTS preload list. Not submitted yet. See item 5 of the threat model.
 - **Approvals on pull requests.** The ruleset requires a pull request and a passing check, but requires 0 approvals because I am the only author.
 - **Extra scanners.** An OWASP ZAP baseline scan, gitleaks over the full history and Semgrep are not set up yet.
 - **Dev-dependency scripts.** `npm ci` runs install scripts in CI. Using `--ignore-scripts` has not been tested with the Astro build.
