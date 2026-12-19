@@ -1,4 +1,4 @@
-# Threat model: by-tayo portfolio site
+# Threat Model
 
 Status: reviewed 14 December 2026. Controls below are ones that exist in this repo or were checked in the live site's response headers. Items marked **Open** are gaps, not claims.
 
