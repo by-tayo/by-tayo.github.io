@@ -38,6 +38,7 @@ Static Astro site, zero client-side JavaScript, no backend, no forms, no databas
 | 10 | A researcher finds a flaw and has no safe way to report it | n/a | `SECURITY.md`, `/.well-known/security.txt`, GitHub private vulnerability reporting | `security.txt` expires 2027-06-13 and must be renewed. |
 | 11 | Forged DNS answers or a mis-issued certificate send visitors to a fake copy of the site | 3 | DNSSEC on bytayo.com, CAA record limiting issuance to `letsencrypt.org` plus the authorities Cloudflare publishes for its own certificates | Low. Depends on resolvers validating DNSSEC and on certificate authorities honouring CAA. |
 | 12 | Someone sends email pretending to be from @bytayo.com, for example to recruiters | n/a | SPF `-all`, DMARC `p=reject`, empty DKIM key: the domain declares that it sends no mail | Low. Depends on the receiving mail server enforcing DMARC. These records must change before any @bytayo.com mailbox is set up. |
+| 13 | A failed or broken deploy goes unnoticed | 2 | Workers Builds success and failure events go through a Cloudflare Queue to a small notifier Worker that posts to a private Discord channel ([details](BUILD-ALERTS.md)). The Live site check also tests the deployed headers after each push and daily. | Low. Alerts are best effort: a Discord outage loses that alert, and anyone who holds the webhook URL could post fake ones. The URL is stored only as a Worker secret. The notifier is configured in dashboards, so this repository's checks do not see changes to it. |
 
 ## Out of scope
 
