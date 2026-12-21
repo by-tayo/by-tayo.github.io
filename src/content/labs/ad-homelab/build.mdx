@@ -233,13 +233,13 @@ With the domain and client in place, the next phase stood up a dedicated log ser
   <Step title="Verify the end-to-end pipeline in Splunk">
     From Splunk's search UI, ran:
 
-    ```spl
+    ```text
     index=main | stats count by host
     ```
 
     Result: DC01 reporting 4,393\+ events, `CLIENT01` reporting 318\+ events (plus a residual chunk under the pre-rename `DESKTOP-HNA8DUJ` from before the rename). Filtering on Sysmon specifically:
 
-    ```spl
+    ```text
     index=main sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
     ```
 
@@ -442,7 +442,7 @@ With the clean-baseline check out of the way, this phase deliberately introduces
   <Step title="Verify the attack in Splunk on DC01">
     Back on LOGSRV, searched Splunk for the ticket-request event the attack should have generated:
 
-    ```spl
+    ```text
     index=main host=DC01 EventCode=4769 Service_Name=svc_sql
     ```
 
