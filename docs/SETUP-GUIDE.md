@@ -61,7 +61,7 @@ Saved reports are in [`docs/scans`](scans). The control for each risk is in the 
 - **Test the checks by breaking things on purpose.** I injected a script, weakened the CSP and removed `X-Frame-Options`, and confirmed the checks failed.
 - **Fewer moving parts means fewer failures.** Zero client JavaScript removed most of the attack surface and most of the CSP.
 - **A solo repository still benefits from a ruleset.** Required approvals are 0 because I am the only author, but the pull request and the passing `check` still apply to me.
-- **Write down what is still open.** The README lists the gaps (custom domain, `security.txt` renewal, five moderate build-time audit findings) instead of hiding them.
+- **Write down what is still open.** The README lists the gaps (`security.txt` renewal, pending HSTS preload, moderate build-time audit findings with their dependency path) instead of hiding them.
 
 ## To copy this setup
 

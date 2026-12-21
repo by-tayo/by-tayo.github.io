@@ -78,31 +78,67 @@ Every build result is posted to a private Discord channel, so a broken deploy is
 
 GitHub Pages is switched off on purpose (its source is set to GitHub Actions, with no workflow). Its Jekyll build cannot read an Astro project and would fail on every push.
 
+## How deploys are gated
+
+Cloudflare deploys whatever lands on `main` and nothing else, so the gate is what it takes to land on `main`.
+
+1. Production builds only run for `main`. Builds for other branches are off.
+2. Nothing reaches `main` without a pull request. The `rulethemain` ruleset blocks direct pushes, force pushes and deletion, requires the Security checks job (`check`) to pass on the pull request, and has no bypass list.
+3. After the merge, Cloudflare builds and deploys. At the same time, Security checks runs again on `main`, and the Live site check tests the real headers once the new version is up. These run beside the deploy, not before it: they catch a problem after the fact, and a build alert reports the result.
+
+What the gate does not cover:
+
+- The ruleset does not require a branch to be up to date before merging. Two pull requests that each pass could combine into a result that was never checked; Security checks on `main` would then fail after the deploy.
+- Anyone with deploy rights in Cloudflare can deploy without GitHub: Retry build or a new deployment in the dashboard, or `wrangler deploy` from a machine signed in to the account. A retry rebuilds a commit that already passed; the other two skip the checks. The protection there is two-factor authentication on the Cloudflare account, and the Live site check catches header changes within a day.
+- As the repository owner I can edit or turn off the ruleset.
+
+To undo a bad deploy:
+
+1. In Cloudflare, open the `by-tayo-github-io` Worker, go to Deployments and roll back to the last good version (or run `npx wrangler rollback`). This takes effect within seconds and does not touch GitHub.
+2. Revert the bad commit with a pull request, so the next merge does not deploy it again.
+3. Re-run the Live site check, and both scans if headers or edge settings were involved.
+
 ## Security
 
-- See [SECURITY.md](SECURITY.md) for how to report a vulnerability. Private vulnerability reporting is enabled on this repository.
-- Dependabot alerts and security updates, malware alerts, secret scanning with push protection, and CodeQL code scanning are enabled. Two-factor authentication is on for GitHub and Cloudflare.
-- The deployed site sends the headers listed in `public/_headers` and documents them on the page under "How this site works" and "Privacy & performance".
-- [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) is the step-by-step setup, with what failed along the way and the lessons learned. Read it if you want to copy this setup.
-- [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists what could go wrong, the control for each risk, and what is still open.
-- [docs/SECURE-CODING.md](docs/SECURE-CODING.md) maps each practice to the standard it follows (OWASP, NIST SSDF, OpenSSF Scorecard) and to where it is enforced.
-- Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Security checks also run `npm audit` (fails on high or critical advisories in shipped dependencies) and `npm audit signatures`. An **OpenSSF Scorecard** workflow scores the repository's supply-chain practices weekly, and `.github/dependabot.yml` keeps the pinned action hashes and npm dependencies updated. All workflows are pinned to exact commit hashes.
-- Custom domain, set up 2026-12-19: www.bytayo.com is the canonical address. `http://bytayo.com` upgrades to HTTPS on the same host, then a Cloudflare Redirect Rule sends it to www with a 301. At the Cloudflare edge: Always Use HTTPS, minimum TLS 1.2 (TLS 1.3 on), and HSTS for 12 months with `includeSubDomains` and `preload`, which also covers the redirect. In DNS: DNSSEC turned on, a CAA record allowing `letsencrypt.org` (Cloudflare publishes the other certificate authorities it uses), and records that block email spoofing for a domain that sends no mail (SPF `-all`, DMARC `p=reject`, an empty DKIM key). bytayo.com was submitted to the HSTS preload list on 2026-12-19 and is pending. These settings live in the Cloudflare dashboard, not in this repository.
-- One origin only, since 2026-12-21: the site Worker's `workers.dev` address is turned off. It served the same build but sat outside the domain hardening (DNSSEC, CAA, the redirect rule), so it was a second way in. No link pointed at it any more, and the live check already tests www.bytayo.com. Preview URLs are off as well.
-- Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
-- Independent scans on 2026-12-19 against the custom domain www.bytayo.com: Mozilla HTTP Observatory A+ (155/100, 12 of 12 tests) and Security Headers A+. Reports are in [docs/scans](docs/scans).
-- Both scans are re-run after any header, edge-setting or domain change. [docs/scans/README.md](docs/scans/README.md) has the naming rule and a log of every run.
-- Build alerts, set up 2026-12-21: Cloudflare sends build success and failure events through a queue to a small notifier Worker (a separate private repository), which posts to a private Discord channel. The webhook URL and an optional read-only API token are stored as Worker secrets, not in either repository. See [docs/BUILD-ALERTS.md](docs/BUILD-ALERTS.md).
-- Software bill of materials: every run of the Security checks workflow generates a CycloneDX SBOM of the full dependency tree in `package-lock.json`, build tooling included, and keeps it for 90 days as the `sbom-cyclonedx` artifact on the run's summary page. Run `npm run sbom` to make one locally (`sbom.cdx.json`, not committed). GitHub's dependency graph can also export an SPDX SBOM (Insights → Dependency graph → Export SBOM).
+The site has almost nothing to attack: no backend, no forms, no logins, no cookies and no JavaScript sent to visitors. Most of the work below keeps it that way and proves it. Every control has a price, listed in the last column.
+
+| Risk | Control | What it costs |
+| --- | --- | --- |
+| Script injection (XSS) | No client JavaScript. CSP starts from `default-src 'none'` with no `script-src`. The build fails if a script appears | No client-side features such as search, analytics or forms. Interactivity is limited to what HTML and CSS can do |
+| The page quietly loads something from another site | No external requests and self-hosted fonts; the CSP blocks other origins and the security check fails on any external load | Everything must be hosted here. Inline styles are banned too, which is why code highlighting uses Prism instead of Shiki |
+| Another site frames or embeds this one | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, plus COOP and CORP `same-origin` and COEP `require-corp` | The site cannot be embedded anywhere, and it cannot embed content from other sites (a video, a remote image) unless they send CORP headers |
+| Downgrade to plain HTTP | HSTS for a year with `includeSubDomains` and `preload`; bytayo.com submitted to the preload list | Preload is close to one-way: removal takes months to reach browsers, and every subdomain must serve HTTPS while it lasts |
+| Forged DNS answers or a mis-issued certificate | DNSSEC and a CAA record | A DNS move or a new certificate authority takes extra steps: DNSSEC off before changing DNS provider, CAA updated before using another CA |
+| Email sent in the name of @bytayo.com | SPF `-all`, DMARC `p=reject`, an empty DKIM key | These records must change before any @bytayo.com mailbox can send mail |
+| A second address serves the site outside the domain hardening | The Worker's `workers.dev` address and preview URLs are turned off | Old links to the `workers.dev` address no longer work |
+| An edit weakens a header or the CSP | Security checks on every pull request and every push to `main`, and the Live site check after each push and daily, both using `scripts/header-rules.mjs` | Every header change needs a matching rule change. The checks only test what is written into them |
+| A vulnerable or malicious npm package changes the build | Lockfile and `npm ci`, `npm audit` (fails on high or critical in shipped dependencies), `npm audit signatures`, Dependabot, and a CycloneDX SBOM on every run | Dependabot pull requests to review. Moderate build-only findings are tracked rather than blocked (see Known gaps) |
+| A tampered GitHub Action | Every action pinned to a full commit hash, updated by Dependabot | Updates arrive as hash changes that need checking |
+| An unchecked change reaches production | Ruleset on `main` (pull request and passing `check` required, no force pushes or deletion). See [How deploys are gated](#how-deploys-are-gated) | Every change, even a typo fix, needs a pull request. Approvals are 0 because I am the only author, so the review is automated, not a second person |
+| Someone takes over the GitHub or Cloudflare account | Two-factor authentication on both | Low cost. Phishing-resistant security keys would be stronger than app codes |
+| A broken deploy goes unnoticed | Build alerts to a private Discord channel ([docs/BUILD-ALERTS.md](docs/BUILD-ALERTS.md)) | A second repository and Worker to maintain, and a webhook secret to rotate if it leaks |
+| A researcher finds a flaw and has no safe way to report it | [SECURITY.md](SECURITY.md), `/.well-known/security.txt`, private vulnerability reporting | `security.txt` expires and must be renewed (next: before 2027-06-13) |
+
+Evidence and details:
+
+- [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists each threat, its control and the risk that remains, and says when it is reviewed. [docs/SECURE-CODING.md](docs/SECURE-CODING.md) maps each practice to the standard it follows (OWASP, NIST SSDF, OpenSSF Scorecard). [docs/SETUP-GUIDE.md](docs/SETUP-GUIDE.md) is the step-by-step setup, with what failed along the way.
+- GitHub security features: Dependabot alerts and security updates, malware alerts, secret scanning with push protection, CodeQL, OpenSSF Scorecard (weekly) and private vulnerability reporting.
+- The checks: **Security checks** (`npm run security:check`) rebuilds the site on every pull request and every push to `main` and fails on any script, external request, weakened header or CSP, or expired `security.txt`. **Live site check** (`npm run live:check`) fetches the deployed site and checks the real response headers after each push and daily.
+- Custom domain, set up 2026-12-19: www.bytayo.com is the canonical address. `http://bytayo.com` upgrades to HTTPS on the same host, then a Cloudflare Redirect Rule sends it to www with a 301. At the edge: Always Use HTTPS, minimum TLS 1.2 (TLS 1.3 on), and HSTS for 12 months with `includeSubDomains` and `preload`. bytayo.com was submitted to the HSTS preload list on 2026-12-19 and is pending. These settings live in the Cloudflare dashboard, not in this repository.
+- Independent scans: Mozilla HTTP Observatory A+ (155/100, 12 of 12 tests) and Security Headers A+, on 2026-12-13 (before and after adding COEP) and on 2026-12-19 against www.bytayo.com. Both are re-run after any header, edge-setting or domain change; [docs/scans/README.md](docs/scans/README.md) has the reports and a log of every run.
+- Software bill of materials: every Security checks run generates a CycloneDX SBOM of the full dependency tree in `package-lock.json` and keeps it for 90 days as the `sbom-cyclonedx` artifact. Run `npm run sbom` to make one locally (`sbom.cdx.json`, not committed).
 
 ## Known gaps and what's next
 
-Status as of 2026-12-14: the checks, scans and hardening above are done and passing, and `main` is protected by a ruleset: no force pushes, no branch deletion, and every change needs a pull request with the Security checks job (`check`) passing. Required approvals are set to 0 because this is a solo repository.
+Status as of 2026-12-21: the checks, scans and hardening above are done and passing, and `main` is protected by a ruleset: no force pushes, no branch deletion, and every change needs a pull request with the Security checks job (`check`) passing. Required approvals are set to 0 because this is a solo repository.
 
 Open items, most important first:
 
 1. **Renew `security.txt`** before it expires on 2027-06-13. The live check starts warning 30 days before.
-2. **Five moderate `npm audit` findings** remain, all from one `css-what` advisory that reaches the project through `svgo` and `astro`. They only affect the build, and the only automatic fix would downgrade Astro. Re-check when Astro or `svgo` ships an update.
+2. **Moderate `npm audit` findings from one package.** As of 2026-12-21, `npm audit` lists 5 affected packages (`css-what`, `css-select`, `svgo`, `astro`, `@astrojs/mdx`), all caused by 3 advisories in `css-what`: [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) (CSS injection through re-emitted selectors) and [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) (stack overflows on deeply nested selectors). The path is `astro` → `svgo` → `css-select` → `css-what`; `svgo` is an SVG optimizer that only runs while the site is built.
+    - Why it cannot reach visitors: these packages only process files from this repository during the build, and the built site contains no JavaScript (the security check fails if any appears), so none of their code is shipped. The realistic worst case is a malicious SVG committed here crashing or skewing the build, which a pull request and its checks would show.
+    - Why it is not fixed yet: the only automatic fix downgrades Astro to 5.x, a breaking change.
+    - Reassess on every Astro or `svgo` release, and by 2027-03-21 at the latest (the next threat model review). A separate `semver` advisory found on 2026-12-21 was fixed the same day by updating `semver` to 7.8.6.
 3. **Confirm HSTS preload.** bytayo.com was submitted on 2026-12-19. Check [hstspreload.org](https://hstspreload.org/) until the status reads "preloaded", then update item 5 of the threat model.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 5. **GCP Labs and Cisco Packet Tracer writeups.** Moved from Mintlify on 2026-12-19 as outlines only, so they are listed as in progress on `/labs/` without pages. Add them as `src/content/labs/gcp-labs/` and `src/content/labs/packet-tracer/` once written, and move their entries from `labsInProgress` to `labGroups` in `src/data/writeups.ts`.
