@@ -2,7 +2,7 @@
 
 Built with [Astro](https://astro.build) 7 (static output), strict TypeScript, Tailwind CSS v4 and content collections.
 The page ships **no client JavaScript** and makes **no external requests**.
-Live at [www.bytayo.com](https://www.bytayo.com) (bytayo.com serves the same site). The original [workers.dev address](https://by-tayo-github-io.taniaiortiz.workers.dev) still serves the same build.
+Live at [www.bytayo.com](https://www.bytayo.com) (bytayo.com redirects there). The Worker's `workers.dev` address was turned off on 2026-12-21, so the custom domain is the only way to reach the site.
 
 ## Architecture
 
@@ -88,6 +88,7 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - [docs/SECURE-CODING.md](docs/SECURE-CODING.md) maps each practice to the standard it follows (OWASP, NIST SSDF, OpenSSF Scorecard) and to where it is enforced.
 - Two GitHub Actions workflows guard the site. **Security checks** rebuilds it on every push and fails on any script, external request, weakened header or CSP, or expired `security.txt` (`npm run security:check`). **Live site check** fetches the deployed site and checks the real response headers after each push and daily (`npm run live:check`). Security checks also run `npm audit` (fails on high or critical advisories in shipped dependencies) and `npm audit signatures`. An **OpenSSF Scorecard** workflow scores the repository's supply-chain practices weekly, and `.github/dependabot.yml` keeps the pinned action hashes and npm dependencies updated. All workflows are pinned to exact commit hashes.
 - Custom domain, set up 2026-12-19: www.bytayo.com is the canonical address. `http://bytayo.com` upgrades to HTTPS on the same host, then a Cloudflare Redirect Rule sends it to www with a 301. At the Cloudflare edge: Always Use HTTPS, minimum TLS 1.2 (TLS 1.3 on), and HSTS for 12 months with `includeSubDomains` and `preload`, which also covers the redirect. In DNS: DNSSEC turned on, a CAA record allowing `letsencrypt.org` (Cloudflare publishes the other certificate authorities it uses), and records that block email spoofing for a domain that sends no mail (SPF `-all`, DMARC `p=reject`, an empty DKIM key). bytayo.com was submitted to the HSTS preload list on 2026-12-19 and is pending. These settings live in the Cloudflare dashboard, not in this repository.
+- One origin only, since 2026-12-21: the site Worker's `workers.dev` address is turned off. It served the same build but sat outside the domain hardening (DNSSEC, CAA, the redirect rule), so it was a second way in. No link pointed at it any more, and the live check already tests www.bytayo.com. Preview URLs are off as well.
 - Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
 - Independent scans on 2026-12-19 against the custom domain www.bytayo.com: Mozilla HTTP Observatory A+ (155/100, 12 of 12 tests) and Security Headers A+. Reports are in [docs/scans](docs/scans).
 - Both scans are re-run after any header, edge-setting or domain change. [docs/scans/README.md](docs/scans/README.md) has the naming rule and a log of every run.
