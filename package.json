@@ -10,7 +10,8 @@
     "astro": "astro",
     "lint": "oxlint",
     "security:check": "node scripts/security-check.mjs",
-    "live:check": "node scripts/live-check.mjs"
+    "live:check": "node scripts/live-check.mjs",
+    "sbom": "npm sbom --package-lock-only --sbom-format=cyclonedx > sbom.cdx.json"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

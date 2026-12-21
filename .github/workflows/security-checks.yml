@@ -29,3 +29,13 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: node scripts/security-check.mjs
+      # Software bill of materials (CycloneDX) for the exact dependency tree in package-lock.json.
+      # Includes build tooling on purpose: the site ships no JavaScript, so the supply-chain risk
+      # is in what runs during the build, not in what reaches visitors.
+      - run: npm run sbom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom.cdx.json
+          retention-days: 90
+          if-no-files-found: error

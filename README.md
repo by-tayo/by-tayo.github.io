@@ -87,6 +87,8 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - Custom domain, set up 2026-12-19: www.bytayo.com is the canonical address. `http://bytayo.com` upgrades to HTTPS on the same host, then a Cloudflare Redirect Rule sends it to www with a 301. At the Cloudflare edge: Always Use HTTPS, minimum TLS 1.2 (TLS 1.3 on), and HSTS for 12 months with `includeSubDomains` and `preload`, which also covers the redirect. In DNS: DNSSEC turned on, a CAA record allowing `letsencrypt.org` (Cloudflare publishes the other certificate authorities it uses), and records that block email spoofing for a domain that sends no mail (SPF `-all`, DMARC `p=reject`, an empty DKIM key). bytayo.com was submitted to the HSTS preload list on 2026-12-19 and is pending. These settings live in the Cloudflare dashboard, not in this repository.
 - Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
 - Independent scans on 2026-12-19 against the custom domain www.bytayo.com: Mozilla HTTP Observatory A+ (155/100, 12 of 12 tests) and Security Headers A+. Reports are in [docs/scans](docs/scans).
+- Both scans are re-run after any header, edge-setting or domain change. [docs/scans/README.md](docs/scans/README.md) has the naming rule and a log of every run.
+- Software bill of materials: every run of the Security checks workflow generates a CycloneDX SBOM of the full dependency tree in `package-lock.json`, build tooling included, and keeps it for 90 days as the `sbom-cyclonedx` artifact on the run's summary page. Run `npm run sbom` to make one locally (`sbom.cdx.json`, not committed). GitHub's dependency graph can also export an SPDX SBOM (Insights → Dependency graph → Export SBOM).
 
 ## Known gaps and what's next
 
@@ -102,7 +104,5 @@ Open items, most important first:
 
 Ideas, not commitments:
 
-- Re-run both scans after any header change and save the new reports.
-- Add a software bill of materials (SBOM).
 - Set up a Cloudflare notification for failed builds, so a broken deploy is noticed without opening the dashboard.
 - If preview builds are ever turned back on, protect the preview URLs with Cloudflare Access.
