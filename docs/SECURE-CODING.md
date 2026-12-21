@@ -16,6 +16,7 @@ The site is static: no backend, database, login or forms, and no client-side Jav
 | Content validated by schemas, strict TypeScript | ASVS V5 | `src/content.config.ts`, `tsconfig.json`, `astro check` in `npm run build` |
 | Static analysis | NIST SSDF PW.7 | CodeQL (GitHub code scanning), `npm run lint` |
 | Dependencies audited, registry signatures verified, updates automated | OWASP Top 10 A06, NIST SSDF PW.4 | `npm audit` and `npm audit signatures` in `security-checks.yml`, `.github/dependabot.yml` |
+| Software bill of materials for every build | NIST SSDF PS.3.2 | `npm run sbom` in `security-checks.yml`, uploaded as the `sbom-cyclonedx` artifact |
 | Secret scanning | OWASP Top 10 A02, NIST SSDF PS.1 | GitGuardian on pull requests |
 | Actions pinned to commit SHAs, least-privilege workflow permissions | OpenSSF Scorecard, SLSA build integrity | `.github/workflows/*.yml` |
 | Supply-chain posture measured | OpenSSF Scorecard | `.github/workflows/scorecard.yml` |
