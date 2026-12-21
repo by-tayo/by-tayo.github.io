@@ -26,6 +26,7 @@ There is no origin server and no backend at request time. A push to `main` is bu
 | Content | JSON content collections for the home page, MDX collections for the Labs and CTFs pages, all validated by schemas at build time |
 | Hosting | Cloudflare Workers static assets |
 | Automation | GitHub Actions: security checks, live site check, CodeQL, OpenSSF Scorecard |
+| Build alerts | Cloudflare Queue and a small Worker post each build result to a private Discord channel |
 | Dependencies | Dependabot version and security updates, `npm audit` in CI |
 
 ## Commands
@@ -69,7 +70,9 @@ Cloudflare builds and deploys every push to `main` through Workers Builds. `wran
 | Builds for preview branches | Off (see below)                                                   |
 | `SITE_URL` (optional)  | Final public origin, used for canonical and og URLs, e.g. `https://example.com` |
 
-Preview builds are turned off on purpose. Cloudflare builds branches and pull requests with `npx wrangler preview`, which failed on every Dependabot branch, and the site only needs `main` built. Checks on pull requests still run in GitHub Actions.
+Preview builds are turned off on purpose. Cloudflare builds branches and pull requests with `npx wrangler preview`, which failed on every Dependabot branch, and the site only needs `main` built. Checks on pull requests still run in GitHub Actions. If preview builds are ever turned back on, protect the preview URLs with Cloudflare Access first (see [docs/BUILD-ALERTS.md](docs/BUILD-ALERTS.md)).
+
+Every build result is posted to a private Discord channel, so a broken deploy is noticed without opening the dashboard. How it works, how to test it and what had to be fixed are in [docs/BUILD-ALERTS.md](docs/BUILD-ALERTS.md).
 
 `public/_headers` is applied by Cloudflare at the edge. Vercel and `npm run preview` ignore it.
 
@@ -88,6 +91,7 @@ GitHub Pages is switched off on purpose (its source is set to GitHub Actions, wi
 - Independent scans on 2026-12-13: Mozilla HTTP Observatory A+ (155/100) and Security Headers A+, both rerun after adding `Cross-Origin-Embedder-Policy`. The saved before and after reports are in [docs/scans](docs/scans).
 - Independent scans on 2026-12-19 against the custom domain www.bytayo.com: Mozilla HTTP Observatory A+ (155/100, 12 of 12 tests) and Security Headers A+. Reports are in [docs/scans](docs/scans).
 - Both scans are re-run after any header, edge-setting or domain change. [docs/scans/README.md](docs/scans/README.md) has the naming rule and a log of every run.
+- Build alerts, set up 2026-12-21: Cloudflare sends build success and failure events through a queue to a small notifier Worker (a separate private repository), which posts to a private Discord channel. The webhook URL and an optional read-only API token are stored as Worker secrets, not in either repository. See [docs/BUILD-ALERTS.md](docs/BUILD-ALERTS.md).
 - Software bill of materials: every run of the Security checks workflow generates a CycloneDX SBOM of the full dependency tree in `package-lock.json`, build tooling included, and keeps it for 90 days as the `sbom-cyclonedx` artifact on the run's summary page. Run `npm run sbom` to make one locally (`sbom.cdx.json`, not committed). GitHub's dependency graph can also export an SPDX SBOM (Insights → Dependency graph → Export SBOM).
 
 ## Known gaps and what's next
@@ -101,8 +105,3 @@ Open items, most important first:
 3. **Confirm HSTS preload.** bytayo.com was submitted on 2026-12-19. Check [hstspreload.org](https://hstspreload.org/) until the status reads "preloaded", then update item 5 of the threat model.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 5. **GCP Labs and Cisco Packet Tracer writeups.** Moved from Mintlify on 2026-12-19 as outlines only, so they are listed as in progress on `/labs/` without pages. Add them as `src/content/labs/gcp-labs/` and `src/content/labs/packet-tracer/` once written, and move their entries from `labsInProgress` to `labGroups` in `src/data/writeups.ts`.
-
-Ideas, not commitments:
-
-- Set up a Cloudflare notification for failed builds, so a broken deploy is noticed without opening the dashboard.
-- If preview builds are ever turned back on, protect the preview URLs with Cloudflare Access.
