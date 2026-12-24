@@ -1,0 +1,41 @@
+---
+title: "Bulb Switcher: Counting Perfect Squares"
+navTitle: "Bulb Switcher"
+description: "How many bulbs stay on after n rounds of toggling, and why the answer is a square root."
+order: 1
+---
+
+## Challenge
+
+There are `n` bulbs, all off. Round 1 toggles every bulb, round 2 every second bulb, round 3 every third, and so on. Return how many are on after `n` rounds.
+
+With `n = 3`, the answer is 1. `n` can be as large as a billion.
+
+## Starter Code
+
+```javascript
+var bulbSwitch = function(n) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Look at one bulb">
+    Bulb `i` is toggled once for each of its divisors. Bulb 6 is toggled in rounds 1, 2, 3, and 6.
+  </Step>
+  <Step title="Find which bulbs stay on">
+    A bulb ends on only if it was toggled an odd number of times. Divisors come in pairs, except when a number is a perfect square: 9 has 1, 3, and 9.
+  </Step>
+  <Step title="Count them">
+    The answer is the number of perfect squares up to `n`, which is `Math.floor(Math.sqrt(n))`. It takes constant time.
+  </Step>
+</Steps>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Math.sqrt` | Finds the square root of `n` |
+| `Math.floor` | Rounds down, because only whole squares count |

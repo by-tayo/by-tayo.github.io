@@ -1,102 +1,82 @@
 ---
 title: "JavaScript Practice: Five LeetCode Mediums"
-navTitle: "JavaScript recap"
-description: "Five medium problems from one JavaScript session: the challenge, the starter code, the approach, and the JavaScript behind each one."
+navTitle: "Overview"
+description: "Study notes on five medium JavaScript problems from LeetCode, covering what each one asks, the approach, and the built-ins behind it."
 order: 0
 ---
 
-I'm making a comeback into coding and working toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. This session was JavaScript.
+I'm making a comeback into coding and building my proficiency as I work toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. These are my study notes from a JavaScript session.
 
-Everything here uses built-in JavaScript, with no libraries or imports. The [built-ins page](/coding/leetcode-javascript/javascript-built-ins/) explains what each one is for.
+Everything here uses built-in JavaScript, with no libraries or imports.
 
-<Note>
-I worked through these with an AI assistant, which wrote the solution code. This recap covers the ideas I'm studying from them.
-</Note>
+<CardGroup cols={2}>
+  <Card title="Platform" icon="code">
+    LeetCode
+  </Card>
+  <Card title="Difficulty" icon="gauge-high">
+    Medium
+  </Card>
+  <Card title="Language" icon="js">
+    JavaScript
+  </Card>
+  <Card title="Libraries" icon="box">
+    None, built-ins only
+  </Card>
+</CardGroup>
 
-## 1. Bulb Switcher
+## Problems at a Glance
 
-**Challenge:** There are `n` bulbs, all off. Round 1 toggles every bulb, round 2 every second bulb, round 3 every third, and so on. Return how many are on after `n` rounds.
+| Problem | Main idea | Key JavaScript |
+| --- | --- | --- |
+| Bulb Switcher | Only perfect squares stay on | `Math.sqrt`, `Math.floor` |
+| Instance of Class | Walk up the prototype chain | `Object.getPrototypeOf` |
+| Time Limited Cache | Store an expiry time with each value | `Map`, `Date.now` |
+| Memoize | Save results by their arguments | Closures, `JSON.stringify` |
+| Snail Traversal | Turn an index into a row and column | `Array.from`, `%` |
 
-```javascript
-var bulbSwitch = function(n) {
+## Session Notes
 
-};
-```
+<Steps>
+  <Step title="Bulb Switcher">
+    A pattern in the numbers that replaces a simulation of up to a billion bulbs.
 
-**Approach:** Bulb `i` is toggled once for each of its divisors, so it ends on only if it has an odd number of them. Only perfect squares do. The answer is `Math.floor(Math.sqrt(n))`, which takes constant time.
+    → [Bulb Switcher](/coding/leetcode-javascript/bulb-switcher/)
+  </Step>
+  <Step title="Check if Object Instance of Class">
+    How inheritance works underneath, and why `instanceof` is not enough here.
 
-**JavaScript that mattered:** `Math.sqrt` and `Math.floor`.
+    → [Instance of Class](/coding/leetcode-javascript/instance-of-class/)
+  </Step>
+  <Step title="Time Limited Cache">
+    A key-value store where every key expires, with no timers.
 
-## 2. Check if Object Instance of Class
+    → [Time Limited Cache](/coding/leetcode-javascript/time-limited-cache/)
+  </Step>
+  <Step title="Memoize">
+    A wrapper that never runs a function twice with the same inputs.
 
-**Challenge:** Decide whether a value is an instance of a class or any of its parent classes. Any input is allowed, including `undefined` and primitives such as `5`.
+    → [Memoize](/coding/leetcode-javascript/memoize/)
+  </Step>
+  <Step title="Snail Traversal">
+    A flat array laid out as a grid, down one column and up the next.
 
-```javascript
-var checkIfInstanceOf = function(obj, classFunction) {
+    → [Snail Traversal](/coding/leetcode-javascript/snail-traversal/)
+  </Step>
+  <Step title="Built-ins and use cases">
+    What each built-in is for and where it shows up in real work.
 
-};
-```
+    → [JavaScript Built-ins](/coding/leetcode-javascript/javascript-built-ins/)
+  </Step>
+</Steps>
 
-**Approach:** Return `false` for `null`, `undefined`, or a class that is not a function. Wrap primitives in an object, then walk up the prototype chain until `classFunction.prototype` is found or the chain ends.
+## What I'm Practicing
 
-**JavaScript that mattered:** `Object.getPrototypeOf`, `typeof`, and `Object(obj)`, which is needed because `5 instanceof Number` is `false`.
+- Finding the pattern in a problem before reaching for a loop
+- Prototypes, inheritance, and `this`
+- Choosing a `Map` for fast lookups
+- Closures that keep private data between calls
+- Turning a position in a list into a position in a grid
 
-## 3. Time Limited Cache
-
-**Challenge:** Build a key-value cache where each key expires after a set number of milliseconds.
-
-```javascript
-var TimeLimitedCache = function() {
-
-};
-
-TimeLimitedCache.prototype.set = function(key, value, duration) {
-
-};
-
-TimeLimitedCache.prototype.get = function(key) {
-
-};
-
-TimeLimitedCache.prototype.count = function() {
-
-};
-```
-
-**Approach:** Store each value with an expiry time of `Date.now() + duration`, and compare it with the current time on every call. No timers are needed.
-
-**JavaScript that mattered:** constructor functions, `prototype` methods, `Map`, `Date.now`, and destructuring in a `for...of` loop.
-
-## 4. Memoize
-
-**Challenge:** Wrap a function so it never runs twice with the same inputs. Repeat calls return the saved result.
-
-```javascript
-function memoize(fn) {
-    return function(...args) {
-
-    }
-}
-```
-
-**Approach:** Turn the arguments into a text key and look it up in a cache. On a miss, call the function once and save the result. Argument order is kept, so `(2, 3)` and `(3, 2)` are cached separately.
-
-**JavaScript that mattered:** closures, `...args`, `JSON.stringify`, and `map.has`, so a saved `0` or `undefined` still counts as a hit.
-
-## 5. Snail Traversal
-
-**Challenge:** Add a `snail` method to all arrays that turns a flat array into a grid, filling columns alternately down and up. If the dimensions don't match the array length, return an empty array.
-
-```javascript
-Array.prototype.snail = function(rowsCount, colsCount) {
-
-}
-```
-
-**Approach:** Divide each index by the number of rows to get the column, and use the remainder for the distance along it. Every second column flips that distance to run upward. It takes one pass over the array.
-
-**JavaScript that mattered:** `Array.prototype`, `this`, `Array.from`, `Math.floor`, and `%`.
-
-## What's next
+## What's Next
 
 More medium problems, continuing the rotation through Python, JavaScript, and SQL.
