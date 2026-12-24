@@ -1,0 +1,85 @@
+---
+title: "JavaScript Built-ins and When to Use Them"
+navTitle: "Built-ins and use cases"
+description: "What the core JavaScript built-ins are for, where they show up in real work, and which ones five LeetCode mediums relied on."
+order: 1
+---
+
+These are built into JavaScript, so there is nothing to import. Each row says what the tool is for, where it shows up in real work, and where it appeared in this session.
+
+## Math
+
+| Built-in | What it's for | Real use case | In this session |
+| --- | --- | --- | --- |
+| **Math.floor** | Rounds down to a whole number | Page numbers, splitting items into rows | Bulb Switcher, Snail Traversal |
+| **Math.sqrt** | Square root | Distance between two points on a map or screen | Bulb Switcher |
+| **Math.max** | Largest of the values given | Highest score, or stopping a value from going below 0 | Not used |
+| **Math.min** | Smallest of the values given | Lowest price, or capping a discount | Not used |
+| **Math.abs** | Drops the minus sign | Size of the gap between a forecast and the actual figure | Not used |
+
+`Math.max` and `Math.min` take separate values, so an array has to be spread: `Math.max(...scores)`.
+
+## Map and Set
+
+A `Map` stores key-value pairs. A `Set` stores unique values. Both find an item quickly without scanning the whole collection.
+
+| Built-in | What it's for | Real use case | In this session |
+| --- | --- | --- | --- |
+| **map.set** | Saves a value under a key | Storing a user's session by ID | Time Limited Cache, Memoize |
+| **map.get** | Reads the value, or `undefined` if missing | Looking up a product by its code | Time Limited Cache, Memoize |
+| **map.has** | Checks whether a key exists | Skipping an API call when the answer is already saved | Memoize |
+| **map.delete** | Removes a key | Clearing expired sessions | Time Limited Cache |
+| **Set** | Keeps one copy of each value | Removing duplicate emails: `[...new Set(emails)]` | Not used |
+
+`Set` also has `has` and `delete`, but adds values with `add` instead of `set`.
+
+## Arrays
+
+| Built-in | What it's for | Real use case | In this session |
+| --- | --- | --- | --- |
+| **Array.from** | Builds an array from a length or a collection | Creating an empty grid or calendar | Snail Traversal |
+| **map** | Changes every item and returns a new array | Turning records into rows on a page | Not used |
+| **filter** | Keeps the items that pass a test | Showing only unpaid invoices | Not used |
+| **reduce** | Combines all items into one result | Adding up a cart total | Not used |
+| **forEach** | Runs code for each item, returns nothing | Logging or sending each item | Not used |
+| **slice** | Copies part of an array | Showing the first 10 results | Not used |
+| **sort** | Orders the array in place | Ranking a leaderboard | Not used |
+| **includes** | Checks whether a value is present | Checking whether a user has a role | Not used |
+
+`sort` compares items as text by default, so numbers need a compare function: `scores.sort((a, b) => a - b)`.
+
+## Objects, JSON, and time
+
+| Built-in | What it's for | Real use case | In this session |
+| --- | --- | --- | --- |
+| **Object.getPrototypeOf** | Returns the object that a value inherits from | Debugging class inheritance | Check if Object Instance of Class |
+| **Object.keys** | Lists an object's keys | Checking a form for missing fields | Not used |
+| **Object.entries** | Lists key-value pairs | Looping through settings | Not used |
+| **JSON.stringify** | Turns data into text | Sending data to an API, saving it in the browser | Memoize |
+| **Date.now** | Current time in milliseconds | Expiring logins, timing how long code takes | Time Limited Cache |
+
+## Language features
+
+| Feature | What it's for | Real use case | In this session |
+| --- | --- | --- | --- |
+| Closures | A function remembers variables from where it was created | Private counters, event handlers | Memoize |
+| Rest and spread (`...`) | Collects arguments into an array, or spreads an array out | Wrapper functions, copying arrays | Memoize |
+| Destructuring | Pulls values out of an array or object by position or name | Reading fields from an API response | Time Limited Cache |
+| **prototype** | Shares methods across every instance | How class methods work underneath | Instance of Class, Time Limited Cache, Snail Traversal |
+| **this** | Refers to the object a method was called on | Methods that read their own object's data | Time Limited Cache, Snail Traversal |
+| **typeof** | Names a value's basic type | Checking input before using it | Check if Object Instance of Class |
+
+Adding to `Array.prototype` was part of the Snail Traversal challenge. In production code it is usually avoided, because it changes every array and can clash with other code.
+
+## The same ideas in Python and SQL
+
+| Language | Tool | What it's for |
+| --- | --- | --- |
+| Python | `collections` | `Counter` counts items, `defaultdict` groups them, `deque` is a fast queue |
+| Python | `heapq` | Finds the smallest or largest few items without sorting everything |
+| Python | `bisect` | Finds a position in a sorted list with binary search |
+| SQL | `JOIN` | Combines related tables, such as customers and orders |
+| SQL | `GROUP BY` and `HAVING` | Totals rows by group, then filters the groups |
+| SQL | Window functions | Rankings and running totals that keep every row |
+
+The Python tools ship with the language but still need an `import`. The SQL tools are part of the query language, though window function support depends on the database version.

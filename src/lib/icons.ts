@@ -34,6 +34,10 @@ export const icons = {
     fill: false,
     body: '<path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" /><path d="M14 3v6h6M9 13h6M9 17h6" />',
   },
+  code: {
+    fill: false,
+    body: '<path d="m8 6-6 6 6 6" /><path d="m16 6 6 6-6 6" />',
+  },
   globe: {
     fill: false,
     body: '<circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z" />',

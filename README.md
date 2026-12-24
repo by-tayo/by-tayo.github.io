@@ -23,7 +23,7 @@ There is no origin server and no backend at request time. A push to `main` is bu
 | Framework | Astro 7, static output, no client JavaScript |
 | Language | Strict TypeScript |
 | Styling | Tailwind CSS v4, self-hosted Inter and JetBrains Mono fonts |
-| Content | JSON content collections for the home page, MDX collections for the Labs and CTFs pages, all validated by schemas at build time |
+| Content | JSON content collections for the home page, MDX collections for the Labs, CTFs and Coding pages, all validated by schemas at build time |
 | Hosting | Cloudflare Workers static assets |
 | Automation | GitHub Actions: security checks, live site check, CodeQL, OpenSSF Scorecard |
 | Build alerts | Cloudflare Queue and a small Worker post each build result to a private Discord channel |
@@ -43,8 +43,9 @@ There is no origin server and no backend at request time. A push to `main` is bu
 
 - `src/content/*.json`: all the lists (projects, events, experience, leadership, research, certifications, tools). Edit text here. Schemas are in `src/content.config.ts`, so a typo fails the build.
 - `src/content/labs/<lab>/*.mdx` and `src/content/ctfs/<platform>/<room>/*.mdx`: the lab builds (`/labs/`) and CTF writeups (`/ctfs/`), one MDX file per page, with screenshots in an `images/` folder beside them. `src/data/writeups.ts` lists the groups and their index-page text. Pages can use `<Steps>`, `<Card>`, `<Note>`, `<Tip>`, `<Warning>`, `<Accordion>` and `<Frame>` (in `src/components/doc/`), all plain HTML.
+- `src/content/coding/<set>/*.mdx`: coding practice (`/coding/`), set up the same way as the labs, with groups in `codingGroups` in `src/data/writeups.ts`.
 - `src/data/site.ts`: name, email, links and the music tracks.
-- `src/pages/index.astro`: home page section order. `src/pages/labs/` and `src/pages/ctfs/`: the index pages and one route per lab or writeup page.
+- `src/pages/index.astro`: home page section order. `src/pages/labs/`, `src/pages/ctfs/` and `src/pages/coding/`: the index pages and one route per lab or writeup page.
 - `src/components/*.astro`: sections, rendered to plain HTML at build time. ASCII headings are generated at build time by `src/lib/ascii.ts`.
 - `src/styles/global.css`: theme tokens, fonts, animations, popover styles.
 - `public/_headers`: security headers and caching rules (CSP, HSTS, ...). The "Security headers" table on the site is read from this file.

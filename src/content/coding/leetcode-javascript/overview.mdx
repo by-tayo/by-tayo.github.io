@@ -1,0 +1,102 @@
+---
+title: "JavaScript Practice: Five LeetCode Mediums"
+navTitle: "JavaScript recap"
+description: "Five medium problems from one JavaScript session: the challenge, the starter code, the approach, and the JavaScript behind each one."
+order: 0
+---
+
+I'm making a comeback into coding and working toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. This session was JavaScript.
+
+Everything here uses built-in JavaScript, with no libraries or imports. The [built-ins page](/coding/leetcode-javascript/javascript-built-ins/) explains what each one is for.
+
+<Note>
+I worked through these with an AI assistant, which wrote the solution code. This recap covers the ideas I'm studying from them.
+</Note>
+
+## 1. Bulb Switcher
+
+**Challenge:** There are `n` bulbs, all off. Round 1 toggles every bulb, round 2 every second bulb, round 3 every third, and so on. Return how many are on after `n` rounds.
+
+```javascript
+var bulbSwitch = function(n) {
+
+};
+```
+
+**Approach:** Bulb `i` is toggled once for each of its divisors, so it ends on only if it has an odd number of them. Only perfect squares do. The answer is `Math.floor(Math.sqrt(n))`, which takes constant time.
+
+**JavaScript that mattered:** `Math.sqrt` and `Math.floor`.
+
+## 2. Check if Object Instance of Class
+
+**Challenge:** Decide whether a value is an instance of a class or any of its parent classes. Any input is allowed, including `undefined` and primitives such as `5`.
+
+```javascript
+var checkIfInstanceOf = function(obj, classFunction) {
+
+};
+```
+
+**Approach:** Return `false` for `null`, `undefined`, or a class that is not a function. Wrap primitives in an object, then walk up the prototype chain until `classFunction.prototype` is found or the chain ends.
+
+**JavaScript that mattered:** `Object.getPrototypeOf`, `typeof`, and `Object(obj)`, which is needed because `5 instanceof Number` is `false`.
+
+## 3. Time Limited Cache
+
+**Challenge:** Build a key-value cache where each key expires after a set number of milliseconds.
+
+```javascript
+var TimeLimitedCache = function() {
+
+};
+
+TimeLimitedCache.prototype.set = function(key, value, duration) {
+
+};
+
+TimeLimitedCache.prototype.get = function(key) {
+
+};
+
+TimeLimitedCache.prototype.count = function() {
+
+};
+```
+
+**Approach:** Store each value with an expiry time of `Date.now() + duration`, and compare it with the current time on every call. No timers are needed.
+
+**JavaScript that mattered:** constructor functions, `prototype` methods, `Map`, `Date.now`, and destructuring in a `for...of` loop.
+
+## 4. Memoize
+
+**Challenge:** Wrap a function so it never runs twice with the same inputs. Repeat calls return the saved result.
+
+```javascript
+function memoize(fn) {
+    return function(...args) {
+
+    }
+}
+```
+
+**Approach:** Turn the arguments into a text key and look it up in a cache. On a miss, call the function once and save the result. Argument order is kept, so `(2, 3)` and `(3, 2)` are cached separately.
+
+**JavaScript that mattered:** closures, `...args`, `JSON.stringify`, and `map.has`, so a saved `0` or `undefined` still counts as a hit.
+
+## 5. Snail Traversal
+
+**Challenge:** Add a `snail` method to all arrays that turns a flat array into a grid, filling columns alternately down and up. If the dimensions don't match the array length, return an empty array.
+
+```javascript
+Array.prototype.snail = function(rowsCount, colsCount) {
+
+}
+```
+
+**Approach:** Divide each index by the number of rows to get the column, and use the remainder for the distance along it. Every second column flips that distance to run upward. It takes one pass over the array.
+
+**JavaScript that mattered:** `Array.prototype`, `this`, `Array.from`, `Math.floor`, and `%`.
+
+## What's next
+
+More medium problems, continuing the rotation through Python, JavaScript, and SQL.

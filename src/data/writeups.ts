@@ -1,6 +1,6 @@
 /**
- * Groups for the Labs (/labs/) and CTFs (/ctfs/) sections. The pages themselves are MDX files in
- * src/content/labs and src/content/ctfs; this file names each group, says where it lives and how it is
+ * Groups for the Labs (/labs/), CTFs (/ctfs/) and Coding (/coding/) sections. The pages themselves are MDX
+ * files in src/content/labs, src/content/ctfs and src/content/coding; this file names each group, says where it lives and how it is
  * described on the index pages. A group's folder name in src/content/... must match its `dir`.
  */
 
@@ -60,5 +60,15 @@ export const ctfGroups: WriteupGroup[] = [
     title: 'Reference',
     kicker: 'Shared across writeups',
     summary: 'The methodology, tools, and terminology the writeups rely on.',
+  },
+]
+
+export const codingGroups: WriteupGroup[] = [
+  {
+    dir: 'leetcode-javascript',
+    title: 'JavaScript Mediums',
+    kicker: 'LeetCode · JavaScript',
+    summary: 'Five medium problems: the challenge, the approach, and the built-ins behind each one.',
+    links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
   },
 ]

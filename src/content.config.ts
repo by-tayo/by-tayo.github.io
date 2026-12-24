@@ -113,8 +113,9 @@ const tools = defineCollection({
 })
 
 /**
- * Lab builds and CTF writeups: one MDX file per page, in folders per lab or room
- * (src/content/labs/<lab>/<page>.mdx, src/content/ctfs/<platform>/<room>/<page>.mdx).
+ * Lab builds, CTF writeups and coding practice: one MDX file per page, in folders per lab or room
+ * (src/content/labs/<lab>/<page>.mdx, src/content/ctfs/<platform>/<room>/<page>.mdx,
+ * src/content/coding/<set>/<page>.mdx).
  * Groups and their order on the index pages are defined in src/data/writeups.ts.
  */
 const docPage = z.object({
@@ -136,9 +137,15 @@ const ctfs = defineCollection({
   schema: docPage,
 })
 
+const coding = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/coding' }),
+  schema: docPage,
+})
+
 export const collections = {
   labs,
   ctfs,
+  coding,
   projects,
   events,
   experience,

@@ -1,6 +1,6 @@
 ---
 /**
- * Layout for the Labs and CTFs sections: a top bar back to the main site, the section's page list
+ * Layout for the Labs, CTFs and Coding sections: a top bar back to the main site, the section's page list
  * (a sidebar on wide screens, a <details> menu on small ones), and the page itself. No JavaScript.
  */
 import Base from './Base.astro'
@@ -24,15 +24,18 @@ const navLink = 'transition hover:text-[var(--fg)]'
 
 <Base title={`${title} · ${site.name}`} description={description}>
   <header class="border-b border-[var(--line)]">
-    <div class="mx-auto flex max-w-6xl items-center gap-6 py-5 pl-5 pr-24">
+    <div class="mx-auto flex max-w-6xl items-center gap-4 py-5 sm:gap-6 pl-5 pr-24">
       <a href="/" class="font-mono text-sm font-bold tracking-tight text-[var(--fg)]">{site.name}</a>
       <nav aria-label="Site sections">
-        <ul class="flex gap-5 font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
+        <ul class="flex gap-3 font-mono text-xs uppercase tracking-[0.08em] text-[var(--muted)] sm:gap-5 sm:tracking-[0.18em]">
           <li>
             <a href="/labs/" class:list={[navLink, section === 'labs' && 'text-[var(--fg)]']} aria-current={section === 'labs' ? 'true' : undefined}>Labs</a>
           </li>
           <li>
             <a href="/ctfs/" class:list={[navLink, section === 'ctfs' && 'text-[var(--fg)]']} aria-current={section === 'ctfs' ? 'true' : undefined}>CTFs</a>
+          </li>
+          <li>
+            <a href="/coding/" class:list={[navLink, section === 'coding' && 'text-[var(--fg)]']} aria-current={section === 'coding' ? 'true' : undefined}>Coding</a>
           </li>
         </ul>
       </nav>
@@ -60,7 +63,9 @@ const navLink = 'transition hover:text-[var(--fg)]'
   <footer class="border-t border-[var(--line)]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 font-mono text-xs text-[var(--muted)]">
       <a href="/" class={navLink}>← Back to {site.name}</a>
-      <span>Labs are built in isolated environments. CTF writeups cover retired or practice targets, with flags masked.</span>
+      {section !== 'coding' && (
+        <span>Labs are built in isolated environments. CTF writeups cover retired or practice targets, with flags masked.</span>
+      )}
     </div>
   </footer>
 </Base>

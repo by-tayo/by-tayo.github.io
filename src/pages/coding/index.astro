@@ -1,0 +1,23 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro'
+import GroupCards from '../../components/doc/GroupCards.astro'
+import { getSectionNav } from '../../lib/writeups'
+
+const groups = await getSectionNav('coding')
+const description =
+  'Coding practice in JavaScript, Python, and SQL: what each problem asks, how the solution works, and the built-ins behind it.'
+---
+
+<DocLayout section="coding" sectionTitle="Coding" groups={groups} current="/coding/" title="Coding" description={description}>
+  <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Coding practice</p>
+  <h1 class="mt-3 font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">Coding</h1>
+  <div class="doc-prose mt-6 max-w-3xl">
+    <p>
+      I'm making a comeback into coding, working through medium LeetCode problems in JavaScript, Python, and SQL. Each
+      writeup covers what the problem asks, the starter code, how the solution works, and the language features it uses.
+    </p>
+  </div>
+
+  <h2 class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">Writeups</h2>
+  <div class="mt-4 max-w-3xl"><GroupCards groups={groups} /></div>
+</DocLayout>
