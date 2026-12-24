@@ -1,0 +1,82 @@
+---
+title: "JavaScript Practice: Five LeetCode Mediums"
+navTitle: "Overview"
+description: "Study notes on five medium JavaScript problems from LeetCode, covering what each one asks, the approach, and the built-ins behind it."
+order: 0
+---
+
+I'm making a comeback into coding and building my proficiency as I work toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. These are my study notes from a JavaScript session.
+
+Everything here uses built-in JavaScript, with no libraries or imports.
+
+<CardGroup cols={2}>
+  <Card title="Platform" icon="code">
+    LeetCode
+  </Card>
+  <Card title="Difficulty" icon="gauge-high">
+    Medium
+  </Card>
+  <Card title="Language" icon="js">
+    JavaScript
+  </Card>
+  <Card title="Libraries" icon="box">
+    None, built-ins only
+  </Card>
+</CardGroup>
+
+## Problems at a Glance
+
+| Problem | Main idea | Key JavaScript |
+| --- | --- | --- |
+| Bulb Switcher | Only perfect squares stay on | `Math.sqrt`, `Math.floor` |
+| Instance of Class | Walk up the prototype chain | `Object.getPrototypeOf` |
+| Time Limited Cache | Store an expiry time with each value | `Map`, `Date.now` |
+| Memoize | Save results by their arguments | Closures, `JSON.stringify` |
+| Snail Traversal | Turn an index into a row and column | `Array.from`, `%` |
+
+## Session Notes
+
+<Steps>
+  <Step title="Bulb Switcher">
+    A pattern in the numbers that replaces a simulation of up to a billion bulbs.
+
+    → [Bulb Switcher](/coding/leetcode-javascript/bulb-switcher/)
+  </Step>
+  <Step title="Check if Object Instance of Class">
+    How inheritance works underneath, and why `instanceof` is not enough here.
+
+    → [Instance of Class](/coding/leetcode-javascript/instance-of-class/)
+  </Step>
+  <Step title="Time Limited Cache">
+    A key-value store where every key expires, with no timers.
+
+    → [Time Limited Cache](/coding/leetcode-javascript/time-limited-cache/)
+  </Step>
+  <Step title="Memoize">
+    A wrapper that never runs a function twice with the same inputs.
+
+    → [Memoize](/coding/leetcode-javascript/memoize/)
+  </Step>
+  <Step title="Snail Traversal">
+    A flat array laid out as a grid, down one column and up the next.
+
+    → [Snail Traversal](/coding/leetcode-javascript/snail-traversal/)
+  </Step>
+  <Step title="Built-ins and use cases">
+    What each built-in is for and where it shows up in real work.
+
+    → [JavaScript Built-ins](/coding/leetcode-javascript/javascript-built-ins/)
+  </Step>
+</Steps>
+
+## What I'm Practicing
+
+- Finding the pattern in a problem before reaching for a loop
+- Prototypes, inheritance, and `this`
+- Choosing a `Map` for fast lookups
+- Closures that keep private data between calls
+- Turning a position in a list into a position in a grid
+
+## What's Next
+
+More medium problems, continuing the rotation through Python, JavaScript, and SQL.

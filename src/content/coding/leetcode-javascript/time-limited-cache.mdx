@@ -1,0 +1,57 @@
+---
+title: "Time Limited Cache: Keys That Expire"
+navTitle: "Time Limited Cache"
+description: "A key-value cache where each key expires after a set time, without using timers."
+order: 3
+---
+
+## Challenge
+
+Build a key-value cache where each key expires after a set number of milliseconds. It needs three methods:
+
+- `set` saves a value and returns whether an unexpired key was already there
+- `get` returns the value, or `-1` if the key is missing or expired
+- `count` returns the number of unexpired keys
+
+## Starter Code
+
+```javascript
+var TimeLimitedCache = function() {
+
+};
+
+TimeLimitedCache.prototype.set = function(key, value, duration) {
+
+};
+
+TimeLimitedCache.prototype.get = function(key) {
+
+};
+
+TimeLimitedCache.prototype.count = function() {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Store an expiry time">
+    Save each value with `Date.now() + duration`. Setting a key again overwrites both the value and the expiry.
+  </Step>
+  <Step title="Check it on every call">
+    A key is alive only while its expiry is later than the current time, so no timers are needed.
+  </Step>
+  <Step title="Clean up while counting">
+    `count` removes expired keys as it goes, which clears out old entries.
+  </Step>
+</Steps>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| Constructor function and `prototype` | Creates the cache and shares its methods across instances |
+| `Map` | Stores each key with its value and expiry |
+| `Date.now` | Gives the current time in milliseconds |
+| Destructuring in `for...of` | Reads each key and entry while counting |

@@ -1,0 +1,54 @@
+---
+title: "Snail Traversal: From a Flat Array to a Grid"
+navTitle: "Snail Traversal"
+description: "Laying out a flat array as a grid, filling columns alternately down and up."
+order: 5
+---
+
+## Challenge
+
+Add a `snail` method to all arrays that turns a flat array into a grid. It fills the first column top to bottom, the next bottom to top, and keeps alternating. If the dimensions don't match the array length, return an empty array.
+
+```text
+[1, 2, 3, 4, 5, 6] with 3 rows and 2 columns
+
+1  6
+2  5
+3  4
+```
+
+## Starter Code
+
+```javascript
+Array.prototype.snail = function(rowsCount, colsCount) {
+
+}
+```
+
+## Approach
+
+<Steps>
+  <Step title="Check the size">
+    If `rowsCount * colsCount` is not the array length, return an empty array.
+  </Step>
+  <Step title="Find the column">
+    Divide the index by the number of rows and round down.
+  </Step>
+  <Step title="Find the row">
+    The remainder is the distance along the column. In every second column, flip it so the values run upward.
+  </Step>
+</Steps>
+
+Each item is placed once, so it takes one pass over the array.
+
+<Warning>
+The challenge asks for a method on `Array.prototype`. Production code usually avoids this, because it changes every array and can clash with other code.
+</Warning>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Array.prototype` and `this` | Add the method to every array and read the one it was called on |
+| `Array.from` | Builds the grid with a separate array for each row |
+| `Math.floor` and `%` | Turn one index into a column and a row |

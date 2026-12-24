@@ -23,7 +23,7 @@ There is no origin server and no backend at request time. A push to `main` is bu
 | Framework | Astro 7, static output, no client JavaScript |
 | Language | Strict TypeScript |
 | Styling | Tailwind CSS v4, self-hosted Inter and JetBrains Mono fonts |
-| Content | JSON content collections for the home page, MDX collections for the Labs and CTFs pages, all validated by schemas at build time |
+| Content | JSON content collections for the home page, MDX collections for the Labs, CTFs and Coding pages, all validated by schemas at build time |
 | Hosting | Cloudflare Workers static assets |
 | Automation | GitHub Actions: security checks, live site check, CodeQL, OpenSSF Scorecard |
 | Build alerts | Cloudflare Queue and a small Worker post each build result to a private Discord channel |
@@ -43,8 +43,9 @@ There is no origin server and no backend at request time. A push to `main` is bu
 
 - `src/content/*.json`: all the lists (projects, events, experience, leadership, research, certifications, tools). Edit text here. Schemas are in `src/content.config.ts`, so a typo fails the build.
 - `src/content/labs/<lab>/*.mdx` and `src/content/ctfs/<platform>/<room>/*.mdx`: the lab builds (`/labs/`) and CTF writeups (`/ctfs/`), one MDX file per page, with screenshots in an `images/` folder beside them. `src/data/writeups.ts` lists the groups and their index-page text. Pages can use `<Steps>`, `<Card>`, `<Note>`, `<Tip>`, `<Warning>`, `<Accordion>` and `<Frame>` (in `src/components/doc/`), all plain HTML.
+- `src/content/coding/<set>/*.mdx`: coding practice (`/coding/`), set up the same way as the labs, with groups in `codingGroups` in `src/data/writeups.ts`.
 - `src/data/site.ts`: name, email, links and the music tracks.
-- `src/pages/index.astro`: home page section order. `src/pages/labs/` and `src/pages/ctfs/`: the index pages and one route per lab or writeup page.
+- `src/pages/index.astro`: home page section order. `src/pages/labs/`, `src/pages/ctfs/` and `src/pages/coding/`: the index pages and one route per lab or writeup page.
 - `src/components/*.astro`: sections, rendered to plain HTML at build time. ASCII headings are generated at build time by `src/lib/ascii.ts`.
 - `src/styles/global.css`: theme tokens, fonts, animations, popover styles.
 - `public/_headers`: security headers and caching rules (CSP, HSTS, ...). The "Security headers" table on the site is read from this file.
@@ -138,7 +139,7 @@ Open items, most important first:
 2. **Moderate `npm audit` findings from one package.** As of 2026-12-21, `npm audit` lists 5 affected packages (`css-what`, `css-select`, `svgo`, `astro`, `@astrojs/mdx`), all caused by 3 advisories in `css-what`: [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4) (CSS injection through re-emitted selectors) and [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) and [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff) (stack overflows on deeply nested selectors). The path is `astro` → `svgo` → `css-select` → `css-what`; `svgo` is an SVG optimizer that only runs while the site is built.
     - Why it cannot reach visitors: these packages only process files from this repository during the build, and the built site contains no JavaScript (the security check fails if any appears), so none of their code is shipped. The realistic worst case is a malicious SVG committed here crashing or skewing the build, which a pull request and its checks would show.
     - Why it is not fixed yet: the only automatic fix downgrades Astro to 5.x, a breaking change.
-    - Reassess on every Astro or `svgo` release, and by 2027-03-21 at the latest (the next threat model review). A separate `semver` advisory found on 2026-12-21 was fixed the same day by updating `semver` to 7.8.6.
+    - Reassess on every Astro or `svgo` release, and by 2027-03-21 at the latest (the next threat model review). A separate `semver` advisory found on 2026-12-21 was fixed the same day by updating `semver` to 7.8.6. High-severity `domutils` advisories on the same path, found on 2026-12-24, are fixed by the `overrides` entry in `package.json` (`domutils` 4.1.2 or later). Remove it once `css-select` or `svgo` pulls in a fixed version by itself.
 3. **Confirm HSTS preload.** bytayo.com was submitted on 2026-12-19. Check [hstspreload.org](https://hstspreload.org/) until the status reads "preloaded", then update item 5 of the threat model.
 4. **Major Dependabot upgrades were closed on purpose.** TypeScript 7 cannot install because `@astrojs/check` only supports TypeScript 5 and 6, and `@types/node` 26 does not match the Node 22 build. Dependabot is set to ignore major bumps of both until then (`.github/dependabot.yml`). Revisit when the Astro tooling catches up.
 5. **GCP Labs and Cisco Packet Tracer writeups.** Moved from Mintlify on 2026-12-19 as outlines only, so they are listed as in progress on `/labs/` without pages. Add them as `src/content/labs/gcp-labs/` and `src/content/labs/packet-tracer/` once written, and move their entries from `labsInProgress` to `labGroups` in `src/data/writeups.ts`.

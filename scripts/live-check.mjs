@@ -1,4 +1,4 @@
-// Checks the DEPLOYED site: real response headers, security.txt, and no scripts on the home, Labs and CTFs pages.
+// Checks the DEPLOYED site: real response headers, security.txt, and no scripts on the home, Labs, CTFs and Coding pages.
 // Usage: node scripts/live-check.mjs [url]   (or set SITE_URL)
 // Retries for a few minutes so it can run right after a push while Cloudflare is still deploying.
 import { checkHeaders } from './header-rules.mjs';
@@ -15,8 +15,8 @@ async function once() {
   const html = await res.text();
   if (/<script\b/i.test(html)) problems.push('<script> tag in live page');
 
-  // The Labs and CTFs sections are separate pages; check they are served with the same headers.
-  for (const path of ['/labs/', '/ctfs/']) {
+  // The Labs, CTFs and Coding sections are separate pages; check they are served with the same headers.
+  for (const path of ['/labs/', '/ctfs/', '/coding/']) {
     const page = await fetch(`${base}${path}`, { redirect: 'manual' });
     if (page.status !== 200) {
       problems.push(`GET ${path} returned ${page.status}`);

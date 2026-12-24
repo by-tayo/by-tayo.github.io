@@ -1,0 +1,47 @@
+---
+title: "Memoize: Never Run the Same Call Twice"
+navTitle: "Memoize"
+description: "Wrapping a function so repeat calls with the same inputs return a saved result."
+order: 4
+---
+
+## Challenge
+
+Wrap a function so it never runs twice with the same inputs. Repeat calls return the saved result. Order matters, so `(2, 3)` and `(3, 2)` count as different inputs.
+
+## Starter Code
+
+```javascript
+function memoize(fn) {
+    return function(...args) {
+
+    }
+}
+```
+
+## Approach
+
+<Steps>
+  <Step title="Keep a private cache">
+    Create a `Map` inside `memoize`. The returned function can still reach it on every later call.
+  </Step>
+  <Step title="Build a key">
+    Turn the arguments into text with `JSON.stringify(args)`, which keeps their order.
+  </Step>
+  <Step title="Return or compute">
+    If the key exists, return the saved result. If not, call the function once and save what it returns.
+  </Step>
+</Steps>
+
+<Tip>
+Checking `cache.has(key)` is safer than checking the saved value, because a result of `0` or `undefined` still counts as a hit.
+</Tip>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| Closures | Keep the cache available between calls |
+| Rest and spread (`...args`) | Collect any number of arguments, then pass them on |
+| `JSON.stringify` | Turns the arguments into a key |
+| `Map` | Stores results for fast lookup |

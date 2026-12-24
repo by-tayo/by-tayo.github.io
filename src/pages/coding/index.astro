@@ -1,0 +1,41 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro'
+import GroupCards from '../../components/doc/GroupCards.astro'
+import { Steps, Step, Note } from '../../components/doc/exports'
+import { getSectionNav } from '../../lib/writeups'
+
+const groups = await getSectionNav('coding')
+const description =
+  'Coding practice in JavaScript, Python, and SQL: what each problem asks, how the solution works, and the built-ins behind it.'
+---
+
+<DocLayout section="coding" sectionTitle="Coding" groups={groups} current="/coding/" title="Coding" description={description}>
+  <p class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Coding practice</p>
+  <h1 class="mt-3 font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">Coding</h1>
+  <div class="doc-prose mt-6 max-w-3xl">
+    <p>
+      I'm making a comeback into coding and building my proficiency as I work toward software engineering. I rotate
+      between JavaScript, Python, and SQL, and I only take on medium problems.
+    </p>
+    <p>
+      These are my study notes. Each one covers what the problem asks, how to approach it, and the language features that
+      make it work.
+    </p>
+  </div>
+
+  <h2 class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">Writeups</h2>
+  <div class="mt-4 max-w-3xl"><GroupCards groups={groups} /></div>
+
+  <div class="doc-prose mt-12 max-w-3xl">
+    <h2>How each problem is documented</h2>
+    <Steps>
+      <Step title="Challenge">What the problem asks for, in plain words.</Step>
+      <Step title="Starter code">The function signature LeetCode provides.</Step>
+      <Step title="Approach">The idea behind the solution, one step at a time.</Step>
+      <Step title="Language features">The built-ins and concepts involved, and what each one does.</Step>
+    </Steps>
+    <Note>
+      The problems come from LeetCode. The notes focus on why an approach works, not only what to type.
+    </Note>
+  </div>
+</DocLayout>

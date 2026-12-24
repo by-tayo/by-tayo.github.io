@@ -1,0 +1,45 @@
+---
+title: "Check if Object Instance of Class: Walking the Prototype Chain"
+navTitle: "Instance of Class"
+description: "Deciding whether any value belongs to a class or its parents, including primitives that instanceof misses."
+order: 2
+---
+
+## Challenge
+
+Decide whether a value is an instance of a class or any of its parent classes. Any input is allowed, including `undefined` and primitives such as `5`.
+
+## Starter Code
+
+```javascript
+var checkIfInstanceOf = function(obj, classFunction) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Rule out invalid input">
+    Return `false` if the value is `null` or `undefined`, or if the class is not a function.
+  </Step>
+  <Step title="Wrap primitives">
+    `Object(obj)` turns a primitive like `5` into an object, so it has a prototype chain to follow.
+  </Step>
+  <Step title="Walk up the chain">
+    Move up one prototype at a time. Return `true` if `classFunction.prototype` is found, or `false` if the chain ends first.
+  </Step>
+</Steps>
+
+<Note>
+`5 instanceof Number` is `false` in JavaScript, but this problem counts `5` as a Number because it can use Number methods such as `toFixed()`.
+</Note>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Object.getPrototypeOf` | Moves one step up the prototype chain |
+| `Object()` | Wraps a primitive in an object |
+| `typeof` | Checks that the class is a function |
+| `prototype` | The object being searched for in the chain |
