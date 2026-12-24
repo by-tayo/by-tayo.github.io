@@ -14,6 +14,19 @@ The Log Analytics workspace is queried using KQL, filtering security events down
 - **Event type** — isolating the events that indicate attempted access rather than routine system activity
 - **Time period** — scoping to a window, since an exposed host accumulates events faster than they can be read raw
 
+This query does both. Event ID `4625` is a failed Windows logon, so it lists who tried to sign in and from where over the last five minutes:
+
+```kusto
+SecurityEvent
+| where EventID == 4625
+| where TimeGenerated > ago(5m)
+| project Account, EventID, Activity, IpAddress
+```
+
+<Frame caption="The failed-logon query in the LAW-SOC-LAB workspace">
+  ![Log Analytics query editor filtering SecurityEvent to Event ID 4625 in the last five minutes](./images/kql_logging.webp)
+</Frame>
+
 Without filtering, the volume is the problem rather than the finding. A honeypot with no firewall produces a continuous stream, and the analytical work is deciding which slice of it answers a question.
 
 <Tip>
@@ -36,6 +49,14 @@ The lab observed this in two passes:
 | --- | --- |
 | 24 hours | First view of the map — confirms enrichment works and traffic is arriving |
 | 48 hours | Extended observation — more traffic accumulates and the picture fills in |
+
+<Frame caption="24 hours: four sources, led by Ranchos, Argentina with 13.1K events">
+  ![World map after 24 hours with circles over Argentina, Poland, the Netherlands, and Belgium](./images/geoip_data.webp)
+</Frame>
+
+<Frame caption="48 hours: sources across six continents, led by the Netherlands with 39.9K events">
+  ![Windows VM Attack Map workbook after 48 hours with circles across the Americas, Europe, Africa, Asia, and Australia](./images/live_attack_map.webp)
+</Frame>
 
 Waiting for the second window is the point. At 24 hours the map shows that the pipeline works; by 48 hours it shows a pattern, with volume concentrating in particular regions rather than appearing evenly distributed.
 

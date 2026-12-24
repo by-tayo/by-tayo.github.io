@@ -5,7 +5,7 @@
  */
 
 export interface WriteupGroup {
-  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'tryhackme/byte-lotus'. */
+  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'tryhackme/<room>'. */
   dir: string
   title: string
   /** One line for the index card. */
@@ -27,7 +27,7 @@ export const labGroups: WriteupGroup[] = [
     dir: 'azure-soc',
     title: 'Azure SOC Lab',
     kicker: 'Microsoft Sentinel · KQL',
-    summary: 'Microsoft Sentinel, a live honeypot, KQL, and a GeoIP attack map.',
+    summary: 'Microsoft Sentinel, a live honeypot, KQL, and a GeoIP attack map, plus study notes on Sentinel and KQL.',
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/azure-soclab' }],
   },
 ]
@@ -48,13 +48,6 @@ export const labsInProgress: WriteupGroup[] = [
 ]
 
 export const ctfGroups: WriteupGroup[] = [
-  {
-    dir: 'tryhackme/byte-lotus',
-    title: 'Byte Lotus',
-    kicker: 'TryHackMe',
-    summary: 'A multi-stage room across the full attack chain: reconnaissance, exploitation, privilege escalation, and both flags.',
-    links: [{ label: 'Room', href: 'https://tryhackme.com/room/bytelotus' }],
-  },
   {
     dir: 'reference',
     title: 'Reference',

@@ -27,6 +27,10 @@ The result is not simulated data. Within hours of the VM going live, real authen
   </Card>
 </CardGroup>
 
+<Frame caption="The Windows VM attack map after 48 hours of traffic">
+  ![World map of failed sign-in sources against the honeypot after 48 hours](./images/live_attack_map.webp)
+</Frame>
+
 ## Azure Resources
 
 The lab is built from a single resource group containing everything it needs:
@@ -76,6 +80,11 @@ Windows 10 VM ──── Security Events ────▶ Data Collection Rule
     Querying events with KQL, enriching them with GeoIP data, and watching the attack map populate over 24 and 48 hours.
 
     → [KQL, GeoIP & the Attack Map](/labs/azure-soc/validation/)
+  </Step>
+  <Step title="Study notes">
+    After the honeypot, notes from TryHackMe's Defending Azure path that go deeper on each piece: deploying Sentinel, ingesting data, detection rules, investigating incidents, and KQL.
+
+    → [Sentinel Introduction](/labs/azure-soc/sentinel-introduction/)
   </Step>
 </Steps>
 

@@ -25,7 +25,7 @@ Two data connectors are installed for Windows security events:
   </Card>
 </CardGroup>
 
-Both are installed here. In a production deployment you would standardise on AMA — the legacy agent is on a deprecation path — but having both present in a lab makes the difference between the two collection models visible.
+Both are installed here. Microsoft retired the legacy Log Analytics agent in August 2024, so AMA is the current connector and the one to use in any new build. Having both present in this lab makes the difference between the two collection models visible.
 
 <Info>
   Installing a connector only makes the data source available to the workspace. It does not by itself cause any machine to send logs. That association is the job of the data collection rule.
@@ -46,6 +46,10 @@ Once the rule is in place and the agent has been deployed to the VM, security ev
 <Tip>
   An empty workspace almost always traces back to the DCR rather than the connector. Confirm the rule exists, that the VM is listed as a resource on it, and that the agent shows as installed on the machine.
 </Tip>
+
+<Frame caption="The Azure Monitor Agent extension deploying to the honeypot VM">
+  ![Extensions page for CORP-NET-EAST-1 listing the AzureMonitorWindowsAgent extension with status Transitioning](./images/data_connectors.webp)
+</Frame>
 
 ## Verifying Ingestion
 

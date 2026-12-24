@@ -1,22 +1,19 @@
 [
   {
-    "id": "system-information-exporter",
+    "id": "ad-homelab",
     "order": 0,
-    "title": "System Information Exporter",
-    "summary": "Host-level metrics exporter (FastAPI + Prometheus client) exposing CPU, memory, disk, network, process, and GPU stats — scrape-ready for Prometheus/Grafana, with Alertmanager rules and an IsolationForest anomaly detector. Runs per-device across a Tailscale VPN.",
+    "title": "AD HomeLab",
+    "summary": "Active Directory home lab: a Windows Server 2022 domain controller running AD DS, DNS, DHCP, and RAS/NAT, a Windows 11 domain client, and 1,000+ users provisioned via PowerShell — a base for corporate-network security simulation.",
     "stack": [
-      "FastAPI",
-      "Prometheus",
-      "Grafana",
-      "psutil",
-      "scikit-learn",
-      "Docker",
-      "Tailscale"
+      "Windows Server 2022",
+      "Active Directory",
+      "PowerShell",
+      "VMware Workstation"
     ],
     "links": [
       {
         "label": "GitHub",
-        "href": "https://github.com/by-tayo/sys-exp"
+        "href": "https://github.com/by-tayo/ad-homelab"
       }
     ]
   },
@@ -43,8 +40,26 @@
     ]
   },
   {
-    "id": "cloudhub",
+    "id": "azure-soc-homelab",
     "order": 2,
+    "title": "Azure SOC HomeLab",
+    "summary": "SIEM simulation on Microsoft Azure — a deliberately exposed honeypot VM streaming attack telemetry into a cloud SIEM, with KQL detections and geo-mapped intrusion attempts.",
+    "stack": [
+      "Microsoft Azure",
+      "Microsoft Sentinel",
+      "Log Analytics",
+      "KQL"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/azure-soclab"
+      }
+    ]
+  },
+  {
+    "id": "cloudhub",
+    "order": 3,
     "title": "CloudHUB",
     "summary": "Self-hosted private productivity workspace powered by Nextcloud on AWS EC2, reachable only over a Tailscale VPN with zero inbound ports. Bulk files live on a home TrueNAS SCALE server (ZFS, running as a Hyper-V VM) whose SMB share is mounted into Nextcloud over the same tailnet, so no ports are opened on the home network. The server is rebuildable from Terraform, a Nextcloud Assistant backed by a local Ollama model adds private AI chat and summaries, and a Python Discord bot handles file uploads, document summaries, status checks, and storage alerts.",
     "stack": [
@@ -71,38 +86,23 @@
     ]
   },
   {
-    "id": "azure-soc-homelab",
-    "order": 3,
-    "title": "Azure SOC HomeLab",
-    "summary": "SIEM simulation on Microsoft Azure — a deliberately exposed honeypot VM streaming attack telemetry into a cloud SIEM, with KQL detections and geo-mapped intrusion attempts.",
-    "stack": [
-      "Microsoft Azure",
-      "Microsoft Sentinel",
-      "Log Analytics",
-      "KQL"
-    ],
-    "links": [
-      {
-        "label": "GitHub",
-        "href": "https://github.com/by-tayo/azure-soclab"
-      }
-    ]
-  },
-  {
-    "id": "ad-homelab",
+    "id": "system-information-exporter",
     "order": 4,
-    "title": "AD HomeLab",
-    "summary": "Active Directory home lab: a Windows Server 2022 domain controller running AD DS, DNS, DHCP, and RAS/NAT, a Windows 11 domain client, and 1,000+ users provisioned via PowerShell — a base for corporate-network security simulation.",
+    "title": "System Information Exporter",
+    "summary": "Host-level metrics exporter (FastAPI + Prometheus client) exposing CPU, memory, disk, network, process, and GPU stats — scrape-ready for Prometheus/Grafana, with Alertmanager rules and an IsolationForest anomaly detector. Runs per-device across a Tailscale VPN.",
     "stack": [
-      "Windows Server 2022",
-      "Active Directory",
-      "PowerShell",
-      "VMware Workstation"
+      "FastAPI",
+      "Prometheus",
+      "Grafana",
+      "psutil",
+      "scikit-learn",
+      "Docker",
+      "Tailscale"
     ],
     "links": [
       {
         "label": "GitHub",
-        "href": "https://github.com/by-tayo/ad-homelab"
+        "href": "https://github.com/by-tayo/sys-exp"
       }
     ]
   }

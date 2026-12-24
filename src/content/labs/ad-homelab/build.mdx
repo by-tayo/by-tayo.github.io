@@ -18,6 +18,10 @@ This phase takes a bare Windows Server 2022 VM to a functioning domain controlle
       ![VMware Workstation VM settings showing the network adapter set to Custom VMnet1](./images/vm_network_adapter_vmnet1.webp)
     </Frame>
 
+    <Frame caption="The Windows Server 2022 desktop on DC01 after installation">
+      ![Windows Server 2022 desktop running in VMware Workstation](./images/dc01_desktop.webp)
+    </Frame>
+
     <Note>
       Datacenter and Standard editions behave identically for everything in this build (AD DS, DNS, GPOs) — Datacenter's extra features are enterprise/hosting-provider-specific and don't come into play here. Use whichever evaluation ISO you already have.
     </Note>
@@ -453,7 +457,7 @@ With the clean-baseline check out of the way, this phase deliberately introduces
     - **`Ticket_Encryption_Type`** — `0x17` (RC4), a well-known Kerberoasting indicator because modern AD normally negotiates AES for service tickets, and legitimate services rarely fall back to RC4
 
     <Frame caption="Splunk Event ID 4769 on DC01 — svc_sql service ticket, jsmith requester, Kali source IP, RC4 encryption">
-      ![Splunk event detail for the 4769 Kerberos service ticket request tied to svc\_sql](./images/splunk-events.webp)
+      ![Splunk event detail for the 4769 Kerberos service ticket request tied to svc\_sql](./images/splunk-log-ad.webp)
     </Frame>
 
     No new instrumentation was added for this — the same Sysmon \+ Splunk Universal Forwarder pipeline built in the earlier telemetry phase caught the attack the moment it happened.

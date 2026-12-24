@@ -22,6 +22,10 @@ This phase stands up the Azure side of the lab and then deliberately removes its
     Edit the network security group attached to the VM and configure it to allow any port inbound.
 
     This is the first of the two exposure steps. It removes Azure's edge filtering, so traffic on every port reaches the machine rather than being dropped before it arrives.
+
+    <Frame caption="Inbound rules on CORP-NET-EAST-1-nsg: DANGER_ALLOWIN allows any port, protocol, and source at priority 100">
+      ![Azure network security group inbound rules with a DANGER_ALLOWIN rule allowing all traffic](./images/net_sec_group.webp)
+    </Frame>
   </Step>
   <Step title="Connect over RDP">
     Connect to the VM over RDP using the credentials from deployment. This confirms the machine is reachable and gives you a session to complete the guest-side configuration.
@@ -30,6 +34,10 @@ This phase stands up the Azure side of the lab and then deliberately removes its
     Inside the VM, open the Windows Defender Firewall settings and turn the firewall off.
 
     This is the second exposure step, and the one people forget. With the NSG open but the host firewall still running, packets arrive at the machine and are dropped by the guest — producing a honeypot that looks deployed but records almost nothing.
+
+    <Frame caption="Windows Defender Firewall turned off for the domain, private, and public profiles">
+      ![Windows Defender Firewall with Advanced Security showing the firewall off on all three profiles](./images/firewall_settings.webp)
+    </Frame>
   </Step>
 </Steps>
 

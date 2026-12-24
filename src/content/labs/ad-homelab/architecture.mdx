@@ -21,6 +21,10 @@ The network went through one real redesign. It originally had every lab VM carry
   </Card>
 </CardGroup>
 
+<Frame caption="Network topology: pfSense routing between the WAN, the trusted LAN, two VLANs, and the OpenVPN tunnel">
+  ![Topology diagram with pfSense connected to the WAN, LAN, VLAN_CLIENTS, VLAN_REDTEAM, and a remote OpenVPN user](./images/topology.webp)
+</Frame>
+
 ```text
 pfSense (LAN)      192.168.125.254   (VMnet1, static)  +  WAN adapter (VMnet8, DHCP)
 DC01               192.168.125.10    (VMnet1, static)  → forwards Windows + Sysmon logs to LOGSRV:9997
@@ -36,6 +40,18 @@ LOGSRV is fully built and actively indexing forwarded events. DC01 and `CLIENT01
   `.1` on `VMnet1` is already claimed by the host machine's own virtual adapter, which VMware creates automatically for host-only networks — that's why pfSense's LAN interface sits at `.254` instead of the more conventional `.1`. DHCP is enabled on pfSense's LAN interface with a scope reserved for future/ad-hoc VMs (`192.168.125.100`–`199`), but the core domain machines keep static IPs assigned by hand for predictability.
 </Tip>
 
+## Network Segments
+
+pfSense separates the trusted LAN from two newer segments. The VLAN work is still in progress.
+
+| Interface | Segment | Subnet | DHCP range | Policy |
+| --- | --- | --- | --- | --- |
+| `em0` | WAN | — | — | NAT uplink to the internet |
+| `em1` | LAN | `192.168.125.0/24` | Static hosts | Trusted: AD core, full access |
+| `em2` · OPT1 | VLAN_CLIENTS | `192.168.20.0/24` | `.100`–`.200` | Internet only, blocked from the LAN and red team |
+| `em3` · OPT2 | VLAN_REDTEAM | `192.168.30.0/24` | `.100`–`.200` | Isolated: no pass rules, reserved for future red-team use |
+| `ovpns1` | OpenVPN | `10.10.10.0/24` (tunnel) | — | Authenticates against AD over LDAP, routes to the LAN |
+
 ## Why pfSense Instead of Per-VM NAT
 
 The original per-VM design was simple to reason about on paper, but it turned out to be the more fragile choice in practice: with no shared gateway, each machine's networking was independently something that could break — and it did. The domain controller's static IP silently reverted to DHCP/APIPA at one point, which took real troubleshooting time to catch, since nothing about the symptom (client can't reach the DC) pointed directly at "the DC's own IP changed."
@@ -45,6 +61,34 @@ Rather than keep chasing one-off networking bugs per VM, the lab now routes ever
 - centralizes DHCP, NAT, and gateway behavior in one predictable, purpose-built place instead of N independent per-VM configurations
 - comes with a real firewall to build rules and logging on top of later — a natural step toward the IDS/detection side of this lab (Suricata is available as a pfSense package if that gets picked up)
 - means every domain VM only needs a single network adapter going forward, simplifying every future VM added to the lab
+
+## The First Build
+
+An earlier version of this lab, from April 2025, used the domain `mydomain.com` and put every role on one server. The domain controller had one internet adapter and one internal adapter, and ran Routing and Remote Access and DHCP alongside AD DS and DNS. These screenshots are from that build.
+
+<Frame caption="Two adapters on the original domain controller, one for the internet and one internal">
+  ![Network Connections window with adapters named INTERNET and X_INTERNAL_X](./images/first-build/network_connections.webp)
+</Frame>
+
+<Frame caption="Server Manager after adding AD DS and DNS">
+  ![Server Manager dashboard showing AD DS, DNS, and File and Storage Services](./images/first-build/ad_ds.webp)
+</Frame>
+
+<Frame caption="Routing and Remote Access running on the domain controller">
+  ![Routing and Remote Access console with the DC server running](./images/first-build/ras.webp)
+</Frame>
+
+<Frame caption="DHCP running on the domain controller">
+  ![DHCP console showing the IPv4 scope on dc.mydomain.com](./images/first-build/dhcp_server.webp)
+</Frame>
+
+<Frame caption="DHCP server option 003 pointing clients at 172.16.0.1 as their router">
+  ![DHCP server options listing 003 Router with the value 172.16.0.1](./images/first-build/router.webp)
+</Frame>
+
+<Frame caption="Bulk-created accounts in the _USERS organizational unit">
+  ![Active Directory Users and Computers listing scripted user accounts in the _USERS OU](./images/first-build/users_created.webp)
+</Frame>
 
 ## Directory Structure
 
