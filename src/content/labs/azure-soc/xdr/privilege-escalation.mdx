@@ -1,0 +1,142 @@
+---
+title: "Microsoft XDR: Privilege Escalation"
+navTitle: "Privilege Escalation"
+description: "How attackers raise their access once inside, how UAC bypass works, and investigating one in Microsoft Defender XDR."
+order: 3
+---
+
+
+
+## What privilege escalation is
+
+Privilege escalation (MITRE ATT&CK tactic TA0004) is when an attacker gets access or permissions they shouldn't have: getting around security restrictions, taking administrative control, or reaching sensitive data.
+
+| Type | Movement | Example |
+| --- | --- | --- |
+| **Vertical** | Up to a higher access level | A normal user becomes administrator or root |
+| **Horizontal** | Sideways to another account at the same level | One user takes over a coworker's account, which has the same level but different permissions |
+
+### How it happens
+
+It usually starts with a foothold through a weakness:
+
+- A misconfigured user account
+- Poorly secured or unpatched software
+- Malware or social engineering
+
+From low-level access, the attacker looks for gaps in access control to climb higher:
+
+- **Weak passwords** and **sloppy role definitions**
+- **Software bugs**, like buffer overflows, where overwriting memory lets them run their own code
+- **Loose permissions** that let them change files or run commands they shouldn't
+
+Often it doesn't take anything clever: an admin missed a setting or a patch.
+
+### Why it matters
+
+Escalation can mean data theft, a compromised system, or full control of a system or network. For a company, that's a breach, lost intellectual property, or disrupted operations.
+
+### Prevention
+
+- **Least privilege:** give each account only what it needs
+- **Regular security audits**
+- **Patch management**
+- **Access control lists (ACLs)**
+- **Multifactor authentication (MFA)**
+- **User behavior monitoring**
+
+## UAC bypass
+
+User Account Control (UAC) is the Windows prompt that asks for permission when something tries to make an admin-level change. A **UAC bypass** gets admin rights *without* that prompt appearing, so the attacker can install malware, change system settings, or reach sensitive data while the user sees nothing.
+
+MITRE ATT&CK: **T1548.002** (Abuse Elevation Control Mechanism: Bypass User Account Control).
+
+### How it works
+
+Attackers go after weaknesses or misconfigurations in how UAC is handled:
+
+| Method | What the attacker does |
+| --- | --- |
+| **Abuse trusted applications** | Some trusted Windows programs already run with **elevated privileges**. The attacker plants a malicious file or script where that program will run it, so the code inherits the elevation. |
+| **Edit the registry** | Changes UAC-related registry values to **suppress or disable the prompts** |
+| **Exploit flawed system files** | Uses bugs in trusted system files or apps to slip past UAC |
+
+### Why it's dangerous
+
+It can lead to full compromise without the user ever noticing. With admin rights, an attacker can install rootkits or malware that survives a reboot.
+
+### Prevention
+
+- Keep Windows and applications patched
+- Enforce strict access controls
+- Use security settings that block unauthorized elevation
+
+When reviewing an alert, match the technique name against what actually happened in the process tree.
+
+## Lab: investigate a UAC bypass
+
+Case 5 holds two activities on the same endpoint, shared between the Privilege Escalation and Credential Access rooms. This room covers the UAC bypass. The lab account is read-only.
+
+### Step 1: Open the case
+
+1. Select **Cases** (or **Show navigation → Investigation & response → Incidents & alerts → Incidents**). Use the menu text, not the pin.
+2. Set **Last update time** to **6 Months** and keep the default priority filter.
+3. Open **Multi-stage incident involving Privilege escalation & Credential access on one endpoint** (Case ID 5). Go by the ID if the name is cut off.
+
+   ![Cases list with Case 5 at priority 86](./images/xdr-03-lab-cases.webp)
+4. Select **Expand attack graph to full screen**. Click **Next** through any tour, then **Done**. Wait for the graph to load if a count reads zero or an entity shows as Unknown.
+
+![Case 5 overview: priority 86, 11 alerts across 4 categories, with T1548.002, T1112, and TA0004 listed](./images/xdr-03-lab-case5.webp)
+
+The priority assessment already names the story: a UAC bypass, followed by a compromised account doing hands-on-keyboard activity.
+
+### Step 2: Open the alert
+
+1. In the alert list, find **UAC bypass was detected**. There are three with this name; pick the **earliest** by time (first in the default list).
+2. Once details load, select **Open alert page** (open the side pane with the arrow at the top right if it's closed).
+
+### Step 3: Check the techniques
+
+Under **MITRE ATT&CK Techniques** on the right, select **View all techniques**. Two are listed:
+
+| Technique | What it means here |
+| --- | --- |
+| Modify Registry | The attacker changed a Windows setting to set up the bypass |
+| Bypass User Account Control | The UAC bypass itself (T1548.002) |
+
+![MITRE ATT&CK techniques for the alert: T1112 Modify Registry and T1548.002 Bypass User Account Control](./images/xdr-03-lab-techniques.webp)
+
+Modify Registry is **T1112**. The alert is on device **wks-ops-02**, run by the account **wks-ops-02\svc-maint**, another service account doing something a service account shouldn't.
+
+### Step 4: Review the evidence
+
+Scroll to **Evidence**. It should hold two programs and the file `uac-check.txt` (scroll right if the Verdict column is hidden; if only one program shows, go back to the graph and check the alert time).
+
+- One program is a **command prompt**.
+- The other is a **trusted Windows program the attacker abused** to get past UAC.
+
+![Evidence list: cmd.exe (PID 7080), the VM, uac-check.txt, IP 10.1.1.4, and fodhelper.exe](./images/xdr-03-lab-evidence.webp)
+
+The trusted program is **fodhelper.exe** (PID **5940**). It's the "Manage Optional Features" helper in Windows Settings, and it's a well-known UAC bypass: it runs with high integrity without prompting, and it reads a command from a registry key in the current user's hive (`HKCU\Software\Classes\ms-settings\Shell\Open\command`). An attacker writes their own command there, launches fodhelper, and that command runs elevated with no UAC prompt. That's why the alert pairs Modify Registry with Bypass User Account Control.
+
+Open the trusted program's details. Its **PID** (process ID, which identifies one running copy of a program) is in square brackets beside **Process name**. The separate PID beside **Initiated by** belongs to the parent process.
+
+![Details pane for uac-check.txt: Suspicious verdict, VirusTotal 0/0, Malware detected None](./images/xdr-03-lab-file-details.webp)
+
+On the trusted program's page, **Malware detected** reads **None**, because fodhelper.exe is a normal part of Windows. The `uac-check.txt` file above shows the same pattern: no malware signature and a VirusTotal ratio of 0/0, yet the verdict is **Suspicious**. What gives them away is how they were used, which is why behavior-based detection matters here.
+
+## Room questions for review
+
+| Question | Answer |
+| --- | --- |
+| A normal user gaining administrator or root privileges is what type of privilege escalation? | Vertical privilege escalation |
+| Can enforcing the principle of least privilege help prevent privilege escalation? (Yea/Nay) | Yea |
+| What kind of permissions does UAC bypass exploit in trusted applications? | Elevated privileges |
+| What is the aim of altering registry values in privilege escalation activity? | suppress or disable prompts |
+
+### Lab questions
+
+| Question | Answer |
+| --- | --- |
+| What is the MITRE ATT&CK ID for the UAC bypass technique? | T1548.002 |
+| What is the PID of the trusted Windows program that the attacker abused? | 5940 (fodhelper.exe) |

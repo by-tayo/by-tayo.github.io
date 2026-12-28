@@ -30,6 +30,33 @@ export const labGroups: WriteupGroup[] = [
     summary: 'Microsoft Sentinel, a live honeypot, KQL, and a GeoIP attack map.',
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/azure-soclab' }],
   },
+  {
+    dir: 'azure-soc/sentinel',
+    title: 'Microsoft Sentinel',
+    kicker: 'Defending Azure · TryHackMe',
+    summary: 'Deploying Sentinel, ingesting data, writing analytics rules, and investigating incidents.',
+    links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/azure-soclab/tree/main/defending-azure' }],
+  },
+  {
+    dir: 'azure-soc/kql',
+    title: 'KQL',
+    kicker: 'Defending Azure · TryHackMe',
+    summary: 'Kusto Query Language from the first search to joins, unions, parse, and saved functions.',
+    links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/azure-soclab/tree/main/defending-azure/kql' }],
+  },
+  {
+    dir: 'azure-soc/xdr',
+    title: 'Microsoft XDR',
+    kicker: 'Defending Azure · TryHackMe',
+    summary: 'Defender XDR cases for defense evasion, privilege escalation, lateral movement, execution, and credential access.',
+    links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/azure-soclab/tree/main/defending-azure/xdr' }],
+  },
+  {
+    dir: 'azure-soc/challenges',
+    title: 'Azure Security Challenges',
+    kicker: 'Defending Azure · TryHackMe',
+    summary: 'Five CTF-style challenge rooms that close out the path. Writeups coming soon.',
+  },
 ]
 
 /** Labs that exist but are not written up yet. Shown on /labs/ without pages. */
