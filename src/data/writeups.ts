@@ -88,7 +88,14 @@ export const codingGroups: WriteupGroup[] = [
     dir: 'leetcode-javascript',
     title: 'JavaScript Mediums',
     kicker: 'LeetCode · JavaScript',
-    summary: 'Five medium problems: the challenge, the approach, and the built-ins behind each one.',
+    summary: 'Eleven medium problems: the challenge, the approach, and the built-ins behind each one.',
+    links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
+  },
+  {
+    dir: 'leetcode-sql',
+    title: 'SQL Mediums',
+    kicker: 'LeetCode · SQL',
+    summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
   },
 ]

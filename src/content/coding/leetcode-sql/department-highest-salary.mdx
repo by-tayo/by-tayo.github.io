@@ -1,0 +1,55 @@
+---
+title: "Department Highest Salary: The Top of Each Group"
+navTitle: "Department Highest Salary"
+description: "Finding the best paid employees in every department, with ties included."
+order: 5
+---
+
+## Challenge
+
+Find the employees with the highest salary in each department. If several people tie for the top, return all of them.
+
+```text
+Employee(id, name, salary, departmentId)
+Department(id, name)
+
+Department  Employee  Salary
+IT          Jim       90000
+IT          Max       90000
+Sales       Henry     80000
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Find the top salary per department">
+    Group the employees by department and take `MAX(salary)` for each group.
+  </Step>
+  <Step title="Match employees to it">
+    Keep every employee whose department and salary, taken together as a pair, are in that list. Matching on the salary keeps ties.
+  </Step>
+  <Step title="Add the department name">
+    Join to `Department` to swap the id for its name.
+  </Step>
+</Steps>
+
+<Warning>
+Checking the salary alone would be wrong. Someone in IT could earn exactly the top salary in Sales and be returned by mistake.
+</Warning>
+
+A window function also works: rank salaries with `DENSE_RANK()` and `PARTITION BY departmentId`, then keep rank 1.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `GROUP BY` and `MAX` | Find the top salary in each department |
+| `IN` with a pair of columns | Matches department and salary together |
+| `JOIN` | Adds the department name |
+| Column aliases | Name the output columns as the problem asks |

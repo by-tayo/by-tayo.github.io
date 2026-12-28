@@ -1,0 +1,55 @@
+---
+title: "Nth Highest Salary: A Query Inside a Function"
+navTitle: "Nth Highest Salary"
+description: "Turning the second highest salary query into a function that works for any position."
+order: 2
+---
+
+## Challenge
+
+Write a function that returns the `n`th highest distinct salary from the `Employee` table, or `null` if there are fewer than `n` distinct salaries.
+
+```text
+Employee(id, salary)
+
+salaries 100, 200, 300 with n = 2  → 200
+salaries 100 with n = 2            → null
+```
+
+## Starter Code
+
+```sql
+CREATE FUNCTION getNthHighestSalary(N INT) RETURNS INT
+BEGIN
+  RETURN (
+      # Write your MySQL query statement below.
+
+  );
+END
+```
+
+## Approach
+
+<Steps>
+  <Step title="Start from the last problem">
+    The query is the same as Second Highest Salary: distinct salaries, highest first, take one row.
+  </Step>
+  <Step title="Work out how many to skip">
+    To reach position `n`, skip `n - 1` rows.
+  </Step>
+  <Step title="Do the subtraction first">
+    MySQL doesn't accept a calculation inside `OFFSET`, so `SET N = N - 1` runs before the query.
+  </Step>
+  <Step title="Return the subquery">
+    If the subquery finds no row, the function returns `null`, so no extra check is needed.
+  </Step>
+</Steps>
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `CREATE FUNCTION` | Wraps the query so it can take `n` as input |
+| `SET` | Changes the value of `N` before the query runs |
+| `DISTINCT` | Counts each salary once |
+| `LIMIT` and `OFFSET` | Skip to the position needed and take one row |
