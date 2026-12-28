@@ -1,0 +1,54 @@
+---
+title: "Minimum Lights to Illuminate a Road: Filling the Dark Spots"
+navTitle: "Minimum Lights"
+description: "Finding the fewest extra bulbs that light a whole road, with a difference array and one greedy pass."
+order: 6
+---
+
+## Challenge
+
+A road has positions `0` to `n - 1`. Where `lights[i]` is above 0, a bulb lights every position up to `lights[i]` steps away on both sides. Where it is 0, there is no bulb.
+
+You can install extra bulbs anywhere, and each one lights its own position and one step either side. Return the fewest extra bulbs needed to light the whole road.
+
+```text
+[0, 0, 0, 0]     → 2
+[0, 0, 0, 2, 0]  → 1
+```
+
+## Starter Code
+
+```javascript
+var minLights = function(lights) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Mark where each light starts and stops">
+    Marking every lit position one by one is slow when ranges are wide. Instead, add 1 where a bulb's range starts and subtract 1 just after it ends.
+  </Step>
+  <Step title="Add up the marks">
+    Keep a running total from left to right. A position is lit when the total there is above 0.
+  </Step>
+  <Step title="Fill the dark spots">
+    At the first dark position `i`, a bulb at `i + 1` is the best choice because it lights `i`, `i + 1`, and `i + 2`. Count it and jump ahead 3.
+  </Step>
+</Steps>
+
+Both passes read the road once, so the time grows in step with its length.
+
+<Note>
+If the last position is the dark one, `i + 1` falls off the end of the road. The count is still right, because a bulb on the last position itself does the job.
+</Note>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Math.max` and `Math.min` | Keep each range inside the road |
+| `new Array(n).fill(0)` | Creates the list of marks, starting at 0 |
+| Difference array | Records a whole range with two changes |
+| Greedy choice | Places each bulb where it covers the most new ground |

@@ -5,7 +5,7 @@ description: "Why Sentinel matters, how it connects to other services, what KQL 
 order: 1
 ---
 
-
+import QueryFlow from '../../../../components/diagrams/QueryFlow.astro'
 
 ## Microsoft Sentinel recap
 
@@ -51,19 +51,17 @@ In short, KQL is:
 
 ## The query editor
 
-Sentinel > Logs opens the editor. It has three areas:
+Sentinel > Logs opens the editor. I think of it as a loop: pick a table, ask a question, read the answer, then ask a better question.
 
-| Area | What's there |
-| --- | --- |
-| Left | The tables available in the environment |
-| Top middle | The query editor, where you write and run KQL |
-| Bottom | The query results |
+<QueryFlow />
 
-![Logs editor layout: tables, query editor, results](./images/kql-01-editor-layout.webp)
+| Step | Pane | What I use it for |
+| --- | --- | --- |
+| Pick | Tables, on the left | Seeing which logs exist here, and what each table is called |
+| Ask | Editor, at the top | Writing the KQL, setting the time range, and running it |
+| Read | Results, at the bottom | Checking the rows, opening one for its details, or switching to a chart |
 
-The newer Logs view has the same idea with a cleaner layout: Run, Time range, and Limit across the top, and a mode switch (KQL mode).
-
-![New Logs editor in KQL mode](./images/kql-01-new-editor.webp)
+In the newer Logs view, Run, the time range, and the row limit sit in a bar across the top. A switch on the right has to say KQL mode before you can type a query.
 
 ### Example query
 

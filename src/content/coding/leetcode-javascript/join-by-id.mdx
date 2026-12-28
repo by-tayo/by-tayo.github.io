@@ -1,0 +1,54 @@
+---
+title: "Join Two Arrays by ID: Merging Matching Records"
+navTitle: "Join by ID"
+description: "Combining two lists of objects by id, where the second list wins on shared keys."
+order: 11
+---
+
+## Challenge
+
+Merge two arrays of objects that each have an `id`. An `id` found in only one array is kept as it is. When both arrays have the same `id`, combine the two objects, and let the second array win on shared keys. Return the result sorted by `id`.
+
+```text
+arr1: { id: 2, x: 3, y: 6 }
+arr2: { id: 2, x: 10 }
+
+joined: { id: 2, x: 10, y: 6 }
+```
+
+## Starter Code
+
+```javascript
+var join = function(arr1, arr2) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Index the first array">
+    Put every object from the first array in a `Map`, with its `id` as the key. Finding a match no longer means searching the whole array.
+  </Step>
+  <Step title="Merge the second array">
+    If the `id` is already in the `Map`, spread both objects into a new one, with the second array's object last so its values win. If not, add it.
+  </Step>
+  <Step title="Sort the result">
+    Turn the `Map` values into an array and sort by `id`. Sorting is the slowest step, at O(n log n).
+  </Step>
+</Steps>
+
+<Note>
+The merge is shallow. If both objects have a nested object under the same key, the second one replaces the first completely.
+</Note>
+
+This is the same idea as a full outer join in SQL.
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Map` | Finds an object by its `id` quickly |
+| Object spread (`{ ...a, ...b }`) | Merges two objects, with the later one winning |
+| Array spread (`[...map.values()]`) | Turns the `Map` values into an array |
+| `sort` with a compare function | Orders the objects by `id` as numbers |

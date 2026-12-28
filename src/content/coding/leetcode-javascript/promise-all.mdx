@@ -1,0 +1,48 @@
+---
+title: "Promise.all: Waiting for Everything at Once"
+navTitle: "Promise.all"
+description: "Rebuilding Promise.all to run async functions in parallel and collect their results in order."
+order: 10
+---
+
+## Challenge
+
+Take an array of async functions, run them all in parallel, and return one promise. It resolves with every result, in the same order as the functions. If any of them rejects, it rejects with the first error. The built-in `Promise.all` is off limits.
+
+## Starter Code
+
+```javascript
+var promiseAll = function(functions) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Start everything first">
+    Call every function in one loop without waiting. They then run side by side, so the total time is that of the slowest one.
+  </Step>
+  <Step title="Save results by position">
+    Promises can finish in any order. Writing each result to its own index keeps the output in the original order.
+  </Step>
+  <Step title="Count, then resolve">
+    Add 1 to a counter each time a promise finishes. When it reaches the number of functions, resolve with the results.
+  </Step>
+  <Step title="Reject on the first error">
+    Pass any error straight to `reject`. A promise settles only once, so later results and errors are ignored.
+  </Step>
+</Steps>
+
+<Tip>
+Checking `results.length` instead of a counter would be a bug. Writing to index 2 makes the length 3, even when indexes 0 and 1 are still empty.
+</Tip>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `new Promise` | Creates the promise that is returned, with control over when it settles |
+| `then` and `catch` | React to each function finishing or failing |
+| `forEach` with an index | Starts every function and remembers its position |
+| Closures | Share the counter and results between callbacks |

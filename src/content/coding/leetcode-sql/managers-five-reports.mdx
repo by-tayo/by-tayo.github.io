@@ -1,0 +1,49 @@
+---
+title: "Managers with at Least 5 Direct Reports: Filtering Groups"
+navTitle: "Managers with 5 Reports"
+description: "Counting reports per manager and keeping only the groups that are large enough."
+order: 7
+---
+
+## Challenge
+
+In an `Employee` table where each row stores its manager's id, find the names of managers with at least five direct reports.
+
+```text
+Employee(id, name, department, managerId)
+
+John (id 101) is the manager of 5 people  → John
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Count reports per manager">
+    Group the employees by `managerId`. Rows with no manager are left out.
+  </Step>
+  <Step title="Keep the large groups">
+    `HAVING COUNT(*) >= 5` filters the groups after they have been counted.
+  </Step>
+  <Step title="Get the names">
+    Join the remaining manager ids back to `Employee`, because a manager is also a row in the same table.
+  </Step>
+</Steps>
+
+<Tip>
+`WHERE` filters rows before grouping, and `HAVING` filters groups after it. A condition on a count belongs in `HAVING`.
+</Tip>
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `GROUP BY` and `COUNT` | Count the reports for each manager |
+| `HAVING` | Filters groups by their count |
+| Self-join | Links manager ids to names in the same table |
+| `IS NOT NULL` | Skips employees with no manager |

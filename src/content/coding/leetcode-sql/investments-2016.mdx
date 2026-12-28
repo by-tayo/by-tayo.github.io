@@ -1,0 +1,60 @@
+---
+title: "Investments in 2016: Two Counts on Every Row"
+navTitle: "Investments in 2016"
+description: "Adding up values for rows that share one attribute but are unique in another."
+order: 8
+---
+
+## Challenge
+
+From an `Insurance` table, add up `tiv_2016` for the policies that meet both conditions:
+
+- at least one other policy has the same `tiv_2015`
+- no other policy has the same location, meaning the same `lat` and `lon` together
+
+Round the total to two decimals.
+
+```text
+Insurance(pid, tiv_2015, tiv_2016, lat, lon)
+
+pid  tiv_2015  tiv_2016  lat  lon
+1    10        5         10   10    counted
+2    20        20        20   20
+3    10        30        20   20
+4    10        40        40   40    counted
+
+total: 45.00
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Count matching 2015 values">
+    `COUNT(*) OVER (PARTITION BY tiv_2015)` puts on each row the number of policies that share its value.
+  </Step>
+  <Step title="Count matching locations">
+    `COUNT(*) OVER (PARTITION BY lat, lon)` does the same for the location, treating the two columns as one pair.
+  </Step>
+  <Step title="Filter and add up">
+    Keep rows where the first count is above 1 and the second is exactly 1, then sum and round.
+  </Step>
+</Steps>
+
+<Note>
+`GROUP BY` would merge the rows and lose each policy's own `tiv_2016`. A window function adds the count and keeps every row.
+</Note>
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `COUNT(*) OVER` | Counts related rows without merging them |
+| `PARTITION BY` | Sets which rows are counted together |
+| Subquery in `FROM` | Lets the outer query filter on the counts |
+| `SUM` and `ROUND` | Give the final total |

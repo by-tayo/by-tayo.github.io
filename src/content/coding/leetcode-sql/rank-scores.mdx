@@ -1,0 +1,58 @@
+---
+title: "Rank Scores: Ties Without Gaps"
+navTitle: "Rank Scores"
+description: "Ranking scores so that ties share a rank and no number is skipped."
+order: 3
+---
+
+## Challenge
+
+Rank the scores in a `Scores` table from highest to lowest. Tied scores share a rank, and the next rank is the next whole number, with no gaps. Sort the result by score, highest first.
+
+```text
+Scores(id, score)
+
+score  rank
+4.00   1
+4.00   1
+3.85   2
+3.65   3
+3.65   3
+3.50   4
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Pick the right ranking function">
+    `DENSE_RANK()` gives ties the same rank and continues with the next number, which is what the problem asks for.
+  </Step>
+  <Step title="Set the order">
+    `OVER (ORDER BY score DESC)` tells it to rank from the highest score down.
+  </Step>
+  <Step title="Sort the output">
+    The order inside `OVER` only controls the ranking. A separate `ORDER BY` sorts the final result.
+  </Step>
+</Steps>
+
+The three ranking functions differ only in how they treat ties:
+
+| Scores | `ROW_NUMBER` | `RANK` | `DENSE_RANK` |
+| --- | --- | --- | --- |
+| 4.00 | 1 | 1 | 1 |
+| 4.00 | 2 | 1 | 1 |
+| 3.85 | 3 | 3 | 2 |
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `DENSE_RANK` | Ranks rows with no gaps after a tie |
+| `OVER (ORDER BY ...)` | Sets the order used for ranking |
+| Backticks | Allow `rank` as a column name, because it is a reserved word in MySQL 8 |

@@ -5,7 +5,7 @@
  */
 
 export interface WriteupGroup {
-  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'tryhackme/byte-lotus'. */
+  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'azure-soc/sentinel'. */
   dir: string
   title: string
   /** One line for the index card. */
@@ -76,13 +76,6 @@ export const labsInProgress: WriteupGroup[] = [
 
 export const ctfGroups: WriteupGroup[] = [
   {
-    dir: 'tryhackme/byte-lotus',
-    title: 'Byte Lotus',
-    kicker: 'TryHackMe',
-    summary: 'A multi-stage room across the full attack chain: reconnaissance, exploitation, privilege escalation, and both flags.',
-    links: [{ label: 'Room', href: 'https://tryhackme.com/room/bytelotus' }],
-  },
-  {
     dir: 'reference',
     title: 'Reference',
     kicker: 'Shared across writeups',
@@ -95,7 +88,14 @@ export const codingGroups: WriteupGroup[] = [
     dir: 'leetcode-javascript',
     title: 'JavaScript Mediums',
     kicker: 'LeetCode · JavaScript',
-    summary: 'Five medium problems: the challenge, the approach, and the built-ins behind each one.',
+    summary: 'Eleven medium problems: the challenge, the approach, and the built-ins behind each one.',
+    links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
+  },
+  {
+    dir: 'leetcode-sql',
+    title: 'SQL Mediums',
+    kicker: 'LeetCode · SQL',
+    summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
   },
 ]
