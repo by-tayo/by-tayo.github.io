@@ -5,6 +5,12 @@ import { Steps, Step, Warning } from '../../components/doc/exports'
 import { getSectionNav } from '../../lib/writeups'
 
 const groups = await getSectionNav('ctfs')
+// Games with no writeup pages yet. Notes here never include level passwords or answers.
+const overTheWire = [
+  { title: 'Bandit', summary: 'Linux command line basics, played over SSH.', href: 'https://overthewire.org/wargames/bandit/' },
+  { title: 'Leviathan', summary: 'Basic Unix commands, no programming.', href: 'https://overthewire.org/wargames/leviathan/' },
+  { title: 'Natas', summary: 'The basics of server-side web security.', href: 'https://overthewire.org/wargames/natas/' },
+]
 const description =
   'Capture the Flag writeups: TryHackMe and HackTheBox walkthroughs worked start to finish, explaining why each technique works.'
 ---
@@ -32,6 +38,33 @@ const description =
     Coming soon. Machine writeups will follow the same structure, from enumeration to root, and cover retired machines
     only, in line with HackTheBox's policy on sharing solutions.
   </p>
+
+  <h2 id="overthewire" class="mt-12 font-mono text-lg font-bold text-[var(--fg)]">OverTheWire</h2>
+  <p class="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--muted)]">
+    Coming soon. Notes on three wargames will cover the concepts and tools each one teaches, with no level passwords or
+    answers.
+  </p>
+  <ul class="mt-4 max-w-3xl divide-y divide-[var(--line)] border-y border-[var(--line)]">
+    {
+      overTheWire.map((game) => (
+        <li class="flex flex-wrap items-baseline justify-between gap-3 py-4">
+          <div>
+            <p class="font-mono text-sm font-bold text-[var(--fg)]">{game.title}</p>
+            <p class="mt-1 text-sm text-[var(--muted)]">{game.summary}</p>
+          </div>
+          <a
+            href={game.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${game.title} on OverTheWire`}
+            class="font-mono text-xs text-[var(--muted)] transition hover:text-[var(--fg)]"
+          >
+            OverTheWire ↗
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 
   <div class="doc-prose mt-12 max-w-3xl">
     <h2>Reading along</h2>
