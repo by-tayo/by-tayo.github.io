@@ -5,7 +5,7 @@
  */
 
 export interface WriteupGroup {
-  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'tryhackme/byte-lotus'. */
+  /** Folder under src/content/<collection>/, e.g. 'ad-homelab' or 'azure-soc/sentinel'. */
   dir: string
   title: string
   /** One line for the index card. */
@@ -75,13 +75,6 @@ export const labsInProgress: WriteupGroup[] = [
 ]
 
 export const ctfGroups: WriteupGroup[] = [
-  {
-    dir: 'tryhackme/byte-lotus',
-    title: 'Byte Lotus',
-    kicker: 'TryHackMe',
-    summary: 'A multi-stage room across the full attack chain: reconnaissance, exploitation, privilege escalation, and both flags.',
-    links: [{ label: 'Room', href: 'https://tryhackme.com/room/bytelotus' }],
-  },
   {
     dir: 'reference',
     title: 'Reference',
