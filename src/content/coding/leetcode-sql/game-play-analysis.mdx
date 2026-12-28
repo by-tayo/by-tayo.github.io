@@ -1,0 +1,52 @@
+---
+title: "Game Play Analysis IV: Who Came Back the Next Day"
+navTitle: "Game Play Analysis IV"
+description: "Measuring the share of players who logged in again the day after their first login."
+order: 6
+---
+
+## Challenge
+
+From an `Activity` table, find the fraction of players who logged in again on the day right after their first login. Round it to two decimals.
+
+```text
+Activity(player_id, device_id, event_date, games_played)
+
+3 players, 1 came back the next day  → 0.33
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Find each first login">
+    Group by player and take `MIN(event_date)`.
+  </Step>
+  <Step title="Look for the next day">
+    Join that back to `Activity`, keeping rows for the same player dated exactly one day after the first login.
+  </Step>
+  <Step title="Divide by all players">
+    Count the distinct players who matched and divide by the count of all distinct players, then round.
+  </Step>
+</Steps>
+
+<Note>
+Only the day after the first login counts. A player who returns on two later days in a row, but not on that one, is not included.
+</Note>
+
+This is day 1 retention, a common way to measure whether people come back to a product.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `MIN` and `GROUP BY` | Find the first login for each player |
+| `DATE_ADD` with `INTERVAL` | Works out the day after |
+| `JOIN` on two conditions | Matches the player and the date |
+| `COUNT(DISTINCT ...)` | Counts players, not logins |
+| `ROUND` | Limits the answer to two decimals |

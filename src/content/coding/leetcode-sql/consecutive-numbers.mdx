@@ -1,0 +1,49 @@
+---
+title: "Consecutive Numbers: Looking Back at Earlier Rows"
+navTitle: "Consecutive Numbers"
+description: "Finding numbers that appear three times in a row by comparing each row with the two before it."
+order: 4
+---
+
+## Challenge
+
+From a `Logs` table, find every number that appears at least three times in a row. The `id` column starts at 1 and goes up by 1.
+
+```text
+Logs(id, num)
+
+num, in id order: 1, 1, 1, 2, 1, 2, 2  → 1
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Bring earlier values onto each row">
+    `LAG(num, 1)` reads the previous row and `LAG(num, 2)` reads the one before it, both in `id` order.
+  </Step>
+  <Step title="Compare the three">
+    If the current number equals both earlier values, it appeared three times in a row.
+  </Step>
+  <Step title="Remove repeats">
+    A run of four or more matches more than once, so `DISTINCT` lists each number a single time.
+  </Step>
+</Steps>
+
+<Tip>
+A self-join also works: join `Logs` to itself on `id + 1` and `id + 2` and keep the rows where all three numbers match. It depends on the ids having no gaps, while `LAG` only needs an order.
+</Tip>
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `LAG` | Reads a value from an earlier row |
+| `OVER (ORDER BY id)` | Defines what "earlier" means |
+| Subquery in `FROM` | Needed because window functions can't be used in `WHERE` |
+| `DISTINCT` | Lists each number once |

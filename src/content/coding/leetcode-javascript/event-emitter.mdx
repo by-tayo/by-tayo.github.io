@@ -1,0 +1,63 @@
+---
+title: "Event Emitter: Subscribe, Emit, Unsubscribe"
+navTitle: "Event Emitter"
+description: "A small class that lets code listen for named events and stop listening later."
+order: 8
+---
+
+## Challenge
+
+Build an `EventEmitter` class with two methods:
+
+- `subscribe` adds a callback for a named event and returns an object with an `unsubscribe` method
+- `emit` calls every callback for that event, in the order they subscribed, and returns an array of their results
+
+`emit` can also take an array of arguments to pass to the callbacks. If nobody is listening, it returns an empty array.
+
+## Starter Code
+
+```javascript
+class EventEmitter {
+    subscribe(eventName, callback) {
+
+        return {
+            unsubscribe: () => {
+
+            }
+        };
+    }
+
+    emit(eventName, args = []) {
+
+    }
+}
+```
+
+## Approach
+
+<Steps>
+  <Step title="Keep a list per event">
+    Use a `Map` where each event name points to an array of callbacks. Adding to the end of the array keeps the subscription order.
+  </Step>
+  <Step title="Return a way out">
+    The `unsubscribe` function remembers its own event name and callback. It finds that callback in the array and removes it.
+  </Step>
+  <Step title="Emit with map">
+    Call each callback with the spread arguments. `map` collects the results in the same order.
+  </Step>
+</Steps>
+
+<Tip>
+Writing `unsubscribe` as an arrow function matters. An arrow function keeps the `this` of the method around it, so `this.events` still means the emitter.
+</Tip>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `class` and `constructor` | Give each emitter its own set of events |
+| `Map` | Links an event name to its callbacks |
+| `indexOf` and `splice` | Find one callback and remove it |
+| `map` | Calls every callback and collects the results |
+| Closures | Let `unsubscribe` remember what to remove |
+| Default parameter (`args = []`) | Covers calls to `emit` with no arguments |

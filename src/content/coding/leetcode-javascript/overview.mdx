@@ -1,11 +1,11 @@
 ---
-title: "JavaScript Practice: Five LeetCode Mediums"
+title: "JavaScript Practice: Eleven LeetCode Mediums"
 navTitle: "Overview"
-description: "Study notes on five medium JavaScript problems from LeetCode, covering what each one asks, the approach, and the built-ins behind it."
+description: "Study notes on eleven medium JavaScript problems from LeetCode, covering what each one asks, the approach, and the built-ins behind it."
 order: 0
 ---
 
-I'm making a comeback into coding and building my proficiency as I work toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. These are my study notes from a JavaScript session.
+I'm making a comeback into coding and building my proficiency as I work toward software engineering. I rotate between Python, JavaScript, and SQL, and I only take on medium problems. These are my study notes from the JavaScript problems.
 
 Everything here uses built-in JavaScript, with no libraries or imports.
 
@@ -33,6 +33,12 @@ Everything here uses built-in JavaScript, with no libraries or imports.
 | Time Limited Cache | Store an expiry time with each value | `Map`, `Date.now` |
 | Memoize | Save results by their arguments | Closures, `JSON.stringify` |
 | Snail Traversal | Turn an index into a row and column | `Array.from`, `%` |
+| Minimum Lights | Mark where light starts and stops, then fill the gaps | `Math.max`, `fill` |
+| Custom Context | Make the function a temporary method | `this`, `Symbol` |
+| Event Emitter | Keep a list of callbacks per event | `Map`, `splice` |
+| Compact Object | Clean each level, then the one above | Recursion, `filter(Boolean)` |
+| Promise.all | Count finished promises, save by position | `new Promise`, `then` |
+| Join by ID | Index one array, merge the other | `Map`, object spread |
 
 ## Session Notes
 
@@ -62,6 +68,36 @@ Everything here uses built-in JavaScript, with no libraries or imports.
 
     → [Snail Traversal](/coding/leetcode-javascript/snail-traversal/)
   </Step>
+  <Step title="Minimum Lights">
+    Lighting a whole road with as few extra bulbs as possible.
+
+    → [Minimum Lights](/coding/leetcode-javascript/minimum-lights/)
+  </Step>
+  <Step title="Call Function with Custom Context">
+    Setting `this` by hand, without the built-in `call`.
+
+    → [Custom Context](/coding/leetcode-javascript/custom-context/)
+  </Step>
+  <Step title="Event Emitter">
+    Subscribing to named events, and unsubscribing again.
+
+    → [Event Emitter](/coding/leetcode-javascript/event-emitter/)
+  </Step>
+  <Step title="Compact Object">
+    Removing falsy values from nested data with recursion.
+
+    → [Compact Object](/coding/leetcode-javascript/compact-object/)
+  </Step>
+  <Step title="Promise.all">
+    Running async functions in parallel and keeping their results in order.
+
+    → [Promise.all](/coding/leetcode-javascript/promise-all/)
+  </Step>
+  <Step title="Join Two Arrays by ID">
+    Merging two lists of records the way a database join would.
+
+    → [Join by ID](/coding/leetcode-javascript/join-by-id/)
+  </Step>
   <Step title="Built-ins and use cases">
     What each built-in is for and where it shows up in real work.
 
@@ -76,7 +112,9 @@ Everything here uses built-in JavaScript, with no libraries or imports.
 - Choosing a `Map` for fast lookups
 - Closures that keep private data between calls
 - Turning a position in a list into a position in a grid
+- Recursion on nested data
+- Running async work in parallel and handling the first failure
 
 ## What's Next
 
-More medium problems, continuing the rotation through Python, JavaScript, and SQL.
+More medium problems, continuing the rotation through Python, JavaScript, and SQL. The SQL notes are in [SQL Mediums](/coding/leetcode-sql/).

@@ -1,0 +1,54 @@
+---
+title: "Call Function with Custom Context: Setting this by Hand"
+navTitle: "Custom Context"
+description: "Running any function with a chosen this value, without the built-in call method."
+order: 7
+---
+
+## Challenge
+
+Give every function a `callPolyfill` method. Its first argument is an object that becomes `this` inside the function, and the remaining arguments are passed along. The built-in `Function.call` is off limits.
+
+```javascript
+function add(b) {
+    return this.a + b;
+}
+
+add.callPolyfill({ a: 5 }, 7); // 12
+```
+
+## Starter Code
+
+```javascript
+Function.prototype.callPolyfill = function(context, ...args) {
+
+}
+```
+
+## Approach
+
+<Steps>
+  <Step title="Use the rule for this">
+    When a function is called as `obj.method()`, `this` inside it is `obj`. So the function needs to become a method of the context for a moment.
+  </Step>
+  <Step title="Attach it under a safe key">
+    Inside `callPolyfill`, `this` is the function being called. Store it on the context under a new `Symbol()`, which can't clash with a property that is already there.
+  </Step>
+  <Step title="Call it, clean up, return">
+    Call it through that key with the arguments, delete the key so the object is left as it was, and return the result.
+  </Step>
+</Steps>
+
+<Warning>
+As with Snail Traversal, the challenge asks for a change to a built-in prototype. Production code would use `call`, `apply`, or `bind` instead.
+</Warning>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| `Function.prototype` | Makes the method available on every function |
+| `this` | Is the function in the outer call, then the context in the inner one |
+| `Symbol` | Creates a key that is always unique |
+| Rest and spread (`...args`) | Collect the arguments, then pass them on |
+| `delete` | Removes the temporary key |

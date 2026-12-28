@@ -1,0 +1,53 @@
+---
+title: "Compact Object: Removing Falsy Values at Every Level"
+navTitle: "Compact Object"
+description: "Using recursion to strip falsy values from nested objects and arrays."
+order: 9
+---
+
+## Challenge
+
+Take an object or array and return it with every falsy value removed, including inside nested objects and arrays. The input is valid JSON, so the falsy values are `null`, `0`, `false`, and `""`.
+
+```text
+[null, 0, 5, [0], [false, 16]]  → [5, [], [16]]
+{"a": null, "b": [false, 1]}    → {"b": [1]}
+```
+
+## Starter Code
+
+```javascript
+var compactObject = function(obj) {
+
+};
+```
+
+## Approach
+
+<Steps>
+  <Step title="Stop at simple values">
+    If the value is not an object or array, return it unchanged. The level above decides whether to keep it.
+  </Step>
+  <Step title="Handle arrays">
+    Compact each item first, then keep only the truthy ones with `filter(Boolean)`.
+  </Step>
+  <Step title="Handle objects">
+    Build a new object. Compact each value and copy its key over only if the result is truthy.
+  </Step>
+</Steps>
+
+Each value is visited once.
+
+<Note>
+Empty arrays and objects are truthy in JavaScript. That is why `[0]` becomes `[]` and stays in the result.
+</Note>
+
+## JavaScript Used
+
+| Tool | Role here |
+| --- | --- |
+| Recursion | Applies the same steps at every level of nesting |
+| `typeof` | Tells simple values from objects. `typeof null` is `"object"`, so `null` needs its own check |
+| `Array.isArray` | Tells arrays from plain objects |
+| `map` and `filter(Boolean)` | Compact each item, then drop the falsy ones |
+| `for...in` | Goes through an object's keys |

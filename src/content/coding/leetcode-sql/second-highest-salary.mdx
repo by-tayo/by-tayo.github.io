@@ -1,0 +1,50 @@
+---
+title: "Second Highest Salary: Returning Null When There Is None"
+navTitle: "Second Highest Salary"
+description: "Finding the second highest distinct salary, and still returning a row when there is no answer."
+order: 1
+---
+
+## Challenge
+
+From an `Employee` table, find the second highest distinct salary. If there isn't one, return `null`.
+
+```text
+Employee(id, salary)
+
+salaries 100, 200, 300  → 200
+salaries 100            → null
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Remove repeats">
+    Use `DISTINCT`, so two people on the top salary don't count as first and second.
+  </Step>
+  <Step title="Skip the top one">
+    Sort from highest to lowest, then `LIMIT 1 OFFSET 1` skips one row and takes the next.
+  </Step>
+  <Step title="Handle the missing case">
+    On its own, that query returns no rows when there is no second salary. Placing it inside an outer `SELECT` turns "no rows" into a single `null`.
+  </Step>
+</Steps>
+
+<Tip>
+Another way is to take `MAX(salary)` from the salaries below the overall maximum. `MAX` already returns `null` when there are no rows.
+</Tip>
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `DISTINCT` | Counts each salary once |
+| `ORDER BY ... DESC` | Puts the highest salary first |
+| `LIMIT` and `OFFSET` | Skip the first row and take one |
+| Scalar subquery | Returns one value, or `null` when nothing is found |

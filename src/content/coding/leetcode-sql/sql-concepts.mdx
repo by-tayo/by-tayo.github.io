@@ -1,0 +1,76 @@
+---
+title: "SQL Concepts and When to Use Them"
+navTitle: "Concepts and use cases"
+description: "What the core SQL tools are for, where they show up in real work, and which of nine LeetCode mediums used them."
+order: 10
+---
+
+Each row says what the tool is for, where it shows up in real work, and which of the nine problems used it. The syntax is MySQL 8.
+
+## Choosing and sorting rows
+
+| Tool | What it's for | Real use case | Where it appeared |
+| --- | --- | --- | --- |
+| **DISTINCT** | Removes repeated rows | Listing every country that has customers | Second Highest Salary, Nth Highest Salary, Consecutive Numbers |
+| **ORDER BY** | Sorts the result | Newest orders first | Second Highest Salary, Nth Highest Salary, Rank Scores, Friend Requests II |
+| **LIMIT** and **OFFSET** | Take some rows after skipping others | Page 2 of search results | Second Highest Salary, Nth Highest Salary, Friend Requests II |
+| **IS NOT NULL** | Keeps rows that have a value | Finding users with a phone number saved | Managers with 5 Reports |
+
+`null` means unknown, so `= NULL` never matches. Use `IS NULL` or `IS NOT NULL`.
+
+## Grouping
+
+| Tool | What it's for | Real use case | Where it appeared |
+| --- | --- | --- | --- |
+| **GROUP BY** | Turns many rows into one per group | Sales per month | Department Highest Salary, Game Play Analysis IV, Managers with 5 Reports, Friend Requests II |
+| **HAVING** | Filters groups after they are counted | Accounts with more than 10 failed logins | Managers with 5 Reports |
+| **COUNT** | Counts rows, or distinct values | Daily active users | Game Play Analysis IV, Managers with 5 Reports, Investments in 2016, Friend Requests II |
+| **MIN** and **MAX** | Smallest and largest value | First purchase date, highest bid | Department Highest Salary, Game Play Analysis IV |
+| **SUM** | Adds values up | Total revenue | Investments in 2016 |
+
+## Window functions
+
+A window function looks at related rows and adds a value to each one. Unlike `GROUP BY`, it keeps every row.
+
+| Tool | What it's for | Real use case | Where it appeared |
+| --- | --- | --- | --- |
+| **DENSE_RANK** | Ranks with no gaps after ties | Leaderboard places | Rank Scores |
+| **RANK** | Ranks, skipping numbers after ties | Race results | Friend Requests II follow-up |
+| **ROW_NUMBER** | Numbers rows with no ties | Keeping only the latest record per user | Not used |
+| **LAG** | Reads an earlier row | Change since yesterday | Consecutive Numbers |
+| **PARTITION BY** | Restarts the window for each group | Top products in each category | Investments in 2016 |
+
+Window functions run after `WHERE`, so filtering on one takes a subquery around it.
+
+## Combining data
+
+| Tool | What it's for | Real use case | Where it appeared |
+| --- | --- | --- | --- |
+| **JOIN** | Matches rows from two tables | Orders with customer names | Department Highest Salary, Game Play Analysis IV |
+| Self-join | Matches a table with itself | Employees and their managers | Managers with 5 Reports |
+| **UNION ALL** | Stacks results and keeps repeats | Combining logs from two servers | Friend Requests II |
+| **UNION** | Stacks results and removes repeats | One mailing list from two sign-up forms | Not used |
+| Subquery | Uses one query inside another | Products priced above the average | Most of the nine |
+
+## Functions and dates
+
+| Tool | What it's for | Real use case | Where it appeared |
+| --- | --- | --- | --- |
+| **ROUND** | Limits decimal places | Prices and percentages | Game Play Analysis IV, Investments in 2016 |
+| **DATE_ADD** | Moves a date forward | Working out a renewal date | Game Play Analysis IV |
+| **CREATE FUNCTION** | Saves logic that takes an input | A shared tax calculation | Nth Highest Salary |
+
+## The order a query runs in
+
+A query is written starting with `SELECT`, but the steps logically happen in this order:
+
+1. `FROM` and `JOIN` gather the rows
+2. `WHERE` filters rows
+3. `GROUP BY` forms groups
+4. `HAVING` filters groups
+5. Window functions are worked out
+6. `SELECT` and `DISTINCT` produce the columns
+7. `ORDER BY` sorts
+8. `LIMIT` cuts the result
+
+This explains two rules from these problems: a count can't be filtered in `WHERE`, and a window function needs a subquery before it can be filtered.

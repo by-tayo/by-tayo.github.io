@@ -1,0 +1,105 @@
+---
+title: "SQL Practice: Nine LeetCode Mediums"
+navTitle: "Overview"
+description: "Study notes on nine medium SQL problems from LeetCode, covering what each one asks, the approach, and the concepts behind it."
+order: 0
+---
+
+These are my study notes from the SQL part of my rotation through Python, JavaScript, and SQL. As with the rest, I only take on medium problems.
+
+The queries are written for MySQL 8, which supports window functions.
+
+<CardGroup cols={2}>
+  <Card title="Platform" icon="code">
+    LeetCode
+  </Card>
+  <Card title="Difficulty" icon="gauge-high">
+    Medium
+  </Card>
+  <Card title="Language" icon="database">
+    SQL
+  </Card>
+  <Card title="Database" icon="box">
+    MySQL 8
+  </Card>
+</CardGroup>
+
+## Problems at a Glance
+
+| Problem | Main idea | Key SQL |
+| --- | --- | --- |
+| Second Highest Salary | Skip the top row, keep `null` when empty | `LIMIT`, `OFFSET` |
+| Nth Highest Salary | The same query, for any position | `CREATE FUNCTION` |
+| Rank Scores | Ties share a rank, with no gaps | `DENSE_RANK` |
+| Consecutive Numbers | Compare each row with the two before it | `LAG` |
+| Department Highest Salary | Match each employee to their group's maximum | `GROUP BY`, `MAX` |
+| Game Play Analysis IV | Join first logins to the next day | `MIN`, `DATE_ADD` |
+| Managers with 5 Reports | Filter groups by their size | `HAVING` |
+| Investments in 2016 | Count related rows, keep every row | `COUNT(*) OVER` |
+| Friend Requests II | Stack two columns, then count | `UNION ALL` |
+
+## Session Notes
+
+<Steps>
+  <Step title="Second Highest Salary">
+    Getting one value, or `null` when there is nothing to find.
+
+    → [Second Highest Salary](/coding/leetcode-sql/second-highest-salary/)
+  </Step>
+  <Step title="Nth Highest Salary">
+    Wrapping a query in a function that takes an input.
+
+    → [Nth Highest Salary](/coding/leetcode-sql/nth-highest-salary/)
+  </Step>
+  <Step title="Rank Scores">
+    A first window function, and how three ranking functions differ.
+
+    → [Rank Scores](/coding/leetcode-sql/rank-scores/)
+  </Step>
+  <Step title="Consecutive Numbers">
+    Reading earlier rows without a join.
+
+    → [Consecutive Numbers](/coding/leetcode-sql/consecutive-numbers/)
+  </Step>
+  <Step title="Department Highest Salary">
+    Finding the top of every group, ties included.
+
+    → [Department Highest Salary](/coding/leetcode-sql/department-highest-salary/)
+  </Step>
+  <Step title="Game Play Analysis IV">
+    Measuring how many players come back the next day.
+
+    → [Game Play Analysis IV](/coding/leetcode-sql/game-play-analysis/)
+  </Step>
+  <Step title="Managers with 5 Reports">
+    Counting per group, then joining a table to itself.
+
+    → [Managers with 5 Reports](/coding/leetcode-sql/managers-five-reports/)
+  </Step>
+  <Step title="Investments in 2016">
+    Two conditions on two different groupings.
+
+    → [Investments in 2016](/coding/leetcode-sql/investments-2016/)
+  </Step>
+  <Step title="Friend Requests II">
+    Counting a relationship from both sides.
+
+    → [Friend Requests II](/coding/leetcode-sql/friend-requests/)
+  </Step>
+  <Step title="Concepts and use cases">
+    What each concept is for and where it shows up in real work.
+
+    → [SQL Concepts](/coding/leetcode-sql/sql-concepts/)
+  </Step>
+</Steps>
+
+## What I'm Practicing
+
+- Choosing between `GROUP BY` and a window function
+- Handling ties and missing answers
+- Joining a table to itself
+- Filtering rows with `WHERE` and groups with `HAVING`
+
+## What's Next
+
+More medium problems, continuing the rotation through Python, JavaScript, and SQL. The JavaScript notes are in [JavaScript Mediums](/coding/leetcode-javascript/).
