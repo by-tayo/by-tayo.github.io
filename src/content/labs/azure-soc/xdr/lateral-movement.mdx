@@ -1,0 +1,158 @@
+---
+title: "Microsoft XDR: Lateral Movement"
+navTitle: "Lateral Movement"
+description: "How attackers spread from the first machine they compromise to the rest of the network, two tools that help them do it (WinLNK shortcuts and Mimikatz), and replaying an attack in Microsoft Defender XDR."
+order: 4
+---
+
+
+
+## What lateral movement is
+
+Getting into one machine is rarely the attacker's end goal. Lateral movement (MITRE ATT&CK tactic TA0008) is the stage where they work their way from that first foothold toward what they actually want: valuable servers, sensitive data, or more powerful accounts.
+
+The first foothold usually comes from phishing, malware, or an unpatched vulnerability. From there, the attacker takes it slow. Rather than stealing data or launching ransomware right away, they map the network, collect credentials, and look for misconfigurations, all while blending in with normal user activity. The longer they go unnoticed, the more damage they can do, which is why this stage is central to advanced persistent threats (APTs).
+
+### Common methods
+
+| Method | How it helps the attacker |
+| --- | --- |
+| Credential dumping | Pulls saved logins out of a machine's memory |
+| Pass-the-hash | Signs in with a stolen password hash, no password needed |
+| Remote execution tools | Uses admin tools like PsExec or Remote Desktop (RDP) to run commands on other machines |
+| Weak network shares | Reads or drops files on shares with loose permissions |
+| Misconfigured Active Directory permissions | Grabs more access than an account should have |
+| Built-in admin tools | Uses what's already installed, so nothing new looks out of place |
+
+Each hop puts them a little closer to the sensitive parts of the network, ideally without tripping EDR.
+
+### Defenses
+
+- **Network segmentation**, so one compromised machine can't reach everything
+- **Least privilege** and **zero trust**, so accounts only reach what they need
+- **MFA**, so a stolen password alone isn't enough
+- **Patching**, to close known holes
+- **Watching sign-ins** for unusual patterns, with behavior analytics
+- **EDR** to flag remote service use: **RDP**, **SMB**, and **WinRM**
+
+## WinLNK malware
+
+A `.LNK` file is a Windows shortcut. WinLNK malware is a shortcut that looks harmless but hides a command. Double-clicking it might quietly run a PowerShell script, download more malware, or launch a malicious program, and the user just thinks they opened a shortcut.
+
+Attackers leave these on USB drives, attach them to emails, or drop them in network shares. That makes them a common way in.
+
+**How they spread laterally:**
+
+- Plant shortcuts in shared folders or on removable drives, so every user or admin who clicks one infects their own machine
+- Serve as **droppers** that install a second payload, such as a credential stealer or a remote access trojan (RAT), which then collects logins for the next hop
+- Run commands on other devices remotely, helping the attacker gain access and escalate
+
+**Defenses:** block unknown shortcuts from running, watch network shares for suspicious new files, enforce endpoint protection policies, use UAC, limit PowerShell, rely on behavior-based detection, and train users not to open shortcuts they don't recognize.
+
+## Mimikatz
+
+Mimikatz is an open-source credential theft tool. It started as a research and penetration testing tool, but criminals and APT groups now use it heavily. It reads login secrets straight out of memory: plaintext passwords, password hashes, and Kerberos tickets. It gets them by working directly with **LSASS** (Local Security Authority Subsystem Service), the Windows process that handles sign-ins, which lets it get past many traditional controls.
+
+### How attackers use it to move
+
+After taking over one machine, the attacker runs Mimikatz to collect whatever credentials are sitting in memory, then reuses them to sign in elsewhere. No brute-force guessing means no brute-force alerts.
+
+| Technique | What gets reused | MITRE ATT&CK |
+| --- | --- | --- |
+| Pass-the-hash (PtH) | An NTLM password hash, used to sign in as that user | T1550.002 |
+| Pass-the-ticket (PtT) | A stolen Kerberos ticket, used to reach network resources | T1550.003 |
+| Overpass-the-hash | An NTLM hash turned into a fresh Kerberos ticket, for longer-lasting access | |
+
+### Defenses
+
+Mimikatz needs admin rights to run, so most defenses focus on keeping attackers away from those rights and limiting what they get if they have them.
+
+| Defense | Why it helps |
+| --- | --- |
+| Least privilege | Fewer accounts with the power to run it |
+| Limit admin rights | Only people who truly need admin get it |
+| Turn off WDigest | Stops Windows from keeping plaintext passwords in memory |
+| LSASS protection and Credential Guard | Walls off the secrets Mimikatz goes after |
+| Cache zero passwords | Windows keeps recent password hashes for offline sign-in; set it to keep none (Local Policy → Security Options → Interactive logon) |
+| Remove debug privileges | Mimikatz relies on the admin debug right to read LSASS |
+| Windows 11 or extra LSA settings | Newer Windows has stronger built-in LSA protection |
+| MFA | Stolen passwords are less useful on their own |
+| EDR and sign-in monitoring | Catches the tool running and the strange sign-ins that follow |
+
+## Lab: replay a hands-on-keyboard attack
+
+This is Case 3, the same case toured in the [Introduction](/labs/azure-soc/xdr/introduction/) room. The lab account is read-only.
+
+### Step 1: Open the case
+
+1. Select **Cases** (or **Show navigation → Investigation & response → Incidents & alerts → Incidents**). Use the menu text, not the pin.
+2. Set **Last update time** to **6 Months** and keep the default priority filter.
+3. Open **Hands-on keyboard attack was launched from a compromised account (attack disruption)**, Case ID 3. If a side panel opens, choose **Open case**.
+
+   ![Cases list with Case 3 at priority 100](./images/xdr-04-lab-cases.webp)
+4. Select **Expand attack graph to full screen** (the icon beside Attack graph). Click through any tour. If the graph looks empty, scroll inside the view or select an alert on the left.
+
+The graph shows every entity in the incident: the host, the user, processes, IP addresses, files, and URLs.
+
+![Case 3 overview: 15 alerts across 7 categories, attack disruption taken, first alerts on vm-evil-xdr as it-support](./images/xdr-04-lab-case3.webp)
+
+![Incident graph: one IP address (10.1.1.4), the device vm-xdr-lab-01, 5 processes, and the users](./images/xdr-04-lab-graph.webp)
+
+### Step 2: Replay the attack story
+
+The attack story puts the whole narrative in one tab. You can replay alerts in order, open any entity's details, and highlight the alerts tied to a given entity. A line between two entities only shows they're related; it doesn't prove the attacker actually reached that device.
+
+1. Select the triangle beside **Alerts** to play the story. If the graph is blank and paused, select **Resume** between the arrows.
+2. Let it finish. The end is when the circular **Replay** button appears and the **Next alert** arrow is greyed out (scroll back up to the Alerts header if playback moved it).
+3. Before leaving, note the **last alert title** in the replay and count the **distinct IP address nodes** on the finished graph. Two alerts can share a title and a minute, so go by the full replay.
+4. Select **Exit play mode**, then close the full-screen graph.
+
+![End of the replay: the last alert, Hands-on-keyboard attack involving multiple devices, at 7:28 AM by vm-evil-xdr\it-support](./images/xdr-04-lab-replay-last-alert.webp)
+
+In my lab, the replay ends on **Hands-on-keyboard attack involving multiple devices**, and the finished graph has **one** IP address node (10.1.1.4). The alert's own description says it plainly: a suspicious process was created on a remote device connected to one in the organization, which is lateral movement in action.
+
+### Step 3: Review the alerts
+
+**Artifacts → Alerts** lists every alert in the case with its severity, the entities involved, its source (Defender for Identity, Endpoint, Office 365, Cloud Apps, or the app governance add-on), and why it was grouped into this case.
+
+1. Open **Compromised account conducting hands-on-keyboard attack**.
+2. On the alert page, open **Alert timeline** and select **Expand all**.
+3. Find the account entry that shows both the **security identifier (SID)** and the **logon ID**.
+
+### Step 4: Check the affected device
+
+Under **Artifacts → Assets → Devices**, the case lists one device: **vm-evil-xdr** (Workgroup).
+
+![Assets: Devices (1), vm-evil-xdr](./images/xdr-04-lab-assets-devices.webp)
+
+Its details show why it matters: **High** risk, already **Isolated** by attack disruption, onboarded Windows 11, private IP 10.1.0.4 and public IP 20.0.72.75.
+
+![Device details for vm-evil-xdr: High risk, Isolated, Windows 11, IP addresses](./images/xdr-04-lab-device-details.webp)
+
+![IP addresses pane for vm-evil-xdr: 10.1.0.4 and an IPv6 link-local address](./images/xdr-04-lab-device-ips.webp)
+
+The device's own addresses (10.1.0.4 and its IPv6 link-local address) are different from the **10.1.1.4** node in the incident graph. The graph counts IP addresses as entities involved in the attack; the device pane lists the addresses the machine itself uses.
+
+### Step 5: Response options
+
+Select the device to open its details, then its **...** menu. That's where an analyst would isolate the device or run an antivirus scan. They're greyed out for the read-only account. If the device is already isolated, the menu shows **Release from isolation** instead. See Microsoft's [response actions on a device](https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts).
+
+## Room questions for review
+
+| Question | Answer |
+| --- | --- |
+| Can attackers move laterally by exploiting misconfigured Active Directory permissions? (Yea/Nay) | Yea |
+| What file extension does a WinLNK malware shortcut file use? | .LNK |
+| When a victim clicks on a compromised file, what can be triggered? | A hidden command |
+| What can WinLNK files act as for other malware? | Droppers |
+| What is Mimikatz designed to extract? | Authentication credentials |
+| What does Mimikatz directly interact with? | LSASS (Local Security Authority Subsystem Service) |
+| What should organizations enforce to defend against Mimikatz and credential theft? | Least privilege access |
+
+### Lab questions
+
+| Question | Answer |
+| --- | --- |
+| What is the latest alert in the attack story? | Hands-on-keyboard attack involving multiple devices |
+| In incident ID 3, what is listed in the Device name column under Artifacts > Assets > Devices? | vm-evil-xdr |
+| How many IP addresses are involved in incident ID 3? | 1 |
