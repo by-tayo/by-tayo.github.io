@@ -1,0 +1,39 @@
+---
+/** One phishing attack as a timeline, with the Defender product that can break it at each step. */
+const steps = [
+  { name: 'Bait', what: 'Phishing mail arrives', stop: 'Office 365', how: 'filters the mail' },
+  { name: 'Click', what: 'Attachment is opened', stop: 'Office 365', how: 'scans the file' },
+  { name: 'Foothold', what: 'Malware runs on the PC', stop: 'Endpoint', how: 'blocks and isolates' },
+  { name: 'Takeover', what: 'Stolen login, new hosts', stop: 'Identity', how: 'flags odd logons' },
+  { name: 'Loot', what: 'Data leaves the company', stop: 'Cloud Apps', how: 'spots the download' },
+]
+const y = (i: number) => 66 + i * 88
+---
+
+<figure class="diagram">
+  <svg
+    viewBox="0 0 480 466"
+    role="img"
+    aria-label="Timeline of one attack in five steps, with the product that can break it at each one. Bait, a phishing mail arrives: Defender for Office 365. Click, the attachment is opened: Defender for Office 365. Foothold, malware runs on the PC: Defender for Endpoint. Takeover, a stolen login is used on new hosts: Defender for Identity. Loot, data leaves the company: Defender for Cloud Apps."
+  >
+    <text x="44" y="20" class="dg-label">ATTACKER'S MOVE</text>
+    <text x="300" y="20" class="dg-label">CHANCE TO STOP IT</text>
+    <path d={`M18 ${y(0)}V${y(4)}`} class="dg-line dg-line--bold" />
+    {
+      steps.map((s, i) => (
+        <g>
+          <circle cx="18" cy={y(i)} r="14" class="dg-solid" />
+          <text x="18" y={y(i) + 5} class="dg-text dg-mid dg-invert">{i + 1}</text>
+          <text x="44" y={y(i) - 5} class="dg-title">{s.name}</text>
+          <text x="44" y={y(i) + 17} class="dg-small">{s.what}</text>
+          <path d={`M248 ${y(i)}H290`} class="dg-line dg-line--dashed" />
+          <path d={`M290 ${y(i) - 9}V${y(i) + 9}`} class="dg-line dg-line--bold" />
+          <rect x="300" y={y(i) - 30} width="176" height="60" rx="8" class="dg-box" />
+          <text x="388" y={y(i) - 4} class="dg-text dg-mid">{s.stop}</text>
+          <text x="388" y={y(i) + 17} class="dg-small dg-mid">{s.how}</text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>Breaking any one step stops the ones after it.</figcaption>
+</figure>

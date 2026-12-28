@@ -1,0 +1,38 @@
+---
+/** How a KQL question moves through the Logs page: which pane each step happens in, and the loop back. */
+const steps = [
+  { pane: 'LEFT PANE', name: 'Pick a table', what: 'SecurityEvent, SigninLogs' },
+  { pane: 'TOP PANE', name: 'Write the query', what: 'filter, count, set the time' },
+  { pane: 'BEHIND IT', name: 'Workspace runs it', what: 'reads only that time range', dark: true },
+  { pane: 'BOTTOM PANE', name: 'Read the results', what: 'as rows or as a chart' },
+]
+const y = (i: number) => 4 + i * 92
+---
+
+<figure class="diagram">
+  <svg
+    viewBox="0 0 480 456"
+    role="img"
+    aria-label="Flowchart of a query on the Logs page. Pick a table in the left pane, write the query in the top pane, and the Log Analytics workspace runs it. Read the results in the bottom pane. If they answer the question, save the query or turn it into an alert rule. If not, loop back and edit the query."
+  >
+    {
+      steps.map((s, i) => (
+        <g>
+          <text x="4" y={y(i) + 37} class="dg-label">{s.pane}</text>
+          <rect x="112" y={y(i)} width="290" height="64" rx="10" class={s.dark ? 'dg-solid' : 'dg-box'} />
+          <text x="257" y={y(i) + 28} class:list={['dg-title dg-mid', s.dark && 'dg-invert']}>{s.name}</text>
+          <text x="257" y={y(i) + 50} class:list={['dg-small dg-mid', s.dark && 'dg-invert']}>{s.what}</text>
+          <path d={`M257 ${y(i) + 64}V${y(i) + 90}M251 ${y(i) + 83}l6 8l6-8`} class="dg-line" />
+        </g>
+      ))
+    }
+    <text x="272" y="361" class="dg-small">answered</text>
+    <rect x="112" y="372" width="290" height="64" rx="10" class="dg-box dg-box--dashed" />
+    <text x="257" y="400" class="dg-title dg-mid">Keep it</text>
+    <text x="257" y="422" class="dg-small dg-mid">save it or make an alert rule</text>
+    <path d="M402 312H440V128H406M414 122l-8 6l8 6" class="dg-line dg-line--dashed" />
+    <text x="446" y="216" class="dg-small">not</text>
+    <text x="446" y="234" class="dg-small">yet</text>
+  </svg>
+  <figcaption>Most of the work is the loop on the right: run it, look, tighten the query, run it again.</figcaption>
+</figure>

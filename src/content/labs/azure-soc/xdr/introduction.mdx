@@ -5,7 +5,8 @@ description: "What XDR is, how it compares to EDR, how Microsoft Defender XDR fi
 order: 1
 ---
 
-
+import SignalMap from '../../../../components/diagrams/SignalMap.astro'
+import AttackPath from '../../../../components/diagrams/AttackPath.astro'
 
 ## What XDR is
 
@@ -51,9 +52,11 @@ It draws signals from these products (and more):
 
 ### Architecture: where the signals come from
 
-![Microsoft Defender XDR architecture: each Defender product feeding shared signals into one platform (diagram from the TryHackMe room)](./images/xdr-01-architecture.webp)
+This is how I picture it: every part of the company has something watching it, and every watcher reports to the same place. On its own, each product only sees its own slice. Defender XDR lines the slices up, so a bad email, a strange process, and an odd sign-in show up as one incident instead of three unrelated alerts.
 
-Each product feeds its signals into Defender XDR, which turns them into one incident queue, automated response, self-healing for devices, identities, and mailboxes, cross-product hunting, and threat analytics.
+<SignalMap />
+
+The same map in more detail:
 
 | Component | Watches | Feeds Defender XDR with |
 | --- | --- | --- |
@@ -75,9 +78,11 @@ Entra ID Protection isn't part of the Defender suite. It runs separately but sti
 
 ### Following one attack through the products
 
-![Attack chain from phishing email to data theft, with the Defender product covering each stage (diagram from the TryHackMe room)](./images/xdr-01-attack-chain.webp)
+To see why the products overlap, I follow one phishing attack from start to finish. The attacker needs every step to work. I only need to catch one, and each step gives a different product a chance to do it.
 
-A phishing email lands in an employee's inbox. They open the attachment, malware installs on their device, the attacker takes over their identity, moves laterally, and finally steals data. Each Defender product covers a different stage, and some stages are covered by more than one.
+<AttackPath />
+
+What each product does at its step:
 
 | Stage | Product | How it helps |
 | --- | --- | --- |

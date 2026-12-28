@@ -1,0 +1,55 @@
+---
+/** Where Defender XDR's signals come from: one row per thing being watched, all feeding one platform. */
+const rows = [
+  { source: 'Mail, links, files', sensor: 'Office 365' },
+  { source: 'Laptops, servers', sensor: 'Endpoint' },
+  { source: 'On-prem AD servers', sensor: 'Identity' },
+  { source: 'SaaS apps in use', sensor: 'Cloud Apps' },
+  { source: 'Entra ID sign-ins', sensor: 'ID Protection', outside: true },
+]
+const outputs = ['One incident queue', 'Automatic response', 'KQL hunting', 'Handoff to Sentinel']
+const y = (i: number) => 62 + i * 58
+---
+
+<figure class="diagram">
+  <svg
+    viewBox="0 0 480 560"
+    role="img"
+    aria-label="Five sources each feed a sensor: mail feeds Defender for Office 365, devices feed Defender for Endpoint, on-premises Active Directory feeds Defender for Identity, SaaS apps feed Defender for Cloud Apps, and Entra ID sign-ins feed Entra ID Protection. All five sensors join one line into Microsoft Defender XDR, which gives one incident queue, automatic response, KQL hunting, and a handoff to Sentinel."
+  >
+    <text x="4" y="24" class="dg-label">WHAT HAPPENS</text>
+    <text x="232" y="24" class="dg-label">WHO WATCHES IT</text>
+    {
+      rows.map((r, i) => (
+        <g>
+          <text x="4" y={y(i) + 5} class="dg-text">{r.source}</text>
+          <path d={`M182 ${y(i)}H222`} class="dg-line" />
+          <path d={`M216 ${y(i) - 5}l7 5l-7 5`} class="dg-line" />
+          <rect x="230" y={y(i) - 21} width="184" height="42" rx="8" class:list={['dg-box', r.outside && 'dg-box--dashed']} />
+          <text x="322" y={y(i) + 5} class="dg-text dg-mid">{r.sensor}</text>
+          <path d={`M414 ${y(i)}H452`} class="dg-line" />
+          <circle cx="452" cy={y(i)} r="4" class="dg-dot" />
+        </g>
+      ))
+    }
+    <path d={`M452 ${y(0)}V360`} class="dg-line dg-line--bold" />
+    <path d="M445 352l7 9l7-9" class="dg-line dg-line--bold" />
+    <rect x="4" y="366" width="472" height="66" rx="10" class="dg-solid" />
+    <text x="240" y="394" class="dg-title dg-mid dg-invert">Microsoft Defender XDR</text>
+    <text x="240" y="417" class="dg-small dg-mid dg-invert">related signals become one incident</text>
+    {
+      outputs.map((o, i) => {
+        const x = i % 2 ? 246 : 4
+        const top = i < 2 ? 456 : 508
+        return (
+          <g>
+            <rect x={x} y={top} width="230" height="42" rx="8" class="dg-box" />
+            <text x={x + 115} y={top + 26} class="dg-text dg-mid">{o}</text>
+          </g>
+        )
+      })
+    }
+    <path d="M119 432V456M361 432V456" class="dg-line" />
+  </svg>
+  <figcaption>Solid boxes are Defender products. The dashed one is Entra ID Protection, which runs on its own and shares what it sees.</figcaption>
+</figure>
