@@ -81,6 +81,22 @@ It also takes letters: `u` for the owner, `g` for the group, `o` for others, and
 
 Numbers replace every permission at once. Letters change only what I name. I need `sudo` only when the file isn't mine.
 
+### More chmod variations
+
+| I want to | Command |
+| --- | --- |
+| See each change as it happens | `chmod -v 640 report.txt` |
+| See only the files that really changed | `chmod -Rc g-w reports` |
+| Remove all access for others | `chmod o= report.txt` |
+| Set all three at once with letters | `chmod u=rw,g=r,o= report.txt` |
+| Give the group the same access as the owner | `chmod g=u report.txt` |
+| Copy the permissions of another file | `chmod --reference=good.txt report.txt` |
+| Change only the scripts in a folder | `chmod u+x *.sh` |
+| Change only directories | `find site -type d -exec chmod 755 {} +` |
+| Change only files | `find site -type f -exec chmod 644 {} +` |
+
+In the last two, `find` picks the items and `-exec` runs `chmod` on them.
+
 **When I'd use it:** a new script says "Permission denied" when I run `./hello.sh`. `chmod +x hello.sh` fixes it.
 
 **Common mistake:** using `chmod 777` to make an error go away. It lets every user on the system change the file. I work out who needs access and give only that.

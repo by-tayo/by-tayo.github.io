@@ -65,6 +65,19 @@ sudo find / -user root -perm -4000 -type f 2>/dev/null
 | Hacker use | `sudo find / -perm -2000 -type f 2>/dev/null` | SGID files |
 | Hacker use | `sudo find / -perm /6000 -type f 2>/dev/null` | Files with either one |
 
+### Sorting and filtering the results
+
+| I want to | Command |
+| --- | --- |
+| See the mode, owner, and path | `sudo find / -perm /6000 -type f -printf '%m %u %p\n' 2>/dev/null` |
+| Sort that by path | `sudo find / -perm /6000 -type f -printf '%m %u %p\n' 2>/dev/null \| sort -k3` |
+| Show full details | `sudo find / -perm -4000 -type f -exec ls -l {} + 2>/dev/null` |
+| Find SUID files changed in the last week | `sudo find / -perm -4000 -type f -mtime -7 2>/dev/null` |
+| Look only in places users can write | `sudo find /home /tmp -perm -4000 -type f 2>/dev/null` |
+| Count them | `sudo find / -perm -4000 -type f 2>/dev/null \| wc -l` |
+| Pick them out of one folder | `ls -l /usr/bin \| grep '^-rws'` |
+| Find shared folders missing the sticky bit | `sudo find / -type d -perm -0002 ! -perm -1000 2>/dev/null` |
+
 **Common mistake:** leaving out the dash. `-perm 4000` finds only files whose permissions are exactly `4000`, which is almost nothing.
 
 ## Checking what I find

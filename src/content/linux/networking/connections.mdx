@@ -53,6 +53,18 @@ The letters mean the same as for `netstat`.
 | Everyday | `ss -tn state established` | Only active TCP connections |
 | Hacker use | `sudo ss -tulnp` | Adds the program and its process ID |
 
+### Filtering ss
+
+| I want to | Command |
+| --- | --- |
+| One listening port | `ss -tln 'sport = :22'` |
+| Connections to a port | `ss -tn 'dport = :443'` |
+| Connections to one address | `ss -tn dst 10.0.0.55` |
+| IPv4 only | `ss -4 -tln` |
+| TCP only, with programs | `sudo ss -tlnp` |
+| One program | `sudo ss -tlnp \| grep python3` |
+| Count connections by state | `ss -tanH \| cut -d ' ' -f 1 \| sort \| uniq -c` |
+
 **When I'd use it:** after installing a service, to confirm that it listens where I expect and nowhere else.
 
 **Common mistake:** forgetting `sudo` with `-p`. The command still works, but the program is blank for anything that belongs to another user.

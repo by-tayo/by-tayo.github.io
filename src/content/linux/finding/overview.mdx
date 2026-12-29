@@ -108,6 +108,24 @@ find /etc -type f -name "*.conf"
 
 In the last one, `2>/dev/null` hides the "Permission denied" errors.
 
+### More find filters
+
+Filters can be combined, and a file has to match all of them.
+
+| I want to | Command |
+| --- | --- |
+| Larger than 100 MB | `find ~ -type f -size +100M` |
+| Changed in the last 10 minutes | `find . -type f -mmin -10` |
+| Not changed for 30 days | `find . -type f -mtime +30` |
+| Newer than another file | `find . -newer notes.txt` |
+| Empty files | `find . -type f -empty` |
+| Only this folder and one below | `find . -maxdepth 2 -name "*.conf"` |
+| Either of two types | `find . -name "*.jpg" -o -name "*.png"` |
+| Everything except one type | `find . -type f ! -name "*.log"` |
+| Folders I can write to | `find / -type d -writable 2>/dev/null` |
+| Files that contain a word | `find . -name "*.conf" -exec grep -l "password" {} +` |
+| Largest first | `find . -type f -printf '%s %p\n' \| sort -rn \| head` |
+
 **When I'd use it:** the SUID search is a standard check when reviewing a system, because an unexpected result could give someone extra rights.
 
 **Common mistake:** leaving the pattern without quotes. The shell can replace `*.conf` with matching file names before `find` sees it.
@@ -134,6 +152,19 @@ ps aux
 | Hacker use | `ps aux \| grep ssh` | Filters the list to lines that mention `ssh` |
 
 The columns I read first are `USER` (who runs it), `PID` (its number), and `COMMAND` (what it is).
+
+### Sorting and filtering ps
+
+| I want to | Command |
+| --- | --- |
+| Highest CPU first | `ps aux --sort=-%cpu \| head -6` |
+| Only one user's processes | `ps -u tayo` |
+| Only one program, by name | `ps -C sshd` |
+| One process, by number | `ps -p 1234` |
+| Only the columns I choose | `ps -eo user,pid,%mem,cmd --sort=-%mem` |
+| What started what | `ps -ef --forest` |
+| Search without matching the search itself | `ps aux \| grep '[s]sh'` |
+| Count processes per user | `ps -eo user= \| sort \| uniq -c \| sort -rn` |
 
 **When I'd use it:** checking whether a service is running, and under which account.
 

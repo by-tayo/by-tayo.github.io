@@ -102,6 +102,21 @@ ls -lah /var/log
 | Everyday | `ls -lt` | Newest first |
 | Hacker use | `ls -la` | Shows hidden files, whose names start with a dot |
 
+### Sorting and filtering ls
+
+| I want to | Command |
+| --- | --- |
+| Largest first | `ls -lhS` |
+| Newest first | `ls -lt` |
+| Oldest first, so the newest is by my prompt | `ls -ltr` |
+| Grouped by file extension | `ls -lX` |
+| Directories before files | `ls -l --group-directories-first` |
+| Only one type of file | `ls -l *.log` |
+| Only directories | `ls -d */` |
+| Everything below here too | `ls -R` |
+| The five largest | `ls -S \| head -5` |
+| Only names containing a word | `ls \| grep -i report` |
+
 **When I'd use it:** `ls -la` in a home directory shows files such as `.bashrc` and `.ssh`, which plain `ls` leaves out.
 
 **Common mistake:** using `-h` alone. It changes how sizes look, and plain `ls` shows no sizes, so nothing changes.

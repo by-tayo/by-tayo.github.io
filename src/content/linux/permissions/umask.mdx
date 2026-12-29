@@ -38,6 +38,17 @@ New files don't start with `x`, so a new script always needs `chmod u+x`.
 | Everyday | `umask -S` | Shows what is allowed, in letters |
 | Everyday | `umask 077` | Makes new files private in this terminal |
 
+### More umask variations
+
+| I want to | Command |
+| --- | --- |
+| Set it with letters | `umask u=rwx,g=rx,o=` |
+| Make one private file and leave my setting alone | `(umask 077; touch secret.txt)` |
+| Check the result as a number | `touch test.txt && stat -c '%a %n' test.txt` |
+| See what my startup files set | `grep -n umask ~/.zshrc ~/.bashrc ~/.profile` |
+
+The parentheses run the commands in a separate shell, so the mask goes back to normal afterward.
+
 **When I'd use it:** before saving scan results or keys, so that they are private from the start.
 
 **Common mistake:** expecting it to last. `umask` applies to the current terminal. To keep it, I add the line to my shell's startup file, `~/.zshrc` on Kali or `~/.bashrc` where the shell is bash. Existing files don't change.

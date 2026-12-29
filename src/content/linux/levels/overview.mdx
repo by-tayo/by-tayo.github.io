@@ -79,6 +79,9 @@ The variations that save time.
 | `sudo chown maria report.txt` | Changes the owner | [Ownership](/linux/permissions/ownership/#chown) |
 | `sudo chgrp analysts report.txt` | Changes the group | [Ownership](/linux/permissions/ownership/#chgrp) |
 | `umask 077` | Makes new files private | [umask](/linux/permissions/umask/#umask) |
+| `ls -lhS` | Lists files, largest first | [Moving around](/linux/navigating/#sorting-and-filtering-ls) |
+| `ps aux --sort=-%cpu` | Lists processes, busiest first | [Finding things](/linux/finding/#sorting-and-filtering-ps) |
+| `sort -n file` | Sorts by number | [Searching text](/linux/reading/searching/#sort-and-uniq) |
 
 ## Hacker use
 
@@ -100,3 +103,4 @@ The same commands, used to check a system I'm allowed to test.
 | `sudo ifconfig eth0 hw ether 02:00:00:aa:bb:cc` | Does my lab network trust a MAC address too much? | [MAC address](/linux/networking/mac-address/) |
 | `apt list --installed` | What software is on this machine? | [apt](/linux/software/#apt-list) |
 | `git log -p` | What changed over time, and was a secret committed? | [git](/linux/software/git/#looking-back) |
+| `sort file \| uniq -c \| sort -rn` | What shows up most often? | [Searching text](/linux/reading/searching/#sort-and-uniq) |

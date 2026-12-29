@@ -1,5 +1,5 @@
 ---
-title: "Searching and Changing Text: grep and sed"
+title: "Searching and Changing Text: grep, sort, sed"
 navTitle: "Searching text"
 description: "Pulling the lines that matter out of a file, and replacing text in one pass."
 order: 1
@@ -53,9 +53,52 @@ grep -o "from=.*" auth.log | sort | uniq -c
 
 `-o` prints only the part that matched, `sort` puts equal lines together, and `uniq -c` counts them.
 
+### More grep filters
+
+| I want to | Command |
+| --- | --- |
+| Whole words only | `grep -w "ok" auth.log` |
+| Lines that start with something | `grep "^09:0" auth.log` |
+| Lines that end with something | `grep "55$" auth.log` |
+| Two lines before and after each match | `grep -C 2 "root" auth.log` |
+| Stop after the first three matches | `grep -m 3 "login" auth.log` |
+| Only the names of files that match | `grep -rl "admin" .` |
+| Only one type of file | `grep -rn --include="*.conf" "port" .` |
+| Lines that match two words | `grep -i "failed" auth.log \| grep "admin"` |
+| Skip comments and blank lines | `grep -Ev '^(#\|$)' /etc/ssh/ssh_config` |
+
 **When I'd use it:** looking for failed logins in a log, then checking whether they share an address.
 
 **Common mistake:** forgetting that case matters. `grep "failed"` finds two lines here and misses `FAILED`. With `-i` it finds all three.
+
+## sort and uniq
+
+`sort` puts lines in order. `uniq` handles repeated lines that sit next to each other, so it usually comes after `sort`.
+
+```bash
+sort -k4 auth.log
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sort` | Put lines in order |
+| `-k4` | Sort starting from the fourth column, here the username |
+| `auth.log` | The file, which stays unchanged |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sort names.txt` | Alphabetical order |
+| Basics | `sort -r names.txt` | Reverse order |
+| Everyday | `sort -n sizes.txt` | By number, so 9 comes before 10 |
+| Everyday | `sort -u names.txt` | Sorted, with repeats removed |
+| Everyday | `sort -t ':' -k3 -n /etc/passwd` | By the third column, with `:` between columns. Here, that is the user ID |
+| Everyday | `du -sh * \| sort -h` | By size, reading values such as `4K` and `2G` correctly |
+| Hacker use | `sort names.txt \| uniq -c \| sort -rn` | Counts repeats, most common first |
+| Hacker use | `sort names.txt \| uniq -d` | Shows only the lines that repeat |
+
+**When I'd use it:** finding the address or username that shows up most in a log.
+
+**Common mistake:** running `uniq` without `sort`. Repeats that aren't next to each other are missed.
 
 ## sed
 
