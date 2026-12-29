@@ -1,0 +1,120 @@
+---
+title: "Adding and Removing Software: apt"
+navTitle: "apt"
+description: "Finding, installing, updating, and removing programs from the terminal on Debian-based systems."
+order: 0
+---
+
+On Windows I usually download an installer from a website. On Debian-based systems such as Kali and Ubuntu, `apt` gets programs from trusted online collections called repositories. It also installs whatever else a program needs, called its dependencies.
+
+Looking something up works as a regular user. Changing the system needs `sudo`.
+
+The examples use `figlet`, a small program that prints large letters.
+
+## apt search
+
+Finds packages by keyword.
+
+```bash
+apt search --names-only figlet
+```
+
+| Part | Meaning |
+| --- | --- |
+| `apt` | The package tool |
+| `search` | Look for a package |
+| `--names-only` | Check names and skip descriptions |
+| `figlet` | The keyword |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `apt search figlet` | Searches names and descriptions |
+| Everyday | `apt search --names-only figlet` | Gives a shorter, closer list |
+| Everyday | `apt show figlet` | Shows one package's version, size, and description |
+
+**When I'd use it:** I know what a tool does but not the exact package name.
+
+**Common mistake:** guessing the package name from the command. `dig`, for example, is in `bind9-dnsutils`.
+
+## apt update and apt upgrade
+
+`update` refreshes the list of what is available. `upgrade` installs the newer versions.
+
+```bash
+sudo apt update
+sudo apt upgrade
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo apt update` | Refreshes the list. Installs nothing |
+| Everyday | `apt list --upgradable` | Shows what has a newer version |
+| Everyday | `sudo apt upgrade` | Upgrades packages without removing any |
+| Everyday | `sudo apt full-upgrade` | Upgrades, and removes packages when that is needed |
+
+Kali releases updates continuously, so its docs use `full-upgrade`.
+
+**When I'd use it:** before installing anything new, and regularly for security fixes.
+
+**Common mistake:** running `apt update` and thinking the system is up to date. Only the list is.
+
+## apt install
+
+Downloads and installs a package.
+
+```bash
+sudo apt install figlet
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | Run with admin rights |
+| `apt install` | Install, with any dependencies |
+| `figlet` | The package name |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo apt install figlet` | Installs one package |
+| Everyday | `sudo apt install figlet tree` | Installs several |
+| Everyday | `apt install -s figlet` | Simulates it, so I can see what would change |
+| Everyday | `sudo apt reinstall figlet` | Installs it again, to repair missing files |
+
+**When I'd use it:** setting up a new virtual machine with the tools I need.
+
+**Common mistake:** "Unable to locate package" often means a typo or an old list. I check the spelling, then run `sudo apt update`.
+
+## apt list
+
+Lists packages.
+
+```bash
+apt list --installed
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `apt list --installed` | Shows everything installed |
+| Everyday | `apt list --installed figlet` | Checks one package |
+| Hacker use | `apt list --installed \| grep ssh` | Looks for software related to a service |
+
+**When I'd use it:** comparing installed versions with a security advisory.
+
+**Common mistake:** assuming this is all the software on a machine. Programs installed with `git`, `pip`, or by hand don't appear.
+
+## apt remove and apt purge
+
+Both uninstall a package. `purge` also deletes its system-wide settings.
+
+```bash
+sudo apt purge figlet
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo apt remove figlet` | Uninstalls and keeps the package's settings in `/etc` |
+| Everyday | `sudo apt purge figlet` | Uninstalls and deletes those settings too |
+| Everyday | `sudo apt autoremove` | Removes dependencies nothing needs anymore |
+
+**When I'd use it:** `remove` if I may install it again, and `purge` when I want a clean start.
+
+**Common mistake:** confirming without reading. `apt` lists everything it will remove, which can include packages that depend on the one I named.

@@ -1,0 +1,123 @@
+---
+title: "Repositories: Where Packages Come From"
+navTitle: "Repositories"
+description: "Reading the repository files, what the categories mean on Kali, Debian, and Ubuntu, and adding a source safely."
+order: 1
+---
+
+A repository is an online collection of packages. `apt` reads a few files in `/etc/apt` to know which ones to use.
+
+## Where the files are
+
+| File | Used by |
+| --- | --- |
+| `/etc/apt/sources.list` | Older installs, with one repository per line |
+| `/etc/apt/sources.list.d/kali.sources` | New installs of Kali 2026.2 and later |
+| `/etc/apt/sources.list.d/ubuntu.sources` | Ubuntu 24.04 and later |
+| `/etc/apt/sources.list.d/` | Any extra repositories, one file each |
+
+Many guides and books still show only `/etc/apt/sources.list`. Existing Kali systems keep it, and both formats work.
+
+## Reading an entry
+
+The older format puts everything on one line:
+
+```text
+deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware
+```
+
+| Part | Meaning |
+| --- | --- |
+| `deb` | Ready-to-install packages. `deb-src` means source code |
+| `http://http.kali.org/kali` | The repository's address |
+| `kali-rolling` | The release |
+| `main contrib ...` | The categories, called components |
+
+The newer format holds the same information with labels:
+
+```text
+Types: deb
+URIs: http://http.kali.org/kali/
+Suites: kali-rolling
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/kali-archive-keyring.gpg
+```
+
+`Signed-By` names the key that `apt` uses to check that packages really come from that repository.
+
+## The categories
+
+They depend on the distribution, so I check which one I'm on first.
+
+**Kali and Debian**
+
+| Component | What it holds |
+| --- | --- |
+| `main` | Free software that needs nothing outside `main` |
+| `contrib` | Free software that depends on something non-free |
+| `non-free` | Software that doesn't meet Debian's free software rules |
+| `non-free-firmware` | Firmware that some hardware needs, such as Wi-Fi cards |
+
+**Ubuntu**
+
+| Component | What it holds |
+| --- | --- |
+| `main` | Open source software supported by Canonical |
+| `restricted` | Closed-source software supported by Canonical, mostly drivers |
+| `universe` | Open source software maintained by the community |
+| `multiverse` | Software with license or legal limits, maintained by the community |
+
+**Backports** is often listed with these, but it isn't a component. It holds newer versions of software for an older release, and it goes where the release name goes, such as `noble-backports` on Ubuntu or `trixie-backports` on Debian. Kali updates continuously and doesn't list one.
+
+**Common mistake:** looking for `universe` on Kali. It only exists on Ubuntu and systems based on it.
+
+## Opening and editing the files
+
+```bash
+sudo mousepad /etc/apt/sources.list
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | The file belongs to root |
+| `mousepad` | The text editor |
+| `/etc/apt/` | The directory |
+| `sources.list` | The file name |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `cat /etc/apt/sources.list` | Reads the older file |
+| Basics | `ls /etc/apt/sources.list.d` | Lists the other repository files |
+| Everyday | `sudo mousepad /etc/apt/sources.list` | Edits it in a window |
+| Everyday | `apt policy figlet` | Shows which repository a package comes from |
+
+To add a repository:
+
+<Steps>
+  <Step title="Check who runs it">
+    A repository can install anything as root, so I only add ones I trust.
+  </Step>
+  <Step title="Give it its own file">
+    It goes in `/etc/apt/sources.list.d/`, along with the signing key its docs provide. Kali asks people to leave `kali.sources` alone.
+  </Step>
+  <Step title="Refresh the list">
+    `sudo apt update` reads the new file and reports any errors.
+  </Step>
+  <Step title="Install">
+    `sudo apt install` can now find the new packages.
+  </Step>
+</Steps>
+
+<Warning>
+  Kali's docs warn that adding another distribution's repositories, such as Ubuntu's, will break the system. They call it the most common reason a Kali system breaks.
+</Warning>
+
+**When I'd use it:** a vendor offers its own repository for a tool that isn't in Kali's.
+
+**Common mistake:** editing the file and skipping `sudo apt update`. Until then, `apt` still uses the old list.
+
+## Official docs
+
+- [Kali repositories](https://www.kali.org/docs/general-use/kali-apt-sources/)
+- [Debian package management](https://www.debian.org/doc/manuals/reference/ch-system.en.html)
+- [Ubuntu package archive](https://ubuntu.com/project/docs/how-ubuntu-is-made/concepts/package-archive.md)

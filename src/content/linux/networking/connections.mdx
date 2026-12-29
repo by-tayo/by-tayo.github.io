@@ -31,7 +31,7 @@ sudo netstat -tulnp
 | Everyday | `netstat -rn` | The routing table, including the gateway |
 | Hacker use | `sudo netstat -tulnp` | Adds the process ID and program |
 
-**When I'd use it:** on an older system, or when following instructions that use it. It comes from the same `net-tools` package as `ifconfig`.
+**When I'd use it:** on an older system, or when following instructions that use it. It comes from the same `net-tools` package as `ifconfig`, and its own manual calls it mostly obsolete and points to `ss`.
 
 **Common mistake:** leaving out `-n` and waiting. Without it, `netstat` tries to turn every address into a name, which can be slow.
 
@@ -48,6 +48,7 @@ The letters mean the same as for `netstat`.
 | Level | Command | What it does |
 | --- | --- | --- |
 | Basics | `ss -s` | A short summary with totals |
+| Basics | `ss -a` | All connections and listening ports |
 | Everyday | `ss -tuln` | Listening ports, as numbers |
 | Everyday | `ss -tn state established` | Only active TCP connections |
 | Hacker use | `sudo ss -tulnp` | Adds the program and its process ID |
@@ -72,3 +73,8 @@ tcp   LISTEN 0      5          127.0.0.1:8088       0.0.0.0:*
 | `[::]:8088` | The same over IPv6, and often IPv4 too |
 
 A service on `0.0.0.0` that only needs to work locally is worth fixing.
+
+## Official docs
+
+- [netstat manual](https://man7.org/linux/man-pages/man8/netstat.8.html)
+- [ss manual](https://man7.org/linux/man-pages/man8/ss.8.html)

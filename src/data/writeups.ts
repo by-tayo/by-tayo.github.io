@@ -106,7 +106,7 @@ export const linuxGroups: WriteupGroup[] = [
     dir: 'levels',
     title: 'Commands by Level',
     kicker: 'Quick lookup',
-    summary: 'Every command on one page: Basics, Everyday, and Hacker use.',
+    summary: 'The main commands on one page: Basics, Everyday, and Hacker use.',
   },
   {
     dir: 'navigating',
@@ -143,5 +143,11 @@ export const linuxGroups: WriteupGroup[] = [
     title: 'Networking',
     kicker: 'ifconfig · ip · ss · dig · dhclient',
     summary: 'Reading and changing interfaces, a MAC address lab, listing connections, and looking up DNS records.',
+  },
+  {
+    dir: 'software',
+    title: 'Software',
+    kicker: 'apt · repositories · Synaptic · git',
+    summary: 'Adding, updating, and removing programs, where they come from, and the git commands for everyday work.',
   },
 ]

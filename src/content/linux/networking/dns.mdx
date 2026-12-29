@@ -36,6 +36,7 @@ dig example.com mx +short
 | Everyday | `dig example.com mx` | Finds the mail servers |
 | Everyday | `dig @1.1.1.1 example.com` | Asks a specific DNS server |
 | Everyday | `dig -x 1.1.1.1` | Goes the other way, from address to name |
+| Everyday | `dig example.com +trace` | Follows the lookup step by step from the root servers |
 | Hacker use | `dig example.com ns` | Finds the name servers, an early step in mapping a domain |
 
 In the full output, I look for `ANSWER SECTION` for the result and `SERVER` for who answered.
@@ -44,7 +45,7 @@ In the full output, I look for `ANSWER SECTION` for the result and `SERVER` for 
 
 **Common mistake:** typing the record type with a dash, as in `dig example.com -mx`. Record types have no dash.
 
-If `dig` is missing, `sudo apt install bind9-dnsutils` adds it on Debian-based systems.
+If `dig` is missing, `sudo apt install bind9-dnsutils` adds it on Debian-based systems. The [BIND 9 manual pages](https://bind9.readthedocs.io/en/stable/manpages.html) cover every option.
 
 ## Choosing a DNS server
 

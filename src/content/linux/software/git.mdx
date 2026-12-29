@@ -1,0 +1,133 @@
+---
+title: "git: Installing Tools and Tracking Changes"
+navTitle: "git"
+description: "Downloading a project with git clone, then using git for version control on my own work."
+order: 3
+---
+
+`git` has two uses in these notes: downloading software that isn't in a repository `apt` knows, and keeping a history of my own work.
+
+If it is missing, `sudo apt install git` adds it.
+
+## git clone
+
+Downloads a project and its history into a new folder.
+
+```bash
+git clone https://github.com/by-tayo/azure-soclab.git
+```
+
+| Part | Meaning |
+| --- | --- |
+| `git clone` | Copy a repository to my machine |
+| `https://github.com/...` | Its address, from the Code button on GitHub |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `git clone <address>` | Copies it into a folder named after the project |
+| Everyday | `git clone <address> lab` | Chooses the folder name |
+| Everyday | `git clone --depth 1 <address>` | Gets only the latest version, which is faster for a large project |
+
+### Installing a tool this way
+
+<Steps>
+  <Step title="Check the project">
+    Look at who maintains it and how recent the changes are.
+  </Step>
+  <Step title="Clone it and go in">
+    `git clone`, then `cd` into the new folder.
+  </Step>
+  <Step title="Read the README">
+    `less README.md` usually explains how to install and run it. Each project is different.
+  </Step>
+  <Step title="Read the install script">
+    If there is one, I read it before running it, above all with `sudo`.
+  </Step>
+</Steps>
+
+**When I'd use it:** a security tool is only on GitHub, or I need a newer version than `apt` has.
+
+**Common mistake:** expecting `apt upgrade` to update it. `apt` doesn't know about it. I run `git pull` inside its folder.
+
+## First-time setup
+
+Every commit records a name and an email address:
+
+```bash
+git config --global user.name "Tayo"
+git config --global user.email "me@example.com"
+```
+
+The address is visible to anyone who can see the repository. GitHub offers a private one for this.
+
+## The everyday cycle
+
+A change goes through three places: my folder, the staging area, and the history.
+
+```bash
+git add notes.md
+git commit -m "Add grep examples"
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `git init lab-notes` | Starts a new repository in a folder |
+| Basics | `git status` | Shows what changed and what is staged |
+| Basics | `git add notes.md` | Stages one file for the next commit |
+| Basics | `git commit -m "message"` | Saves the staged changes to the history |
+| Everyday | `git restore --staged notes.md` | Unstages a file and keeps my edits |
+
+**When I'd use it:** saving each finished step, with a message that says what changed.
+
+**Common mistake:** using `git add .` without checking. It stages everything in the folder, which can include passwords or keys. I run `git status` before I commit, and list private files in `.gitignore`.
+
+## Looking back
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `git log` | Lists commits, newest first |
+| Everyday | `git log --oneline --graph --all` | A short view with branches |
+| Everyday | `git diff` | Changes I haven't staged |
+| Everyday | `git diff --staged` | Changes ready to commit |
+| Hacker use | `git log -p` | Every commit with its changes |
+
+**When I'd use it:** `git log -p` shows whether a password was ever committed to my own repository.
+
+**Common mistake:** thinking that deleting a secret in a new commit removes it. It stays in the history, so the password or key has to be changed.
+
+## Branches
+
+A branch lets me try something without touching the main version.
+
+```bash
+git switch -c test-idea
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `git branch` | Lists branches and marks the current one |
+| Everyday | `git switch -c test-idea` | Creates a branch and moves to it |
+| Everyday | `git switch main` | Moves back to `main` |
+| Everyday | `git merge test-idea` | Brings that branch into the current one |
+| Everyday | `git branch -d test-idea` | Deletes it once it is merged |
+
+Older guides use `git checkout -b test-idea` and `git checkout main` for the same two moves. Both still work.
+
+**When I'd use it:** trying a change to my portfolio before it goes live.
+
+**Common mistake:** merging from the wrong side. I switch to the branch that should receive the changes, then merge.
+
+## Working with a remote
+
+A remote is a copy somewhere else, such as GitHub. The usual name for it is `origin`.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `git pull` | Downloads new commits and combines them with mine |
+| Basics | `git push` | Uploads my commits |
+| Everyday | `git push -u origin test-idea` | Pushes a new branch and links the two |
+| Everyday | `git remote -v` | Shows the remote addresses |
+
+**When I'd use it:** `git pull` before I start working, and `git push` when a step is done.
+
+**Common mistake:** "no upstream branch" on the first push of a new branch. `git push -u origin` with the branch name fixes it, and plain `git push` works after that.
