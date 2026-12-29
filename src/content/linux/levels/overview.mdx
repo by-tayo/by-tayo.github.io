@@ -1,0 +1,106 @@
+---
+title: "Commands by Level"
+navTitle: "All commands"
+description: "The main commands in these notes on one page, from the basics to the ones used in security work."
+order: 0
+---
+
+The other pages explain each command in full. This page is for quick lookups.
+
+## Basics
+
+Enough to move around, look at things, make a few files, see my network, and install a program.
+
+| Command | What it does | Notes |
+| --- | --- | --- |
+| `pwd` | Shows where I am | [Moving around](/linux/navigating/#pwd) |
+| `whoami` | Shows which user I am | [Moving around](/linux/navigating/#whoami) |
+| `ls` | Lists a directory | [Moving around](/linux/navigating/#ls) |
+| `cd ..` | Goes up one level | [Moving around](/linux/navigating/#cd) |
+| `touch notes.txt` | Creates an empty file | [Working with files](/linux/navigating/files/#touch) |
+| `mkdir lab` | Creates a directory | [Working with files](/linux/navigating/files/#mkdir) |
+| `cp a.txt b.txt` | Copies a file | [Working with files](/linux/navigating/files/#cp) |
+| `mv a.txt b.txt` | Renames or moves a file | [Working with files](/linux/navigating/files/#mv) |
+| `rm notes.txt` | Deletes a file | [Working with files](/linux/navigating/files/#rm) |
+| `rmdir lab` | Deletes an empty directory | [Working with files](/linux/navigating/files/#rmdir) |
+| `cat notes.txt` | Prints a file | [Reading files](/linux/reading/#cat) |
+| `more notes.txt` | Shows a file by the screen | [Reading files](/linux/reading/#more) |
+| `man ls` | Opens the manual | [Getting help](/linux/help/#man) |
+| `ls --help` | Prints a short summary | [Getting help](/linux/help/#help-and--h) |
+| `ifconfig` | Shows my interfaces and addresses | [Interfaces](/linux/networking/#ifconfig) |
+| `iwconfig` | Shows Wi-Fi interfaces | [Interfaces](/linux/networking/#iwconfig) |
+| `dig example.com` | Looks up a name's address | [DNS](/linux/networking/dns/#dig) |
+| `apt search keyword` | Finds a package | [apt](/linux/software/#apt-search) |
+| `sudo apt update` | Refreshes the package list | [apt](/linux/software/#apt-update-and-apt-upgrade) |
+| `sudo apt install figlet` | Installs a package | [apt](/linux/software/#apt-install) |
+| `sudo apt remove figlet` | Removes a package | [apt](/linux/software/#apt-remove-and-apt-purge) |
+| `git clone <address>` | Downloads a repository | [git](/linux/software/git/#git-clone) |
+| `git status` | Shows what I changed | [git](/linux/software/git/#the-everyday-cycle) |
+| `ls -l` | Shows the owner, group, and permissions | [Ownership](/linux/permissions/ownership/#reading-the-owner-with-ls--l) |
+| `chmod 644 report.txt` | Sets permissions with numbers | [Permissions](/linux/permissions/#chmod) |
+| `umask` | Shows the mask for new files | [umask](/linux/permissions/umask/#umask) |
+
+## Everyday
+
+The variations that save time.
+
+| Command | What it does | Notes |
+| --- | --- | --- |
+| `ls -lh` | Details with readable sizes | [Moving around](/linux/navigating/#ls) |
+| `cd ../..` | Goes up two levels | [Moving around](/linux/navigating/#cd) |
+| `cd -` | Goes back to the last directory | [Moving around](/linux/navigating/#cd) |
+| `mkdir -p a/b/c` | Creates a whole path | [Working with files](/linux/navigating/files/#mkdir) |
+| `cp -r notes backup` | Copies a directory | [Working with files](/linux/navigating/files/#cp) |
+| `rm -r old-scans` | Deletes a directory and its contents | [Working with files](/linux/navigating/files/#rm) |
+| `head -20 file` | First 20 lines | [Reading files](/linux/reading/#head) |
+| `tail -n 20 file` | Last 20 lines | [Reading files](/linux/reading/#tail) |
+| `nl -b a file` | Numbers every line | [Reading files](/linux/reading/#nl) |
+| `less file` | Scrolls and searches | [Reading files](/linux/reading/#less) |
+| `grep -i "word" file` | Finds lines, any case | [Searching text](/linux/reading/searching/#grep) |
+| `sed 's/old/new/g' file` | Replaces text in the output | [Searching text](/linux/reading/searching/#sed) |
+| `which grep` | Shows which program runs | [Finding things](/linux/finding/#which) |
+| `whereis grep` | Finds a program and its manual | [Finding things](/linux/finding/#whereis) |
+| `sudo updatedb` | Refreshes the `locate` list | [Finding things](/linux/finding/#locate-and-updatedb) |
+| `locate name` | Finds files by name, quickly | [Finding things](/linux/finding/#locate-and-updatedb) |
+| `find . -name "*.txt"` | Finds files live | [Finding things](/linux/finding/#find) |
+| `chmod +x hello.sh` | Makes a script runnable | [Permissions](/linux/permissions/#chmod) |
+| `ip addr` | Shows addresses, the current way | [Interfaces](/linux/networking/#the-ip-command) |
+| `sudo ifconfig eth0 down` | Turns an interface off | [Interfaces](/linux/networking/#ifconfig) |
+| `sudo dhclient eth0` | Asks for an address by DHCP | [Interfaces](/linux/networking/#dhclient) |
+| `ss -tuln` | Lists listening ports | [Connections](/linux/networking/connections/#ss) |
+| `netstat -rn` | Shows the routing table | [Connections](/linux/networking/connections/#netstat) |
+| `dig example.com mx +short` | Shows mail servers, answers only | [DNS](/linux/networking/dns/#dig) |
+| `sudo apt upgrade` | Updates installed packages | [apt](/linux/software/#apt-update-and-apt-upgrade) |
+| `sudo apt purge figlet` | Removes a package and its settings | [apt](/linux/software/#apt-remove-and-apt-purge) |
+| `git add` and `git commit` | Saves a change | [git](/linux/software/git/#the-everyday-cycle) |
+| `git switch -c idea` | Starts a branch | [git](/linux/software/git/#branches) |
+| `git pull` and `git push` | Syncs with the remote copy | [git](/linux/software/git/#working-with-a-remote) |
+| `chmod u+x,o+x hello.sh` | Changes permissions with letters | [Permissions](/linux/permissions/#chmod) |
+| `sudo chown maria report.txt` | Changes the owner | [Ownership](/linux/permissions/ownership/#chown) |
+| `sudo chgrp analysts report.txt` | Changes the group | [Ownership](/linux/permissions/ownership/#chgrp) |
+| `umask 077` | Makes new files private | [umask](/linux/permissions/umask/#umask) |
+| `ls -lhS` | Lists files, largest first | [Moving around](/linux/navigating/#sorting-and-filtering-ls) |
+| `ps aux --sort=-%cpu` | Lists processes, busiest first | [Finding things](/linux/finding/#sorting-and-filtering-ps) |
+| `sort -n file` | Sorts by number | [Searching text](/linux/reading/searching/#sort-and-uniq) |
+
+## Hacker use
+
+The same commands, used to check a system I'm allowed to test.
+
+| Command | The question it answers | Notes |
+| --- | --- | --- |
+| `id` | Which groups is this account in? | [Moving around](/linux/navigating/#whoami) |
+| `sudo -l` | What can this account run as root? | [Permissions](/linux/permissions/#sudo) |
+| `ls -la` | Are there hidden files here? | [Moving around](/linux/navigating/#ls) |
+| `ps aux \| grep ssh` | Is this service running, and as whom? | [Finding things](/linux/finding/#ps-aux) |
+| `sudo find / -user root -perm -4000 -type f 2>/dev/null` | Which programs run with root's rights? | [SUID and SGID](/linux/permissions/special/#privilege-escalation) |
+| `sudo chmod u-s program` | How do I take that away? | [SUID and SGID](/linux/permissions/special/#setting-them) |
+| `find . -type f -perm -o+w` | Which files can anyone change? | [Permissions](/linux/permissions/#checking-for-risky-permissions) |
+| `grep -rn "admin" .` | Where is this word mentioned? | [Searching text](/linux/reading/searching/#grep) |
+| `tail -f auth.log` | What is happening right now? | [Reading files](/linux/reading/#tail) |
+| `sudo ss -tulnp` | Which program opened this port? | [Connections](/linux/networking/connections/#ss) |
+| `dig example.com ns` | Who runs DNS for this domain? | [DNS](/linux/networking/dns/#dig) |
+| `sudo ifconfig eth0 hw ether 02:00:00:aa:bb:cc` | Does my lab network trust a MAC address too much? | [MAC address](/linux/networking/mac-address/) |
+| `apt list --installed` | What software is on this machine? | [apt](/linux/software/#apt-list) |
+| `git log -p` | What changed over time, and was a secret committed? | [git](/linux/software/git/#looking-back) |
+| `sort file \| uniq -c \| sort -rn` | What shows up most often? | [Searching text](/linux/reading/searching/#sort-and-uniq) |

@@ -1,0 +1,129 @@
+---
+title: "Interfaces and Addresses: ifconfig, iwconfig, dhclient, ip"
+navTitle: "Interfaces and addresses"
+description: "Seeing which network interfaces I have, reading their addresses, and changing them."
+order: 0
+---
+
+An interface is a connection point to a network. `eth0` is usually the first wired one, `wlan0` the first Wi-Fi one, and `lo` is the machine talking to itself. Some systems use longer names, such as `enp0s3`, so I check mine first.
+
+<Warning>
+  Taking an interface down cuts its connection, including an SSH session running over it. I practice this in a virtual machine I can reach from its own window.
+</Warning>
+
+## ifconfig
+
+Shows network interfaces and changes their settings.
+
+```bash
+sudo ifconfig eth0 192.168.56.20 netmask 255.255.255.0 broadcast 192.168.56.255
+```
+
+| Part | Meaning |
+| --- | --- |
+| `ifconfig` | Interface configuration |
+| `eth0` | The interface |
+| `192.168.56.20` | The IP address to give it |
+| `netmask 255.255.255.0` | Which part of the address is the network. Here, the first three numbers |
+| `broadcast 192.168.56.255` | The address that reaches every device on that network |
+
+Here is the top of the output, from a practice interface:
+
+```text
+lab0: flags=195<UP,BROADCAST,RUNNING,NOARP>  mtu 1500
+      inet 192.168.56.20  netmask 255.255.255.0  broadcast 192.168.56.255
+      ether 06:fd:ad:7d:14:08  txqueuelen 32  (Ethernet)
+```
+
+| Field | What it tells me |
+| --- | --- |
+| `UP` | The interface is on |
+| `inet` | The IPv4 address |
+| `netmask` | The size of the network |
+| `broadcast` | The address for everyone on it |
+| `ether` | The MAC address, also called the hardware address |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `ifconfig` | Shows the interfaces that are on |
+| Basics | `ifconfig eth0` | Shows only `eth0` |
+| Everyday | `ifconfig -a` | Also shows the ones that are off |
+| Everyday | `ifconfig -s` | A short table, one line each |
+| Everyday | `sudo ifconfig eth0 down` | Turns the interface off |
+| Everyday | `sudo ifconfig eth0 up` | Turns it back on |
+
+**When I'd use it:** a machine has no connection, and I want to know whether its interface is on and has an address.
+
+**Common mistake:** setting an address without the netmask. `ifconfig` then guesses from the old address classes, so `10.9.0.5` gets `255.0.0.0`, a much larger network than I probably meant.
+
+Setting an address also turns the interface on. These changes last until the next restart. If `ifconfig` is missing, `sudo apt install net-tools` adds it on Debian-based systems.
+
+## iwconfig
+
+Shows Wi-Fi settings, such as the network name, mode, and signal.
+
+```bash
+iwconfig wlan0
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `iwconfig` | Checks every interface for Wi-Fi |
+| Everyday | `iwconfig wlan0` | Shows only `wlan0` |
+| Everyday | `iw dev wlan0 link` | Shows the network I'm connected to, with the newer tool |
+
+**When I'd use it:** checking that a Wi-Fi adapter is recognized and which network it has joined.
+
+**Common mistake:** expecting it to work in WSL or a virtual machine. They normally get a virtual wired interface, so the answer is "no wireless extensions".
+
+The Linux wireless documentation calls `iwconfig` deprecated and recommends `iw`. I learn both, because older guides still use `iwconfig`.
+
+## dhclient
+
+Asks the network's DHCP server for an address.
+
+```bash
+sudo dhclient -v eth0
+```
+
+| Part | Meaning |
+| --- | --- |
+| `dhclient` | DHCP client |
+| `-v` | Verbose: show each step |
+| `eth0` | The interface that needs an address |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo dhclient eth0` | Requests an address |
+| Everyday | `sudo dhclient -v eth0` | Shows the exchange while it happens |
+| Everyday | `sudo dhclient -r eth0` | Gives the current address back and stops the client |
+| Everyday | `sudo dhclient -x eth0` | Stops the client without giving the address back |
+
+**When I'd use it:** going back to an automatic address after setting one by hand.
+
+**Common mistake:** running `-r` and stopping there. It releases the address, so I need to run `dhclient` again to get one.
+
+Newer systems may not include `dhclient`, because another service, often NetworkManager, handles DHCP.
+
+## The ip command
+
+`ifconfig` still works, but `ip` is the current tool and is there by default on most modern systems.
+
+| Task | Older | Current |
+| --- | --- | --- |
+| Show addresses | `ifconfig` | `ip addr` |
+| Show a short list | None | `ip -br addr` |
+| Turn on | `sudo ifconfig eth0 up` | `sudo ip link set dev eth0 up` |
+| Turn off | `sudo ifconfig eth0 down` | `sudo ip link set dev eth0 down` |
+| Set an address | `sudo ifconfig eth0 192.168.56.20 netmask 255.255.255.0` | `sudo ip addr add 192.168.56.20/24 dev eth0` |
+| Show routes | `netstat -rn` | `ip route` |
+| Show traffic counts | `netstat -i` | `ip -s link` |
+
+`/24` means the first 24 bits are the network, the same as `255.255.255.0`.
+
+**Common mistake:** expecting `ip addr add` to replace the address. It adds a second one, while `ifconfig` replaces the first.
+
+## Official docs
+
+- [ifconfig manual](https://man7.org/linux/man-pages/man8/ifconfig.8.html)
+- [iw documentation](https://wireless.docs.kernel.org/en/latest/en/users/documentation/iw.html)

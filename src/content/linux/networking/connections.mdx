@@ -1,0 +1,92 @@
+---
+title: "Connections and Ports: netstat, ss"
+navTitle: "Connections and ports"
+description: "Seeing what is connected, what is listening, and which program is behind each port."
+order: 2
+---
+
+A port that is "listening" is waiting for someone to connect. Knowing what listens on a machine tells me what others can reach.
+
+## netstat
+
+Shows connections, listening ports, and routes.
+
+```bash
+sudo netstat -tulnp
+```
+
+| Part | Meaning |
+| --- | --- |
+| `netstat` | Network statistics |
+| `-t` | TCP |
+| `-u` | UDP |
+| `-l` | Listening only |
+| `-n` | Numbers, with no name lookups |
+| `-p` | The program behind each one |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `netstat -a` | All connections and listening ports |
+| Everyday | `netstat -tuln` | Listening ports, as numbers |
+| Everyday | `netstat -rn` | The routing table, including the gateway |
+| Hacker use | `sudo netstat -tulnp` | Adds the process ID and program |
+
+**When I'd use it:** on an older system, or when following instructions that use it. It comes from the same `net-tools` package as `ifconfig`, and its own manual calls it mostly obsolete and points to `ss`.
+
+**Common mistake:** leaving out `-n` and waiting. Without it, `netstat` tries to turn every address into a name, which can be slow.
+
+## ss
+
+Does the same job as `netstat` for connections. It is newer, faster, and usually already installed.
+
+```bash
+sudo ss -tulnp
+```
+
+The letters mean the same as for `netstat`.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `ss -s` | A short summary with totals |
+| Basics | `ss -a` | All connections and listening ports |
+| Everyday | `ss -tuln` | Listening ports, as numbers |
+| Everyday | `ss -tn state established` | Only active TCP connections |
+| Hacker use | `sudo ss -tulnp` | Adds the program and its process ID |
+
+### Filtering ss
+
+| I want to | Command |
+| --- | --- |
+| One listening port | `ss -tln 'sport = :22'` |
+| Connections to a port | `ss -tn 'dport = :443'` |
+| Connections to one address | `ss -tn dst 10.0.0.55` |
+| IPv4 only | `ss -4 -tln` |
+| TCP only, with programs | `sudo ss -tlnp` |
+| One program | `sudo ss -tlnp \| grep python3` |
+| Count connections by state | `ss -tanH \| cut -d ' ' -f 1 \| sort \| uniq -c` |
+
+**When I'd use it:** after installing a service, to confirm that it listens where I expect and nowhere else.
+
+**Common mistake:** forgetting `sudo` with `-p`. The command still works, but the program is blank for anything that belongs to another user.
+
+## Reading the address
+
+I started a small practice web server and found it in the list:
+
+```text
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+tcp   LISTEN 0      5          127.0.0.1:8088       0.0.0.0:*
+```
+
+| Local address | Who can connect |
+| --- | --- |
+| `127.0.0.1:8088` | Only this machine |
+| `0.0.0.0:8088` | Any device that can reach this machine over IPv4, unless a firewall blocks it |
+| `[::]:8088` | The same over IPv6, and often IPv4 too |
+
+A service on `0.0.0.0` that only needs to work locally is worth fixing.
+
+## Official docs
+
+- [netstat manual](https://man7.org/linux/man-pages/man8/netstat.8.html)
+- [ss manual](https://man7.org/linux/man-pages/man8/ss.8.html)

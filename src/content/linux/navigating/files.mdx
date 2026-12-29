@@ -1,0 +1,146 @@
+---
+title: "Creating, Copying, and Removing: touch, mkdir, cp, mv, rm, rmdir"
+navTitle: "Working with files"
+description: "Making files and directories, moving them around, and deleting them carefully."
+order: 2
+---
+
+<Warning>
+  There is no Recycle Bin in the terminal. What `rm` deletes is gone, and `cp` and `mv` replace existing files without asking unless I add `-i`.
+</Warning>
+
+## touch
+
+Creates an empty file, or updates the date on one that exists.
+
+```bash
+touch notes.txt
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `touch notes.txt` | Creates one empty file |
+| Everyday | `touch a.txt b.txt` | Creates several |
+| Everyday | `touch "my notes.txt"` | Quotes keep a name with a space together |
+
+**When I'd use it:** making a harmless test file before trying out `cp`, `mv`, or `chmod`.
+
+**Common mistake:** leaving out the quotes. `touch my notes.txt` creates two files, `my` and `notes.txt`.
+
+## mkdir
+
+Makes a directory.
+
+```bash
+mkdir -p lab/scans/june
+```
+
+| Part | Meaning |
+| --- | --- |
+| `mkdir` | Make directory |
+| `-p` | Create any missing parents, and don't complain if it already exists |
+| `lab/scans/june` | The path to create |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `mkdir lab` | Creates one directory |
+| Everyday | `mkdir web logs notes` | Creates three, side by side |
+| Everyday | `mkdir -p lab/scans/june` | Creates the whole path at once |
+
+**When I'd use it:** setting up the same folder layout at the start of every lab.
+
+**Common mistake:** forgetting `-p`. If `lab` doesn't exist, `mkdir lab/scans` fails with "No such file or directory".
+
+## cp
+
+Copies files and directories.
+
+```bash
+cp -r notes backup
+```
+
+| Part | Meaning |
+| --- | --- |
+| `cp` | Copy |
+| `-r` | Recursive: the directory and everything inside. Needed for directories |
+| `notes` | The source |
+| `backup` | The destination |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `cp a.txt b.txt` | Copies a file to a new name |
+| Everyday | `cp -r notes backup` | Copies a directory |
+| Everyday | `cp -i a.txt b.txt` | Asks before replacing a file |
+
+**When I'd use it:** saving a copy of a config file before editing it, as in `cp app.conf app.conf.bak`.
+
+**Common mistake:** running `cp -r notes backup` twice. The first run creates `backup`. The second finds it already there and puts the copy inside, at `backup/notes`.
+
+## mv
+
+Moves or renames. Linux uses the same command for both.
+
+```bash
+mv draft.txt final.txt
+```
+
+| Part | Meaning |
+| --- | --- |
+| `mv` | Move |
+| `draft.txt` | The current name or path |
+| `final.txt` | The new name, or a directory to move it into |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `mv draft.txt final.txt` | Renames the file |
+| Basics | `mv final.txt lab/` | Moves it into `lab` |
+| Everyday | `mv -i draft.txt final.txt` | Asks before replacing a file |
+
+**When I'd use it:** sorting downloaded files into the right lab folder.
+
+**Common mistake:** moving to a directory that doesn't exist without the ending slash. `mv final.txt lab` renames the file to `lab`. With `lab/`, I get an error instead of a surprise.
+
+## rm
+
+Removes files, and directories when told to.
+
+```bash
+rm -r old-scans
+```
+
+| Part | Meaning |
+| --- | --- |
+| `rm` | Remove |
+| `-r` | Recursive: the directory and everything inside |
+| `old-scans` | What to delete |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `rm notes.txt` | Deletes one file |
+| Everyday | `rm -i *.txt` | Asks about each match |
+| Everyday | `rm -r old-scans` | Deletes a directory and its contents |
+
+**When I'd use it:** clearing out a lab folder. I run `ls` on the same name or pattern first to see exactly what will go.
+
+**Common mistake:** adding `-f` out of habit. It skips the questions and hides "no such file" errors, so a typo in `rm -rf` is hard to notice and can't be undone.
+
+## rmdir
+
+Removes a directory, but only if it is empty.
+
+```bash
+rmdir old-scans
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `rmdir old-scans` | Deletes one empty directory |
+| Everyday | `rmdir -p a/b/c` | Deletes `c`, then `b`, then `a`, if each is empty |
+
+**When I'd use it:** cleaning up when I believe a folder is empty. If I'm wrong, it refuses and nothing is lost.
+
+**Common mistake:** trying `rmdir -r`. That option doesn't exist. For a directory with files in it, the command is `rm -r`.
+
+<Tip>
+  Practice this in the lab [Build a folder tree](/linux/exercises/navigation/).
+</Tip>

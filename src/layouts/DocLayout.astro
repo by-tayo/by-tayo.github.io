@@ -1,6 +1,6 @@
 ---
 /**
- * Layout for the Labs, CTFs and Coding sections: a top bar back to the main site, the section's page list
+ * Layout for the Labs, CTFs, Coding and Linux sections: a top bar back to the main site, the section's page list
  * (a sidebar on wide screens, a <details> menu on small ones), and the page itself. No JavaScript.
  */
 import Base from './Base.astro'
@@ -37,6 +37,9 @@ const navLink = 'transition hover:text-[var(--fg)]'
           <li>
             <a href="/coding/" class:list={[navLink, section === 'coding' && 'text-[var(--fg)]']} aria-current={section === 'coding' ? 'true' : undefined}>Coding</a>
           </li>
+          <li>
+            <a href="/linux/" class:list={[navLink, section === 'linux' && 'text-[var(--fg)]']} aria-current={section === 'linux' ? 'true' : undefined}>Linux</a>
+          </li>
         </ul>
       </nav>
     </div>
@@ -63,7 +66,7 @@ const navLink = 'transition hover:text-[var(--fg)]'
   <footer class="border-t border-[var(--line)]">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 font-mono text-xs text-[var(--muted)]">
       <a href="/" class={navLink}>← Back to {site.name}</a>
-      {section !== 'coding' && (
+      {(section === 'labs' || section === 'ctfs') && (
         <span>Labs are built in isolated environments. CTF writeups cover retired or practice targets, with flags masked.</span>
       )}
     </div>

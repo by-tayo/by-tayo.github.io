@@ -1,8 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
-import { labGroups, ctfGroups, codingGroups, type WriteupGroup } from '../data/writeups'
+import { labGroups, ctfGroups, codingGroups, linuxGroups, type WriteupGroup } from '../data/writeups'
 
-export type Section = 'labs' | 'ctfs' | 'coding'
-type Entry = CollectionEntry<'labs'> | CollectionEntry<'ctfs'> | CollectionEntry<'coding'>
+export type Section = 'labs' | 'ctfs' | 'coding' | 'linux'
+type Entry = CollectionEntry<'labs'> | CollectionEntry<'ctfs'> | CollectionEntry<'coding'> | CollectionEntry<'linux'>
 
 export interface NavPage {
   entry: Entry
@@ -21,6 +21,7 @@ export const sectionMeta: Record<Section, { title: string; groups: WriteupGroup[
   labs: { title: 'Labs', groups: labGroups },
   ctfs: { title: 'CTFs', groups: ctfGroups },
   coding: { title: 'Coding', groups: codingGroups },
+  linux: { title: 'Linux', groups: linuxGroups },
 }
 
 /** The entry's folder, e.g. 'ad-homelab' for 'ad-homelab/build'. */

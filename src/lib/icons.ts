@@ -38,6 +38,10 @@ export const icons = {
     fill: false,
     body: '<path d="m8 6-6 6 6 6" /><path d="m16 6 6 6-6 6" />',
   },
+  terminal: {
+    fill: false,
+    body: '<path d="m5 7 5 5-5 5" /><path d="M12 19h7" />',
+  },
   globe: {
     fill: false,
     body: '<circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18Z" />',

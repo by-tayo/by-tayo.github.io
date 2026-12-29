@@ -1,0 +1,106 @@
+---
+title: "DNS: dig, resolv.conf, hosts"
+navTitle: "DNS lookups"
+description: "Looking up DNS records, choosing a DNS server, and setting names by hand."
+order: 3
+---
+
+DNS turns a name such as `example.com` into an address.
+
+## dig
+
+Asks a DNS server a question and shows the full answer.
+
+```bash
+dig example.com mx +short
+```
+
+| Part | Meaning |
+| --- | --- |
+| `dig` | The lookup tool |
+| `example.com` | The domain |
+| `mx` | The type of record. Leave it out for the IPv4 address |
+| `+short` | Only the answer |
+
+| Record | What it holds |
+| --- | --- |
+| `a` | IPv4 address |
+| `aaaa` | IPv6 address |
+| `ns` | Name servers, which hold the domain's DNS records |
+| `mx` | Mail servers, each with a priority. The lowest number is tried first |
+| `txt` | Text, often used for email security settings |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `dig example.com` | Looks up the IPv4 address |
+| Everyday | `dig example.com mx` | Finds the mail servers |
+| Everyday | `dig @1.1.1.1 example.com` | Asks a specific DNS server |
+| Everyday | `dig -x 1.1.1.1` | Goes the other way, from address to name |
+| Everyday | `dig example.com +trace` | Follows the lookup step by step from the root servers |
+| Hacker use | `dig example.com ns` | Finds the name servers, an early step in mapping a domain |
+
+In the full output, I look for `ANSWER SECTION` for the result and `SERVER` for who answered.
+
+**When I'd use it:** a site won't load, and I want to know whether the name or the site is the problem.
+
+**Common mistake:** typing the record type with a dash, as in `dig example.com -mx`. Record types have no dash.
+
+If `dig` is missing, `sudo apt install bind9-dnsutils` adds it on Debian-based systems. The [BIND 9 manual pages](https://bind9.readthedocs.io/en/stable/manpages.html) cover every option.
+
+## Choosing a DNS server
+
+`/etc/resolv.conf` lists the servers my machine asks. Each one is on a `nameserver` line.
+
+```bash
+echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf
+```
+
+| Part | Meaning |
+| --- | --- |
+| `echo "nameserver 1.1.1.1"` | Prints the line |
+| `\|` | Passes it to the next command |
+| `sudo tee /etc/resolv.conf` | Writes it to the file as root |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `cat /etc/resolv.conf` | Shows the current servers |
+| Everyday | `echo "nameserver 1.1.1.1" \| sudo tee /etc/resolv.conf` | Replaces the file |
+| Everyday | `echo "nameserver 9.9.9.9" \| sudo tee -a /etc/resolv.conf` | Adds a line at the end |
+
+**When I'd use it:** pointing a lab machine at the lab's own DNS server.
+
+**Common mistake:** writing `sudo echo "..." > /etc/resolv.conf`. `sudo` only covers `echo`. My regular shell opens the file, so I get "Permission denied".
+
+I copy the file first with `cp /etc/resolv.conf ~/resolv.conf.bak`. The change may not last, because NetworkManager, DHCP, and WSL can all rewrite this file.
+
+## Setting names by hand
+
+`/etc/hosts` matches names to addresses on my machine only. It is normally checked before DNS.
+
+```bash
+sudo mousepad /etc/hosts
+```
+
+`mousepad` is a simple text editor with a window, included with Kali's default desktop. `sudo nano /etc/hosts` does the same inside the terminal.
+
+Each line is an address, a space, and a name:
+
+```text
+127.0.0.1    practice.lab
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `cat /etc/hosts` | Shows the file |
+| Everyday | `sudo mousepad /etc/hosts` | Edits it in a window |
+| Everyday | `getent hosts practice.lab` | Checks which address my machine will use |
+
+**When I'd use it:** giving a lab machine a name that is easier to remember than its address.
+
+**Common mistake:** testing the change with `dig`. It asks a DNS server and skips `/etc/hosts`, so the new name can seem to be missing. `getent hosts` checks both. On systems with `systemd-resolved`, such as Ubuntu, `dig` may still find it, because that service reads the file too.
+
+On the defense side, an unexpected line in this file is worth a look, because it can quietly send a name to the wrong address.
+
+<Tip>
+  Practice this in the lab [Run a private lab network](/linux/exercises/networking/).
+</Tip>

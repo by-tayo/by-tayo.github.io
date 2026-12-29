@@ -1,0 +1,65 @@
+---
+title: "The Linux Filesystem Hierarchy"
+navTitle: "Filesystem hierarchy"
+description: "How Linux arranges its directories, what each one is for, and how that compares with Windows."
+order: 1
+---
+
+import FilesystemTree from '../../../components/diagrams/FilesystemTree.astro'
+
+Coming from Windows, this was the biggest change for me. Windows gives each drive a letter, such as `C:\`. Linux has one tree that starts at `/`, called root, and everything hangs from it, including other drives.
+
+<FilesystemTree />
+
+## What each directory is for
+
+| Directory | What it holds | Why I'd look there |
+| --- | --- | --- |
+| `/home` | A folder for each regular user | My own files |
+| `/root` | The root user's home folder | Admin files, off limits to regular users |
+| `/etc` | System-wide settings, mostly plain text | User accounts, network, and service settings |
+| `/var` | Data that keeps changing | Logs in `/var/log` |
+| `/usr/bin` | Most installed commands | Finding where a tool lives |
+| `/usr/sbin` | Commands mainly for administration | System tools |
+| `/tmp` | Temporary files, writable by everyone | Scratch space |
+| `/opt` | Optional add-on software | Tools installed outside the package manager |
+| `/dev` | Devices, shown as files | Disks and terminals |
+| `/proc` | Live information about processes and the kernel | What the system is doing now |
+| `/mnt` and `/media` | Places to attach other drives | USB drives and shares |
+
+On current Debian-based systems such as Kali and Ubuntu, `/bin` and `/sbin` are links to `/usr/bin` and `/usr/sbin`.
+
+## Absolute and relative paths
+
+| Kind | Example | Starts from |
+| --- | --- | --- |
+| Absolute | `/var/log` | The root of the tree |
+| Relative | `scans/june` | The directory I'm in |
+| Home | `~/scans` | My home directory |
+
+An absolute path works from anywhere. A relative path depends on where I am, so I check with `pwd` first.
+
+## Windows and Linux side by side
+
+| Windows | Linux |
+| --- | --- |
+| `C:\Users\tayo` | `/home/tayo` |
+| Backslash `\` between folders | Forward slash `/` |
+| `Notes.txt` and `notes.txt` are the same file | They are two different files |
+| Hidden is a file setting | Hidden means the name starts with a dot |
+
+<Tip>
+  In WSL, the Windows drive shows up inside the Linux tree. `cd /mnt/c/Users` opens the Windows Users folder.
+</Tip>
+
+## Where the networking files live
+
+| Path | What it holds |
+| --- | --- |
+| `/etc/hosts` | Names and addresses I set by hand |
+| `/etc/resolv.conf` | The DNS servers in use |
+| `/sys/class/net` | One entry per network interface |
+
+The [Networking](/linux/networking/) notes use the first two.
+
+**Common mistake:** confusing `/` with `/root`. `/` is the top of the whole tree, while `/root` is one user's home folder.

@@ -1,0 +1,70 @@
+---
+title: "Lab 1: Build a Folder Tree"
+navTitle: "1. Build a folder tree"
+description: "Creating a small project, moving through its levels, and cleaning it up without deleting too much."
+order: 1
+---
+
+**Goal:** build a folder tree, move around it with relative paths, and see how `cp` and `rmdir` behave.
+
+## Part 1: Build it
+
+```bash
+cd ~/linux-lab
+mkdir -p case/scans/june case/notes
+touch case/notes/todo.txt case/notes/.private
+ls case
+```
+
+1. List `case/notes` with plain `ls`, then with `ls -la`. What is different?
+2. Try `mkdir reports/2026`. Read the error, then fix it with one option.
+
+## Part 2: Move through the levels
+
+```bash
+cd case/scans/june
+```
+
+1. Go up one level and check with `pwd`.
+2. Return to `june`, then go up two levels with one command.
+3. Use `cd -` twice. Where do I end up?
+4. From `june`, list `notes` without leaving, using a relative path.
+
+## Part 3: Copy, rename, remove
+
+```bash
+cd ~/linux-lab
+cp -r case backup
+cp -r case backup
+ls backup
+```
+
+1. Why is there a `case` folder inside `backup`?
+2. Rename `case/notes/todo.txt` to `done.txt`.
+3. Try `rmdir case`. Why does it refuse?
+4. Remove `case/scans/june` with `rmdir`. Why does this one work?
+5. Delete `backup` and everything in it. Run `ls backup` first.
+
+## Check my answers
+
+<AccordionGroup>
+  <Accordion title="Part 1">
+    Plain `ls` shows only `todo.txt`. `ls -la` also shows `.private`, because a name starting with a dot is hidden, plus `.` and `..`.
+
+    `mkdir -p reports/2026` creates the missing parent folder.
+  </Accordion>
+  <Accordion title="Part 2">
+    `cd ..` goes to `scans`, and `cd ../..` from `june` goes to `case`.
+
+    `cd -` twice brings me back to where I was. From `june`, the path to `notes` is `ls ../../notes`.
+  </Accordion>
+  <Accordion title="Part 3">
+    The first copy created `backup`. The second found it already there, so it put `case` inside.
+
+    The rename is `mv case/notes/todo.txt case/notes/done.txt`.
+
+    `rmdir` only removes empty folders. `case` has contents and `june` doesn't. For `backup`, the command is `rm -r backup`.
+  </Accordion>
+</AccordionGroup>
+
+The commands are explained in [Moving around](/linux/navigating/) and [Working with files](/linux/navigating/files/).
