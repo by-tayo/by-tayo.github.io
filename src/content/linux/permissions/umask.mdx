@@ -1,0 +1,45 @@
+---
+title: "Safer Defaults: umask"
+navTitle: "umask"
+description: "Choosing which permissions new files and directories start without."
+order: 2
+---
+
+`chmod` changes a file that exists. `umask` decides what new ones start with.
+
+## umask
+
+Shows or sets the permissions to leave out.
+
+```bash
+umask 027
+```
+
+| Part | Meaning |
+| --- | --- |
+| `umask` | The mask for new files |
+| `0` | Take nothing from the owner |
+| `2` | Take write from the group |
+| `7` | Take everything from others |
+
+New files normally start from `666`, and new directories from `777`. The mask removes permissions from that.
+
+| umask | New file | New directory | Who can get in |
+| --- | --- | --- | --- |
+| `022` | `644` | `755` | Everyone can read |
+| `027` | `640` | `750` | My group can read, others get nothing |
+| `077` | `600` | `700` | Only me |
+
+New files don't start with `x`, so a new script always needs `chmod u+x`.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `umask` | Shows the current mask. It may print an extra zero in front, as in `0022` |
+| Everyday | `umask -S` | Shows what is allowed, in letters |
+| Everyday | `umask 077` | Makes new files private in this terminal |
+
+**When I'd use it:** before saving scan results or keys, so that they are private from the start.
+
+**Common mistake:** expecting it to last. `umask` applies to the current terminal. To keep it, I add the line to my shell's startup file, `~/.zshrc` on Kali or `~/.bashrc` where the shell is bash. Existing files don't change.
+
+**Another one:** treating it as subtraction. It removes permissions that are there. A mask of `033` on `666` gives `644`, not `633`.

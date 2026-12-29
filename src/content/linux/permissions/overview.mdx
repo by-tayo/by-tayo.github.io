@@ -26,6 +26,31 @@ r--   everyone else: read
 
 Adding the values gives one digit per group of people. `rwx` is 4+2+1 = 7, `r-x` is 5, and `r--` is 4, so the example above is `754`.
 
+### The octal and binary table
+
+Each permission is a switch that is on (1) or off (0). Three switches make a binary number, and that number is the digit `chmod` uses.
+
+| Digit | Binary | Letters | Allows |
+| --- | --- | --- | --- |
+| 0 | `000` | `---` | Nothing |
+| 1 | `001` | `--x` | Execute |
+| 2 | `010` | `-w-` | Write |
+| 3 | `011` | `-wx` | Write and execute |
+| 4 | `100` | `r--` | Read |
+| 5 | `101` | `r-x` | Read and execute |
+| 6 | `110` | `rw-` | Read and write |
+| 7 | `111` | `rwx` | Everything |
+
+A full mode is three digits, for the owner, the group, and others:
+
+| Mode | Letters | What it means |
+| --- | --- | --- |
+| `600` | `rw-------` | Private file |
+| `644` | `rw-r--r--` | Everyone reads, only the owner changes it |
+| `755` | `rwxr-xr-x` | Everyone runs it, only the owner changes it |
+| `774` | `rwxrwxr--` | Owner and group do everything, others read |
+| `766` | `rwxrw-rw-` | Everyone can change it, so I avoid it |
+
 ## chmod
 
 Changes the permissions.
@@ -47,15 +72,22 @@ It also takes letters: `u` for the owner, `g` for the group, `o` for others, and
 | Level | Command | What it does |
 | --- | --- | --- |
 | Basics | `chmod +x hello.sh` | Makes a script runnable |
+| Basics | `chmod 774 plan.sh` | Sets all three groups of people at once |
+| Everyday | `chmod u+x,o+x hello.sh` | Adds execute for the owner and for others |
+| Everyday | `chmod u-w report.txt` | Stops the owner from changing it by accident |
 | Everyday | `chmod 600 secret.txt` | Only the owner can read and write |
 | Everyday | `chmod o-w shared.txt` | Stops others from changing it |
 | Everyday | `chmod -R u=rwX,go=rX site` | Sets a whole directory. The capital `X` adds execute to directories, and to files that already have it |
+
+Numbers replace every permission at once. Letters change only what I name. I need `sudo` only when the file isn't mine.
 
 **When I'd use it:** a new script says "Permission denied" when I run `./hello.sh`. `chmod +x hello.sh` fixes it.
 
 **Common mistake:** using `chmod 777` to make an error go away. It lets every user on the system change the file. I work out who needs access and give only that.
 
-Another one is `chmod -R 644` on a directory. It removes `x` from the directories too, and then regular users can't open them.
+Another is putting a space after the comma. In `chmod u+x, o+x hello.sh`, `o+x` is read as a file name.
+
+A third is `chmod -R 644` on a directory. It removes `x` from the directories too, and then regular users can't open them.
 
 ## sudo
 
@@ -93,3 +125,5 @@ find . -type f -perm -o+w
 <Note>
   I only run these checks on my own machines and on labs that allow it.
 </Note>
+
+The [chmod manual](https://man7.org/linux/man-pages/man1/chmod.1.html) lists every option.

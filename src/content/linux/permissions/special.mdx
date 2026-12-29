@@ -1,0 +1,97 @@
+---
+title: "Special Permissions: SUID, SGID"
+navTitle: "SUID and SGID"
+description: "Permissions that lend a program its owner's or group's rights, and how to check my own system for risky ones."
+order: 3
+---
+
+A program normally runs with the rights of the person who starts it. SUID and SGID change that.
+
+`passwd` is a good example. My password is stored in a file only root can change, so `passwd` belongs to root and has SUID. While it runs, it has root's rights, and it is written to change only what I'm allowed to change.
+
+## The three special permissions
+
+| Name | Number | On a program | On a directory | How it looks |
+| --- | --- | --- | --- | --- |
+| SUID | 4 | Runs with the **owner's** rights | No effect | `s` in the owner's set: `-rwsr-xr-x` |
+| SGID | 2 | Runs with the **group's** rights | New files get the directory's group | `s` in the group's set: `drwxrws---` |
+| Sticky bit | 1 | No effect on Linux | Only a file's owner, the directory's owner, or root can delete or rename it | `t` at the end: `drwxrwxrwt` |
+
+SUID gives root's rights only when root owns the file. A capital `S` or `T` means the matching `x` is missing. Linux ignores SUID and SGID on scripts, so they only matter on compiled programs.
+
+## Setting them
+
+The special number goes in front of the usual three.
+
+```bash
+sudo chmod 2770 /srv/team
+```
+
+| Part | Meaning |
+| --- | --- |
+| `2` | SGID |
+| `770` | Owner and group get everything, others nothing |
+| `/srv/team` | A shared directory |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Everyday | `sudo chmod g+s /srv/team` | Adds SGID, so files made there belong to the team's group |
+| Everyday | `sudo chmod +t /srv/team` | Adds the sticky bit |
+| Hacker use | `sudo chmod u-s program` | Takes SUID away |
+
+**When I'd use it:** SGID on a shared folder saves changing the group of every new file.
+
+**Common mistake:** adding SUID to a program so that it "just works". Everyone who can run it borrows the owner's rights. `sudo` with a specific rule is safer.
+
+## Privilege escalation
+
+Privilege escalation means going from a regular account to more rights than it should have. A root-owned SUID program that can be tricked into opening files or starting a shell is one way it happens, so both testers and defenders look for them.
+
+```bash
+sudo find / -user root -perm -4000 -type f 2>/dev/null
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo find /` | Search the whole system, including folders I can't open |
+| `-user root` | Owned by root |
+| `-perm -4000` | SUID is set, whatever the other permissions are |
+| `-type f` | Files only |
+| `2>/dev/null` | Hide error messages |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Hacker use | `sudo find / -perm -4000 -type f 2>/dev/null` | SUID files of any owner |
+| Hacker use | `sudo find / -perm -2000 -type f 2>/dev/null` | SGID files |
+| Hacker use | `sudo find / -perm /6000 -type f 2>/dev/null` | Files with either one |
+
+**Common mistake:** leaving out the dash. `-perm 4000` finds only files whose permissions are exactly `4000`, which is almost nothing.
+
+## Checking what I find
+
+Several results are normal, such as `passwd`, `su`, and `sudo`. For anything I don't recognize:
+
+<Steps>
+  <Step title="Ask which package it belongs to">
+    `dpkg -S` and the full path. If no package owns it, I look closer.
+  </Step>
+  <Step title="Look at the details">
+    `ls -l` shows the owner and date. A SUID program in `/tmp` or a home folder is suspicious.
+  </Step>
+  <Step title="Remove what isn't needed">
+    `sudo chmod u-s` and the path takes SUID away. I make sure nothing depends on it first.
+  </Step>
+  <Step title="Save the list">
+    Comparing it with a later one shows what was added.
+  </Step>
+</Steps>
+
+<Warning>
+  I run these checks on my own machines and labs, or with written permission. The goal is to find and fix the weak spots.
+</Warning>
+
+The [inode manual](https://man7.org/linux/man-pages/man7/inode.7.html) describes all three.
+
+<Tip>
+  Practice this in the lab [Control who gets in](/linux/exercises/permissions/).
+</Tip>

@@ -36,6 +36,9 @@ Enough to move around, look at things, make a few files, see my network, and ins
 | `sudo apt remove figlet` | Removes a package | [apt](/linux/software/#apt-remove-and-apt-purge) |
 | `git clone <address>` | Downloads a repository | [git](/linux/software/git/#git-clone) |
 | `git status` | Shows what I changed | [git](/linux/software/git/#the-everyday-cycle) |
+| `ls -l` | Shows the owner, group, and permissions | [Ownership](/linux/permissions/ownership/#reading-the-owner-with-ls--l) |
+| `chmod 644 report.txt` | Sets permissions with numbers | [Permissions](/linux/permissions/#chmod) |
+| `umask` | Shows the mask for new files | [umask](/linux/permissions/umask/#umask) |
 
 ## Everyday
 
@@ -72,6 +75,10 @@ The variations that save time.
 | `git add` and `git commit` | Saves a change | [git](/linux/software/git/#the-everyday-cycle) |
 | `git switch -c idea` | Starts a branch | [git](/linux/software/git/#branches) |
 | `git pull` and `git push` | Syncs with the remote copy | [git](/linux/software/git/#working-with-a-remote) |
+| `chmod u+x,o+x hello.sh` | Changes permissions with letters | [Permissions](/linux/permissions/#chmod) |
+| `sudo chown maria report.txt` | Changes the owner | [Ownership](/linux/permissions/ownership/#chown) |
+| `sudo chgrp analysts report.txt` | Changes the group | [Ownership](/linux/permissions/ownership/#chgrp) |
+| `umask 077` | Makes new files private | [umask](/linux/permissions/umask/#umask) |
 
 ## Hacker use
 
@@ -83,7 +90,8 @@ The same commands, used to check a system I'm allowed to test.
 | `sudo -l` | What can this account run as root? | [Permissions](/linux/permissions/#sudo) |
 | `ls -la` | Are there hidden files here? | [Moving around](/linux/navigating/#ls) |
 | `ps aux \| grep ssh` | Is this service running, and as whom? | [Finding things](/linux/finding/#ps-aux) |
-| `find / -perm -4000 -type f 2>/dev/null` | Which programs run with their owner's rights? | [Finding things](/linux/finding/#find) |
+| `sudo find / -user root -perm -4000 -type f 2>/dev/null` | Which programs run with root's rights? | [SUID and SGID](/linux/permissions/special/#privilege-escalation) |
+| `sudo chmod u-s program` | How do I take that away? | [SUID and SGID](/linux/permissions/special/#setting-them) |
 | `find . -type f -perm -o+w` | Which files can anyone change? | [Permissions](/linux/permissions/#checking-for-risky-permissions) |
 | `grep -rn "admin" .` | Where is this word mentioned? | [Searching text](/linux/reading/searching/#grep) |
 | `tail -f auth.log` | What is happening right now? | [Reading files](/linux/reading/#tail) |

@@ -1,0 +1,84 @@
+---
+title: "Ownership: chown, chgrp"
+navTitle: "Ownership"
+description: "Seeing who owns a file and handing it to another user or group."
+order: 1
+---
+
+Every file has one owner and one group. Permissions only make sense once I know who those are.
+
+## Reading the owner with ls -l
+
+```bash
+ls -l report.txt
+```
+
+```text
+-rw-r----- 1 tayo analysts 1204 Dec 28 20:15 report.txt
+```
+
+| Part | Meaning |
+| --- | --- |
+| `-rw-r-----` | The type and permissions |
+| `1` | The number of hard links, or names, for this file |
+| `tayo` | The owner |
+| `analysts` | The group |
+| `1204` | The size in bytes |
+| `Dec 28 20:15` | When it last changed |
+
+So `tayo` can read and change the file, members of `analysts` can read it, and everyone else gets nothing.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `ls -l report.txt` | Shows the owner, group, and permissions |
+| Everyday | `ls -ld reports` | Shows the directory itself, not what is inside |
+| Everyday | `groups` | Lists the groups I belong to |
+
+**Common mistake:** reading the wrong set of three. Linux uses only the first one that fits me: owner, then group, then others. An owner without read permission is refused, even if others can read.
+
+## chown
+
+Changes the owner, and the group too if I add one.
+
+```bash
+sudo chown maria:analysts report.txt
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | Giving a file to someone else needs admin rights |
+| `chown` | Change owner |
+| `maria` | The new owner |
+| `:analysts` | The new group. Leave it out to keep the current one |
+| `report.txt` | The file |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo chown maria report.txt` | Changes only the owner |
+| Everyday | `sudo chown maria:analysts report.txt` | Changes both |
+| Everyday | `sudo chown -R maria reports` | Changes a directory and everything inside |
+
+**When I'd use it:** I created a file with `sudo`, so it belongs to root and my own account can't edit it. `sudo chown tayo file` gives it back.
+
+**Common mistake:** running `-R` on the wrong path. Changing owners across `/etc` or `/usr` can break the system, so I check the path before pressing Enter.
+
+## chgrp
+
+Changes only the group.
+
+```bash
+sudo chgrp analysts report.txt
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo chgrp analysts report.txt` | Changes the group |
+| Everyday | `sudo chgrp -R analysts reports` | Changes a directory and everything inside |
+
+I can do this without `sudo` when I own the file and belong to the new group.
+
+**When I'd use it:** a team needs the same files. One group for the team is easier to manage than giving access to everyone.
+
+**Common mistake:** changing the group and stopping there. The group also needs permission, such as `chmod g+r report.txt`.
+
+The [chown manual](https://man7.org/linux/man-pages/man1/chown.1.html) lists every option.

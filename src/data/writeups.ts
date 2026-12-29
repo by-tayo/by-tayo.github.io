@@ -135,8 +135,8 @@ export const linuxGroups: WriteupGroup[] = [
   {
     dir: 'permissions',
     title: 'Permissions',
-    kicker: 'chmod · sudo',
-    summary: 'Reading and changing who can use a file, and running a command with admin rights.',
+    kicker: 'chmod · chown · umask · SUID',
+    summary: 'Reading and changing who can use a file, handing it to another user, safer defaults, and special permissions.',
   },
   {
     dir: 'networking',
@@ -154,6 +154,6 @@ export const linuxGroups: WriteupGroup[] = [
     dir: 'exercises',
     title: 'Practice Labs',
     kicker: 'Hands-on',
-    summary: 'Guided exercises for navigation, log reading, a private lab network, and software, with answers to check against.',
+    summary: 'Guided exercises for navigation, log reading, a private lab network, software, and permissions, with answers to check against.',
   },
 ]
