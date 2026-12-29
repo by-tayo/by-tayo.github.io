@@ -1,0 +1,56 @@
+---
+title: "Linux Practice Labs"
+navTitle: "Setup"
+description: "Short guided exercises that put the commands to work on my own Kali or WSL machine."
+order: 0
+---
+
+Reading about a command and using it are different things. Each lab has a goal, steps to type, and answers to check against. I try each step before opening the answers.
+
+| Lab | Level | Commands it practices |
+| --- | --- | --- |
+| [1. Build a folder tree](/linux/exercises/navigation/) | Basics | `pwd`, `cd`, `ls`, `mkdir`, `touch`, `cp`, `mv`, `rmdir`, `rm` |
+| [2. Investigate a log](/linux/exercises/files/) | Everyday | `head`, `tail`, `nl`, `grep`, `sed`, `find`, `locate`, `chmod` |
+| [3. Run a private lab network](/linux/exercises/networking/) | Hacker use | `ip`, `ifconfig`, `ss`, `netstat`, `getent`, `dig` |
+| [4. Install software and use git](/linux/exercises/software/) | Everyday | `apt`, `git` |
+
+Each lab stands on its own, so I can do them in any order. I'm still reading, and I'll add labs as I cover more commands.
+
+## Before starting
+
+<Steps>
+  <Step title="Use my own machine">
+    A virtual machine or WSL is best. In a virtual machine, a snapshot makes it easy to go back.
+  </Step>
+  <Step title="Make a practice folder">
+    Everything I create goes in here, so cleaning up is simple.
+
+    ```bash
+    mkdir -p ~/linux-lab
+    cd ~/linux-lab
+    pwd
+    ```
+  </Step>
+  <Step title="Install what the labs need">
+    ```bash
+    sudo apt update
+    sudo apt install net-tools bind9-dnsutils plocate curl python3 git
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Before any command that deletes, I run `pwd` and make sure it ends in `linux-lab`.
+</Warning>
+
+## When I'm finished
+
+This deletes the practice folder and everything in it:
+
+```bash
+cd ~
+ls linux-lab
+rm -r linux-lab
+```
+
+The networking lab has its own cleanup steps, because it changes more than this folder.

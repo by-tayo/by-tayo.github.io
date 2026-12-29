@@ -1,0 +1,88 @@
+---
+title: "Lab 2: Investigate a Log"
+navTitle: "2. Investigate a log"
+description: "Making a small login log, finding the suspicious address in it, and protecting the evidence."
+order: 2
+---
+
+**Goal:** answer questions about a log the way I would in a security job. The log is made up, so the right answers are known.
+
+## Part 1: Make the log
+
+This writes everything between the two `EOF` markers into a file:
+
+```bash
+cd ~/linux-lab
+cat > auth.log << 'EOF'
+09:01 login ok user=maria from=10.0.0.12
+09:03 login failed user=admin from=10.0.0.55
+
+09:04 login failed user=root from=10.0.0.55
+09:07 login ok user=dev from=10.0.0.20
+09:09 Login FAILED user=admin from=10.0.0.55
+EOF
+```
+
+## Part 2: Read it
+
+1. Show only the first two lines, then only the last two.
+2. Number the lines with `nl`, then with `nl -b a`. Which line is the `root` login on in each?
+3. Open it with `less`, search for `root`, and quit.
+
+## Part 3: Find the pattern
+
+1. Count the failed logins with `grep -c "failed"`. Count again with `-i`. Which number is right?
+2. Show the lines that are not successful logins.
+3. Run this and read the result. Which address stands out?
+
+```bash
+grep -o "from=.*" auth.log | sort | uniq -c
+```
+
+## Part 4: Make a copy that is safe to share
+
+1. Use `sed` to print the log with `10.0.0.55` replaced by `HIDDEN`.
+2. Save that output in a new file, `shared.log`.
+3. Confirm that `auth.log` still has the original address.
+
+## Part 5: Find and protect files
+
+1. From `~/linux-lab`, find every file ending in `.log`.
+2. Create `find-me.txt` and look for it with `locate`. Run `sudo updatedb` and try again.
+3. Set `auth.log` so that only I can read and write it. Check with `ls -l`.
+
+## Check my answers
+
+<AccordionGroup>
+  <Accordion title="Part 2">
+    `head -n 2 auth.log` and `tail -n 2 auth.log`.
+
+    `nl` puts the `root` login on line 3, because it skips the blank line. `nl -b a` puts it on line 4.
+
+    In `less`, type `/root`, press Enter, then `q` to quit.
+  </Accordion>
+  <Accordion title="Part 3">
+    `grep -c "failed" auth.log` gives 2. `grep -ci "failed" auth.log` gives 3, which is right, because one line says `FAILED`.
+
+    `grep -v "ok" auth.log` leaves out the successful logins. It also shows the blank line, since that doesn't contain `ok` either.
+
+    `10.0.0.55` appears three times, and every one is a failed login.
+  </Accordion>
+  <Accordion title="Part 4">
+    ```bash
+    sed 's/10\.0\.0\.55/HIDDEN/g' auth.log > shared.log
+    grep "10.0.0.55" auth.log
+    ```
+
+    Without `-i`, `sed` doesn't change the original file.
+  </Accordion>
+  <Accordion title="Part 5">
+    `find . -name "*.log"` lists `auth.log` and `shared.log`.
+
+    `locate find-me.txt` finds nothing at first, because its list is only updated by `updatedb`. The update can take a minute.
+
+    `chmod 600 auth.log` shows as `-rw-------`.
+  </Accordion>
+</AccordionGroup>
+
+The commands are explained in [Reading files](/linux/reading/), [Searching text](/linux/reading/searching/), [Finding things](/linux/finding/), and [Permissions](/linux/permissions/).

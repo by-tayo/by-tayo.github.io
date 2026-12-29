@@ -150,4 +150,10 @@ export const linuxGroups: WriteupGroup[] = [
     kicker: 'apt · repositories · Synaptic · git',
     summary: 'Adding, updating, and removing programs, where they come from, and the git commands for everyday work.',
   },
+  {
+    dir: 'exercises',
+    title: 'Practice Labs',
+    kicker: 'Hands-on',
+    summary: 'Guided exercises for navigation, log reading, a private lab network, and software, with answers to check against.',
+  },
 ]

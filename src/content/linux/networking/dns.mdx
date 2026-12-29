@@ -97,6 +97,10 @@ Each line is an address, a space, and a name:
 
 **When I'd use it:** giving a lab machine a name that is easier to remember than its address.
 
-**Common mistake:** testing the change with `dig`. It asks a DNS server and skips `/etc/hosts`, so the new name seems to be missing. `getent hosts` checks both.
+**Common mistake:** testing the change with `dig`. It asks a DNS server and skips `/etc/hosts`, so the new name can seem to be missing. `getent hosts` checks both. On systems with `systemd-resolved`, such as Ubuntu, `dig` may still find it, because that service reads the file too.
 
 On the defense side, an unexpected line in this file is worth a look, because it can quietly send a name to the wrong address.
+
+<Tip>
+  Practice this in the lab [Run a private lab network](/linux/exercises/networking/).
+</Tip>
