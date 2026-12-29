@@ -9,7 +9,7 @@ The other pages explain each command in full. This page is for quick lookups.
 
 ## Basics
 
-Enough to move around, look at things, make a few files, see my network, and install a program.
+Enough to move around, look at things, make a few files, see my network, install a program, and stop one that hangs.
 
 | Command | What it does | Notes |
 | --- | --- | --- |
@@ -39,6 +39,13 @@ Enough to move around, look at things, make a few files, see my network, and ins
 | `ls -l` | Shows the owner, group, and permissions | [Ownership](/linux/permissions/ownership/#reading-the-owner-with-ls--l) |
 | `chmod 644 report.txt` | Sets permissions with numbers | [Permissions](/linux/permissions/#chmod) |
 | `umask` | Shows the mask for new files | [umask](/linux/permissions/umask/#umask) |
+| `ps aux` | Lists every running process | [ps and top](/linux/processes/#ps-aux) |
+| `top` | Watches processes live | [ps and top](/linux/processes/#top) |
+| `kill 2417` | Asks a process to close | [kill](/linux/processes/signals/#kill) |
+| `killall sleep` | Closes every process with that name | [killall](/linux/processes/signals/#killall) |
+| `jobs` | Lists this terminal's jobs | [Jobs](/linux/processes/jobs/#jobs) |
+| `fg` and `bg` | Moves a job to the front or the back | [Jobs](/linux/processes/jobs/#fg) |
+| `at now + 5 minutes` | Runs something once, later | [at](/linux/processes/scheduling/#at) |
 
 ## Everyday
 
@@ -82,6 +89,13 @@ The variations that save time.
 | `ls -lhS` | Lists files, largest first | [Moving around](/linux/navigating/#sorting-and-filtering-ls) |
 | `ps aux --sort=-%cpu` | Lists processes, busiest first | [Finding things](/linux/finding/#sorting-and-filtering-ps) |
 | `sort -n file` | Sorts by number | [Searching text](/linux/reading/searching/#sort-and-uniq) |
+| `nice -n 10 command` | Starts something with a lower priority | [nice](/linux/processes/priority/#nice) |
+| `renice -n 10 -p 2417` | Changes the priority of a running process | [renice](/linux/processes/priority/#renice) |
+| `kill -9 2417` | Forces a process to end | [kill](/linux/processes/signals/#kill) |
+| `kill -STOP 2417` | Pauses a process | [kill](/linux/processes/signals/#kill) |
+| `pkill -f report.py` | Ends a process by part of its command | [pkill](/linux/processes/signals/#pkill) |
+| `nohup command &` | Keeps running after the terminal closes | [Jobs](/linux/processes/jobs/#keeping-it-running-after-i-close-the-terminal) |
+| `atq` and `atrm 3` | Lists and removes scheduled jobs | [at](/linux/processes/scheduling/#managing-what-is-waiting) |
 
 ## Hacker use
 
@@ -104,3 +118,7 @@ The same commands, used to check a system I'm allowed to test.
 | `apt list --installed` | What software is on this machine? | [apt](/linux/software/#apt-list) |
 | `git log -p` | What changed over time, and was a secret committed? | [git](/linux/software/git/#looking-back) |
 | `sort file \| uniq -c \| sort -rn` | What shows up most often? | [Searching text](/linux/reading/searching/#sort-and-uniq) |
+| `ps -U root -u root u` | What is running as root? | [ps and top](/linux/processes/#filtering-and-sorting) |
+| `sudo kill -STOP 2417` | Can I freeze this while I look at it? | [kill](/linux/processes/signals/#kill) |
+| `sudo atq` | Is anything scheduled to run later? | [at](/linux/processes/scheduling/#managing-what-is-waiting) |
+| `msfconsole -q` | Does a known weakness affect my lab machine? | [msfconsole](/linux/processes/metasploit/) |

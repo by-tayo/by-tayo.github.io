@@ -1,0 +1,103 @@
+---
+title: "Foreground and Background: jobs, fg, bg"
+navTitle: "jobs, fg, bg"
+description: "Running more than one thing in a single terminal, and moving programs between front and back."
+order: 3
+---
+
+A command normally runs in the **foreground**: it holds the terminal until it finishes. In the **background**, it keeps running while I type other commands. Each one my shell is looking after is a **job**.
+
+| I want to | How |
+| --- | --- |
+| Start in the background | Put `&` at the end |
+| Pause the one in front | Ctrl+Z |
+| End the one in front | Ctrl+C |
+| Continue a paused one in the background | `bg` |
+| Bring one to the front | `fg` |
+
+## jobs
+
+Lists the jobs of this terminal.
+
+```bash
+sleep 300 &
+jobs
+```
+
+```text
+[1]+  Running                 sleep 300 &
+```
+
+`[1]` is the job number, and `+` marks the current job, the one `fg` and `bg` use if I don't name one.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `jobs` | Lists them |
+| Everyday | `jobs -l` | Adds the PID |
+| Everyday | `jobs -p` | Shows only the PIDs in bash. zsh prints more |
+| Everyday | `jobs -r` | Only the running ones |
+| Everyday | `jobs -s` | Only the paused ones |
+
+**When I'd use it:** I started a few things and lost track of them.
+
+**Common mistake:** looking for a job from another terminal. Each shell knows only its own. `ps aux` shows them all.
+
+## fg
+
+Brings a job to the front.
+
+```bash
+fg %1
+```
+
+| Part | Meaning |
+| --- | --- |
+| `fg` | Foreground |
+| `%1` | Job number 1 |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `fg` | The current job |
+| Everyday | `fg %2` | Job 2 |
+| Everyday | `fg %-` | The previous job |
+| Everyday | `fg %sleep` | The job whose command starts with `sleep` |
+| Everyday | `fg %?300` | The job whose command contains `300`. In zsh, I quote it: `fg '%?300'` |
+
+The `%1` style works with `bg`, `kill`, and `disown` too.
+
+**When I'd use it:** I paused an editor with Ctrl+Z to check something, and want to go back to it.
+
+**Common mistake:** `kill 1` when I meant `kill %1`. Without `%`, it is a PID, and PID 1 is the process that started the system.
+
+## bg
+
+Continues a paused job in the background.
+
+```bash
+bg %1
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `bg` | Continues the current job |
+| Everyday | `bg %2` | Continues job 2 |
+| Everyday | `bg %1 %2` | Continues both |
+
+**When I'd use it:** I started something long and forgot the `&`. Ctrl+Z, then `bg`, fixes that without starting over.
+
+**Common mistake:** thinking Ctrl+Z sends it to the background. It only pauses it. Nothing happens until `bg` or `fg`.
+
+## Keeping it running after I close the terminal
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Everyday | `nohup python3 report.py &` | Ignores the closing terminal, and saves output to `nohup.out` |
+| Everyday | `nohup python3 report.py > report.log 2>&1 &` | Saves output and errors to a file I choose |
+| Everyday | `disown %1` | Takes a job I already started off the shell's list |
+| Everyday | `python3 report.py > report.log 2>&1 &` | Background, with nothing printed over my prompt |
+
+**When I'd use it:** a long task on a remote machine, where my connection might drop.
+
+**Common mistake:** expecting `fg` to work after `disown`. The shell no longer knows the job, so I find it with `ps`.
+
+The [bash manual](https://www.gnu.org/software/bash/manual/html_node/Job-Control-Basics.html) has a chapter on job control.

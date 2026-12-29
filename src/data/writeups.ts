@@ -151,9 +151,15 @@ export const linuxGroups: WriteupGroup[] = [
     summary: 'Adding, updating, and removing programs, where they come from, and the git commands for everyday work.',
   },
   {
+    dir: 'processes',
+    title: 'Processes',
+    kicker: 'ps · top · nice · kill · at · msfconsole',
+    summary: 'Seeing what is running, changing its priority, stopping it, scheduling it for later, and the msfconsole basics.',
+  },
+  {
     dir: 'exercises',
     title: 'Practice Labs',
     kicker: 'Hands-on',
-    summary: 'Guided exercises for navigation, log reading, a private lab network, software, and permissions, with answers to check against.',
+    summary: 'Guided exercises for navigation, log reading, a private lab network, software, permissions, and processes, with answers to check against.',
   },
 ]
