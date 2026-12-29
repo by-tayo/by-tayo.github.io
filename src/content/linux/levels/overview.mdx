@@ -9,7 +9,7 @@ The other pages explain each command in full. This page is for quick lookups.
 
 ## Basics
 
-Enough to move around, look at things, and make a few files.
+Enough to move around, look at things, make a few files, and see my network.
 
 | Command | What it does | Notes |
 | --- | --- | --- |
@@ -27,6 +27,9 @@ Enough to move around, look at things, and make a few files.
 | `more notes.txt` | Shows a file by the screen | [Reading files](/linux/reading/#more) |
 | `man ls` | Opens the manual | [Getting help](/linux/help/#man) |
 | `ls --help` | Prints a short summary | [Getting help](/linux/help/#help-and--h) |
+| `ifconfig` | Shows my interfaces and addresses | [Interfaces](/linux/networking/#ifconfig) |
+| `iwconfig` | Shows Wi-Fi interfaces | [Interfaces](/linux/networking/#iwconfig) |
+| `dig example.com` | Looks up a name's address | [DNS](/linux/networking/dns/#dig) |
 
 ## Everyday
 
@@ -52,6 +55,12 @@ The variations that save time.
 | `locate name` | Finds files by name, quickly | [Finding things](/linux/finding/#locate-and-updatedb) |
 | `find . -name "*.txt"` | Finds files live | [Finding things](/linux/finding/#find) |
 | `chmod +x hello.sh` | Makes a script runnable | [Permissions](/linux/permissions/#chmod) |
+| `ip addr` | Shows addresses, the current way | [Interfaces](/linux/networking/#the-ip-command) |
+| `sudo ifconfig eth0 down` | Turns an interface off | [Interfaces](/linux/networking/#ifconfig) |
+| `sudo dhclient eth0` | Asks for an address by DHCP | [Interfaces](/linux/networking/#dhclient) |
+| `ss -tuln` | Lists listening ports | [Connections](/linux/networking/connections/#ss) |
+| `netstat -rn` | Shows the routing table | [Connections](/linux/networking/connections/#netstat) |
+| `dig example.com mx +short` | Shows mail servers, answers only | [DNS](/linux/networking/dns/#dig) |
 
 ## Hacker use
 
@@ -67,3 +76,6 @@ The same commands, used to check a system I'm allowed to test.
 | `find . -type f -perm -o+w` | Which files can anyone change? | [Permissions](/linux/permissions/#checking-for-risky-permissions) |
 | `grep -rn "admin" .` | Where is this word mentioned? | [Searching text](/linux/reading/searching/#grep) |
 | `tail -f auth.log` | What is happening right now? | [Reading files](/linux/reading/#tail) |
+| `sudo ss -tulnp` | Which program opened this port? | [Connections](/linux/networking/connections/#ss) |
+| `dig example.com ns` | Who runs DNS for this domain? | [DNS](/linux/networking/dns/#dig) |
+| `sudo ifconfig eth0 hw ether 02:00:00:aa:bb:cc` | Does my lab network trust a MAC address too much? | [MAC address](/linux/networking/mac-address/) |

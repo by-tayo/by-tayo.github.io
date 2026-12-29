@@ -138,4 +138,10 @@ export const linuxGroups: WriteupGroup[] = [
     kicker: 'chmod · sudo',
     summary: 'Reading and changing who can use a file, and running a command with admin rights.',
   },
+  {
+    dir: 'networking',
+    title: 'Networking',
+    kicker: 'ifconfig · ip · ss · dig · dhclient',
+    summary: 'Reading and changing interfaces, a MAC address lab, listing connections, and looking up DNS records.',
+  },
 ]

@@ -5,20 +5,11 @@ description: "How Linux arranges its directories, what each one is for, and how 
 order: 1
 ---
 
+import FilesystemTree from '../../../components/diagrams/FilesystemTree.astro'
+
 Coming from Windows, this was the biggest change for me. Windows gives each drive a letter, such as `C:\`. Linux has one tree that starts at `/`, called root, and everything hangs from it, including other drives.
 
-```text
-/
-├── etc      system settings
-├── home     one folder per user
-│   └── tayo
-├── root     home of the root user
-├── tmp      temporary files
-├── usr
-│   └── bin  most commands
-└── var
-    └── log  logs
-```
+<FilesystemTree />
 
 ## What each directory is for
 
@@ -60,5 +51,15 @@ An absolute path works from anywhere. A relative path depends on where I am, so 
 <Tip>
   In WSL, the Windows drive shows up inside the Linux tree. `cd /mnt/c/Users` opens the Windows Users folder.
 </Tip>
+
+## Where the networking files live
+
+| Path | What it holds |
+| --- | --- |
+| `/etc/hosts` | Names and addresses I set by hand |
+| `/etc/resolv.conf` | The DNS servers in use |
+| `/sys/class/net` | One entry per network interface |
+
+The [Networking](/linux/networking/) notes use the first two.
 
 **Common mistake:** confusing `/` with `/root`. `/` is the top of the whole tree, while `/root` is one user's home folder.
