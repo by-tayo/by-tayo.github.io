@@ -1,0 +1,167 @@
+---
+title: "Reading Files: cat, head, tail, nl, more, less"
+navTitle: "Reading files"
+description: "Showing all of a file, just the start or end, or one screen at a time."
+order: 0
+---
+
+## Which one to use
+
+| I want | Use |
+| --- | --- |
+| A short file, all at once | `cat` |
+| The first lines | `head` |
+| The last lines, or new lines as they arrive | `tail` |
+| Numbered lines | `nl` |
+| To scroll and search a long file | `less` |
+| A simple pager when `less` isn't there | `more` |
+
+The examples use `auth.log`, a small practice file I made up:
+
+```text
+09:01 login ok user=maria from=10.0.0.12
+09:03 login failed user=admin from=10.0.0.55
+
+09:04 login failed user=root from=10.0.0.55
+09:07 login ok user=dev from=10.0.0.20
+09:09 Login FAILED user=admin from=10.0.0.55
+```
+
+## cat
+
+Prints a whole file. The name comes from "concatenate", because it can join files together.
+
+```bash
+cat auth.log
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `cat auth.log` | Prints the file |
+| Everyday | `cat -n auth.log` | Numbers every line |
+| Everyday | `cat mon.log tue.log > week.log` | Joins two files into a new one |
+
+**When I'd use it:** a quick look at a short config file.
+
+**Common mistake:** using `>` when I meant `>>`. `>` replaces what was in the file, and `>>` adds to the end.
+
+## head
+
+Prints the start of a file, 10 lines unless I say otherwise.
+
+```bash
+head -20 /etc/passwd
+```
+
+| Part | Meaning |
+| --- | --- |
+| `head` | Show the beginning |
+| `-20` | How many lines. Short for `-n 20` |
+| `/etc/passwd` | The file, with its directory |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `head auth.log` | First 10 lines |
+| Everyday | `head -n 2 auth.log` | First 2 lines |
+| Everyday | `ls -lt \| head -5` | The top of another command's output |
+
+**When I'd use it:** seeing how a large file is laid out before searching it.
+
+**Common mistake:** leaving out the dash. `head 20 auth.log` looks for a file named `20`.
+
+## tail
+
+Prints the end of a file, also 10 lines by default.
+
+```bash
+tail -n 20 -f /var/log/dpkg.log
+```
+
+| Part | Meaning |
+| --- | --- |
+| `tail` | Show the end |
+| `-n 20` | Start with the last 20 lines |
+| `-f` | Follow: keep printing new lines as they are added |
+| `/var/log/dpkg.log` | The file, here the package install log on Debian-based systems |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `tail -n 2 auth.log` | Last 2 lines |
+| Everyday | `tail -n +5 auth.log` | From line 5 to the end |
+| Hacker use | `tail -f auth.log` | Watches a log live |
+
+**When I'd use it:** following a log in one terminal while I test something in another.
+
+**Common mistake:** thinking `tail -f` has frozen. It is waiting for new lines. Ctrl+C stops it.
+
+## nl
+
+Prints a file with line numbers.
+
+```bash
+nl -b a auth.log
+```
+
+| Part | Meaning |
+| --- | --- |
+| `nl` | Number lines |
+| `-b a` | Number all lines in the body, including blank ones |
+| `auth.log` | The file |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `nl auth.log` | Numbers the lines that aren't blank |
+| Everyday | `nl -b a auth.log` | Numbers every line |
+
+**When I'd use it:** pointing someone to an exact line in a config file.
+
+**Common mistake:** expecting `nl` to match a text editor. By default it skips blank lines, so in `auth.log` the `root` login is line 3 in `nl` and line 4 in an editor. `nl -b a` and `cat -n` both match the editor.
+
+## more
+
+Shows a file one screen at a time.
+
+```bash
+more /etc/services
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `more /etc/services` | Space for the next screen, `q` to quit |
+| Everyday | `more +50 /etc/services` | Starts at line 50 |
+
+**When I'd use it:** on a minimal system that doesn't have `less`.
+
+**Common mistake:** reaching for it when I need to move around freely. `less` is better at going backward and searching.
+
+## less
+
+Opens a file to scroll and search, without printing it all to the terminal.
+
+```bash
+less -N /etc/services
+```
+
+| Part | Meaning |
+| --- | --- |
+| `less` | The pager |
+| `-N` | Show line numbers |
+| `/etc/services` | The file |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `less /etc/services` | Opens the file |
+| Everyday | `ps aux \| less` | Scrolls through another command's output |
+| Hacker use | `less +F auth.log` | Follows the file like `tail -f`. Ctrl+C returns to scrolling |
+
+| Key | What it does |
+| --- | --- |
+| Space and `b` | Forward and back one screen |
+| `/word` then Enter | Search forward |
+| `n` and `N` | Next and previous match |
+| `g` and `G` | Start and end of the file |
+| `q` | Quit |
+
+**When I'd use it:** any log that is longer than my screen.
+
+**Common mistake:** trying to edit in it. `less` only reads.

@@ -1,0 +1,90 @@
+---
+title: "Searching and Changing Text: grep and sed"
+navTitle: "Searching text"
+description: "Pulling the lines that matter out of a file, and replacing text in one pass."
+order: 1
+---
+
+These examples use the same made-up `auth.log` as [Reading files](/linux/reading/).
+
+## grep
+
+Prints the lines that match a pattern.
+
+```bash
+grep -in "failed" auth.log
+```
+
+| Part | Meaning |
+| --- | --- |
+| `grep` | Search inside text |
+| `-i` | Ignore upper and lower case |
+| `-n` | Show line numbers |
+| `"failed"` | The pattern |
+| `auth.log` | The file |
+
+```text
+2:09:03 login failed user=admin from=10.0.0.55
+4:09:04 login failed user=root from=10.0.0.55
+6:09:09 Login FAILED user=admin from=10.0.0.55
+```
+
+The first number on each line is the line number. The time comes after it.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `grep "failed" auth.log` | Lines with that exact text |
+| Everyday | `grep -v "ok" auth.log` | Lines that don't match |
+| Everyday | `grep -c "failed" auth.log` | Counts matching lines |
+| Hacker use | `grep -rn "admin" .` | Searches every file below this directory |
+| Hacker use | `grep -E "root\|admin" auth.log` | Matches either word |
+
+Commands can be chained with a pipe. This one counts how often each address appears:
+
+```bash
+grep -o "from=.*" auth.log | sort | uniq -c
+```
+
+```text
+      1 from=10.0.0.12
+      1 from=10.0.0.20
+      3 from=10.0.0.55
+```
+
+`-o` prints only the part that matched, `sort` puts equal lines together, and `uniq -c` counts them.
+
+**When I'd use it:** looking for failed logins in a log, then checking whether they share an address.
+
+**Common mistake:** forgetting that case matters. `grep "failed"` finds two lines here and misses `FAILED`. With `-i` it finds all three.
+
+## sed
+
+Edits text as it passes through, line by line.
+
+```bash
+sed 's/10.0.0.55/BLOCKED/g' auth.log
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sed` | Stream editor |
+| `s` | Substitute |
+| `/10.0.0.55/` | The text to find |
+| `BLOCKED` | The replacement |
+| `g` | Every match on the line. Without it, only the first |
+| `auth.log` | The file, which stays unchanged |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sed 's/ok/OK/' auth.log` | Replaces the first match on each line |
+| Everyday | `sed -n '2,4p' auth.log` | Prints only lines 2 to 4 |
+| Everyday | `sed '/ok/d' auth.log` | Leaves out lines containing `ok` |
+| Everyday | `sed -i.bak 's/admin/ADMIN/g' auth.log` | Changes the file and keeps the original as `auth.log.bak` |
+
+**When I'd use it:** hiding addresses or usernames in a log before sharing it.
+
+**Common mistake:** using `-i` without a backup. It changes the file right away. I run the command without `-i` first and read the result.
+
+<Note>
+  In a pattern, a dot matches any character. To match only a real dot, write `\.`, as in `10\.0\.0\.55`. This applies to `grep` too.
+</Note>

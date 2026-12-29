@@ -1,0 +1,140 @@
+---
+title: "Finding Things: which, whereis, locate, find, ps"
+navTitle: "Files, programs, processes"
+description: "Tracking down programs, files, and running processes, and choosing the right tool for each."
+order: 0
+---
+
+## Which one to use
+
+| I'm looking for | Use | How it searches |
+| --- | --- | --- |
+| The program that runs when I type a name | `which` | The directories in my `PATH` |
+| A program and its manual page | `whereis` | Standard program and manual locations |
+| A file by name, quickly | `locate` | A saved database |
+| A file by name, size, age, or permissions | `find` | The disk itself, live |
+| A running program | `ps aux` | The current processes |
+
+## which
+
+Shows the path of the program that would run.
+
+```bash
+which grep
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `which grep` | Prints the first match, such as `/usr/bin/grep` |
+| Everyday | `which -a python3` | Prints every match in my `PATH` |
+
+**When I'd use it:** checking that a tool is installed. No output means it wasn't found.
+
+**Common mistake:** expecting a result for `which cd` in bash. `cd` is part of the shell and not a separate program. `type cd` explains that.
+
+## whereis
+
+Finds a program along with its manual page and source, if they are there.
+
+```bash
+whereis -b grep
+```
+
+| Part | Meaning |
+| --- | --- |
+| `whereis` | Where the command's files are |
+| `-b` | Show programs (binaries) only |
+| `grep` | The command to look up |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `whereis grep` | Shows everything it finds |
+| Everyday | `whereis -b grep` | Programs only |
+| Everyday | `whereis -m grep` | Manual pages only |
+
+**When I'd use it:** I want the location of a tool and of its documentation in one go.
+
+**Common mistake:** using it to look for my own files. It only knows about commands.
+
+## locate and updatedb
+
+`locate` searches a saved list of file names, so it answers almost at once. `updatedb` refreshes that list.
+
+```bash
+sudo updatedb
+locate -i readme
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | Run with admin rights, which `updatedb` needs |
+| `updatedb` | Rebuild the list of file names |
+| `-i` | Ignore upper and lower case |
+| `readme` | Text to look for anywhere in the path |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `locate sshd_config` | Lists every path containing that text |
+| Everyday | `locate -l 10 .conf` | Stops after 10 results |
+| Everyday | `locate -c .log` | Counts the matches |
+
+**When I'd use it:** I remember part of a file's name but not where it is.
+
+**Common mistake:** searching for a file I just made. It won't show up until `sudo updatedb` runs. The default settings on Debian-based systems also skip `/tmp`, so files there never appear.
+
+If the command is missing, `sudo apt install plocate` adds it on Debian-based systems.
+
+## find
+
+Searches a directory tree live, with many ways to filter.
+
+```bash
+find /etc -type f -name "*.conf"
+```
+
+| Part | Meaning |
+| --- | --- |
+| `find` | The command |
+| `/etc` | Where to start. It searches everything below |
+| `-type f` | Files only. Use `d` for directories |
+| `-name "*.conf"` | The name must end in `.conf` |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `find . -name notes.txt` | Searches from the current directory |
+| Everyday | `find . -iname "*report*"` | Ignores upper and lower case |
+| Everyday | `find /var/log -type f -mtime -1` | Files changed in the last 24 hours |
+| Hacker use | `find / -perm -4000 -type f 2>/dev/null` | Files with the SUID bit, which run with their owner's rights |
+
+In the last one, `2>/dev/null` hides the "Permission denied" errors.
+
+**When I'd use it:** the SUID search is a standard check when reviewing a system, because an unexpected result could give someone extra rights.
+
+**Common mistake:** leaving the pattern without quotes. The shell can replace `*.conf` with matching file names before `find` sees it.
+
+## ps aux
+
+Lists the processes running right now.
+
+```bash
+ps aux
+```
+
+| Part | Meaning |
+| --- | --- |
+| `ps` | Process status |
+| `a` | Processes from all users |
+| `u` | Adds the user, CPU, and memory columns |
+| `x` | Includes processes with no terminal, such as services |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `ps` | Only the processes in my terminal |
+| Everyday | `ps aux --sort=-%mem \| head` | Highest memory use first |
+| Hacker use | `ps aux \| grep ssh` | Filters the list to lines that mention `ssh` |
+
+The columns I read first are `USER` (who runs it), `PID` (its number), and `COMMAND` (what it is).
+
+**When I'd use it:** checking whether a service is running, and under which account.
+
+**Common mistake:** counting the `grep` line as a result. `ps aux | grep ssh` often lists itself, because its own command contains the word `ssh`.

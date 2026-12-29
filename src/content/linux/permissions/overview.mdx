@@ -1,0 +1,95 @@
+---
+title: "Permissions: chmod and sudo"
+navTitle: "chmod and sudo"
+description: "Reading who can do what with a file, changing it, and borrowing admin rights when a task needs them."
+order: 0
+---
+
+## Reading permissions
+
+`ls -l` starts each line with ten characters:
+
+```text
+-rwxr-xr--
+
+-     type: - is a file, d is a directory
+rwx   owner: read, write, execute
+r-x   group: read, execute
+r--   everyone else: read
+```
+
+| Letter | Value | On a file | On a directory |
+| --- | --- | --- | --- |
+| `r` | 4 | Read it | List the names inside |
+| `w` | 2 | Change it | Add, rename, or delete things inside, together with `x` |
+| `x` | 1 | Run it | Go into it |
+
+Adding the values gives one digit per group of people. `rwx` is 4+2+1 = 7, `r-x` is 5, and `r--` is 4, so the example above is `754`.
+
+## chmod
+
+Changes the permissions.
+
+```bash
+chmod 640 report.txt
+```
+
+| Part | Meaning |
+| --- | --- |
+| `chmod` | Change mode |
+| `6` | Owner can read and write |
+| `4` | Group can read |
+| `0` | Everyone else gets nothing |
+| `report.txt` | The file |
+
+It also takes letters: `u` for the owner, `g` for the group, `o` for others, and `a` for all, then `+`, `-`, or `=`.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `chmod +x hello.sh` | Makes a script runnable |
+| Everyday | `chmod 600 secret.txt` | Only the owner can read and write |
+| Everyday | `chmod o-w shared.txt` | Stops others from changing it |
+| Everyday | `chmod -R u=rwX,go=rX site` | Sets a whole directory. The capital `X` adds execute to directories, and to files that already have it |
+
+**When I'd use it:** a new script says "Permission denied" when I run `./hello.sh`. `chmod +x hello.sh` fixes it.
+
+**Common mistake:** using `chmod 777` to make an error go away. It lets every user on the system change the file. I work out who needs access and give only that.
+
+Another one is `chmod -R 644` on a directory. It removes `x` from the directories too, and then regular users can't open them.
+
+## sudo
+
+Runs one command with another user's rights, normally root's.
+
+```bash
+sudo updatedb
+```
+
+| Part | Meaning |
+| --- | --- |
+| `sudo` | Run as root, if I'm allowed to |
+| `updatedb` | The command to run |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `sudo apt update` | Runs one admin command |
+| Everyday | `sudo -u maria whoami` | Runs a command as another user |
+| Hacker use | `sudo -l` | Lists what I'm allowed to run with `sudo` |
+
+**When I'd use it:** installing software or changing a file in `/etc`. `sudo -l` is also a standard check when reviewing an account, because it shows whether the account has more rights than it needs.
+
+**Common mistake:** putting `sudo` in front of everything. A typo then runs with full rights, and files I create belong to root. I try without it first.
+
+## Checking for risky permissions
+
+This lists files that any user can change:
+
+```bash
+find . -type f -perm -o+w
+```
+
+`-perm -o+w` means "others have write permission". I can fix a result with `chmod o-w` and the file name.
+
+<Note>
+  I only run these checks on my own machines and on labs that allow it.
+</Note>
