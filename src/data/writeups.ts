@@ -1,6 +1,6 @@
 /**
- * Groups for the Labs (/labs/), CTFs (/ctfs/), Coding (/coding/) and Linux (/linux/) sections. The pages themselves are MDX
- * files in src/content/labs, src/content/ctfs, src/content/coding and src/content/linux; this file names each group, says where it lives and how it is
+ * Groups for the Labs (/labs/), CTFs (/ctfs/) and Coding (/coding/) sections. The pages themselves are MDX
+ * files in src/content/labs, src/content/ctfs and src/content/coding; this file names each group, says where it lives and how it is
  * described on the index pages. A group's folder name in src/content/... must match its `dir`.
  */
 
@@ -104,75 +104,5 @@ export const codingGroups: WriteupGroup[] = [
     kicker: 'LeetCode · SQL',
     summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
-  },
-]
-
-/** Linux notes, one group per skill. */
-export const linuxGroups: WriteupGroup[] = [
-  {
-    dir: 'levels',
-    title: 'Commands by Level',
-    kicker: 'Quick lookup',
-    summary: 'The main commands on one page: Basics, Everyday, and Hacker use.',
-  },
-  {
-    dir: 'navigating',
-    title: 'Navigating the Filesystem',
-    kicker: 'pwd · cd · ls · cp · mv · rm',
-    summary: 'Moving between directories, how the Linux tree is arranged, and creating, copying, and removing files.',
-  },
-  {
-    dir: 'help',
-    title: 'Getting Help',
-    kicker: 'man · --help',
-    summary: 'Looking up a command and its options without leaving the terminal.',
-  },
-  {
-    dir: 'finding',
-    title: 'Finding Things',
-    kicker: 'which · locate · find · ps',
-    summary: 'Tracking down programs, files, and running processes, and when to use each tool.',
-  },
-  {
-    dir: 'reading',
-    title: 'Reading and Searching Files',
-    kicker: 'cat · head · tail · less · grep · sed',
-    summary: 'Reading all or part of a file, following a log, and pulling out the lines that matter.',
-  },
-  {
-    dir: 'permissions',
-    title: 'Permissions',
-    kicker: 'chmod · chown · umask · SUID',
-    summary: 'Reading and changing who can use a file, handing it to another user, safer defaults, and special permissions.',
-  },
-  {
-    dir: 'networking',
-    title: 'Networking',
-    kicker: 'ifconfig · ip · ss · dig · dhclient',
-    summary: 'Reading and changing interfaces, a MAC address lab, listing connections, and looking up DNS records.',
-  },
-  {
-    dir: 'software',
-    title: 'Software',
-    kicker: 'apt · repositories · Synaptic · git',
-    summary: 'Adding, updating, and removing programs, where they come from, and the git commands for everyday work.',
-  },
-  {
-    dir: 'processes',
-    title: 'Processes',
-    kicker: 'ps · top · nice · kill · at · msfconsole',
-    summary: 'Seeing what is running, changing its priority, stopping it, scheduling it for later, and the msfconsole basics.',
-  },
-  {
-    dir: 'services-logs',
-    title: 'Services, Logs, and Access',
-    kicker: 'systemctl · tail -F · setfacl · authorized_keys',
-    summary: 'Restarting a service and waiting for it, following a log that gets replaced, and letting one user or one key in without opening everything.',
-  },
-  {
-    dir: 'exercises',
-    title: 'Practice Labs',
-    kicker: 'Hands-on',
-    summary: 'Guided exercises for navigation, log reading, a private lab network, software, permissions, and processes, with answers to check against.',
   },
 ]
