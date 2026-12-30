@@ -1,6 +1,6 @@
 ---
 /**
- * Layout for the Labs, CTFs, Coding and Linux sections: a top bar back to the main site, the section's page list
+ * Layout for the Labs, CTFs and Coding sections: a top bar back to the main site, the section's page list
  * (a sidebar on wide screens, a <details> menu on small ones), and the page itself. No JavaScript.
  */
 import Base from './Base.astro'
@@ -36,9 +36,6 @@ const navLink = 'transition hover:text-[var(--fg)]'
           </li>
           <li>
             <a href="/coding/" class:list={[navLink, section === 'coding' && 'text-[var(--fg)]']} aria-current={section === 'coding' ? 'true' : undefined}>Coding</a>
-          </li>
-          <li>
-            <a href="/linux/" class:list={[navLink, section === 'linux' && 'text-[var(--fg)]']} aria-current={section === 'linux' ? 'true' : undefined}>Linux</a>
           </li>
         </ul>
       </nav>

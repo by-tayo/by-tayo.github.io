@@ -1,6 +1,6 @@
 /**
- * Groups for the Labs (/labs/), CTFs (/ctfs/), Coding (/coding/) and Linux (/linux/) sections. The pages themselves are MDX
- * files in src/content/labs, src/content/ctfs, src/content/coding and src/content/linux; this file names each group, says where it lives and how it is
+ * Groups for the Labs (/labs/), CTFs (/ctfs/) and Coding (/coding/) sections. The pages themselves are MDX
+ * files in src/content/labs, src/content/ctfs and src/content/coding; this file names each group, says where it lives and how it is
  * described on the index pages. A group's folder name in src/content/... must match its `dir`.
  */
 
@@ -104,15 +104,5 @@ export const codingGroups: WriteupGroup[] = [
     kicker: 'LeetCode · SQL',
     summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
-  },
-]
-
-/** Linux notes, one group per skill. */
-export const linuxGroups: WriteupGroup[] = [
-  {
-    dir: 'services-logs',
-    title: 'Services, Logs, and Access',
-    kicker: 'systemctl · tail -F · setfacl · authorized_keys',
-    summary: 'Restarting a service and waiting for it, following a log that gets replaced, and letting one user or one key in without opening everything.',
   },
 ]
