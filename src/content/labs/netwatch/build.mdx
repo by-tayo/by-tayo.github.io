@@ -1,7 +1,7 @@
 ---
-title: "Building NetWatch: Five Stages From Database to Live Sensor"
+title: "Building NetWatch: Seven Stages From Database to Dashboard"
 navTitle: "Build"
-description: "The five finished stages in the order they were built, with screenshots and the problems met along the way, from a Wi-Fi capture Suricata could not read to a live sensor VM."
+description: "The seven finished stages in the order they were built, with screenshots and the problems met along the way, from a Wi-Fi capture Suricata could not read to a live sensor, attack tests, and a Grafana dashboard."
 order: 2
 ---
 
@@ -168,6 +168,65 @@ On the Windows host, a key pair dedicated to this job is locked to one command i
 ### The First Live Detections
 
 With the pull running, I needed an attack that would reliably fire a rule. That turned out to take two attempts, and the first one is on the Trial and Error page. The second used a throwaway web server on the sensor that returned the text a compromised Linux box would print for the `id` command. When the host fetched that page across the switch, Suricata raised an alert for a command response containing `uid=0(root)`, and a second one for the Python web server's banner. Both travelled through the pull, the shipper, Kafka, and the consumer and are now rows in Postgres.
+
+## Stage 6: Attack Tests Against My Own Lab
+
+Every test ran from my own Windows host against my own sensor VM, on the lab's private switch. Nothing was pointed at a machine that is not mine.
+
+<Steps>
+  <Step title="Count first">
+    A script counted the matching rows in Postgres before the test, ran the test, waited, and counted again. It printed a success line only if the number had gone up.
+  </Step>
+  <Step title="Port scan">
+    An Nmap SYN scan of ports 1 to 1000 against the sensor. Within 30 seconds the `ET SCAN NMAP -sS window 1024` count went from 1 to 2.
+  </Step>
+  <Step title="Rapid SSH connections">
+    Eight quick SSH connections as a user that does not exist, with prompts turned off so each one failed at once. The `ET SCAN Potential SSH Scan` count went from 0 to 1.
+  </Step>
+</Steps>
+
+These tests came after the two fixes on the Trial and Error page: the narrower `HOME_NET` and the rule switched on by hand. Without them, the same scan raised nothing.
+
+## Stage 7: The Dashboard and a Pull That Starts by Itself
+
+<Steps>
+  <Step title="Read the real column names">
+    I printed the table definition with `\d alerts` first, so every query uses columns that exist.
+  </Step>
+  <Step title="Write the dashboard as one file">
+    Eight panels in a single JSON file. The data source is chosen when the file is imported, so the file holds no connection details.
+  </Step>
+  <Step title="Import it with a script">
+    A PowerShell script moves the file into the project's `grafana` folder, checks that Grafana is up, finds the PostgreSQL data source that connects as the read-only user, and imports the dashboard through Grafana's HTTP API. It reads the admin login from the local `.env` file and never prints it.
+  </Step>
+  <Step title="Start the pull at sign-in">
+    A second script registers a Windows scheduled task that runs the pull script hidden whenever I sign in. The Configuration page lists its settings.
+  </Step>
+</Steps>
+
+Every panel hides decoder warnings and rows with no source address. This is the query behind the top signatures table:
+
+```sql
+SELECT signature AS "Signature", count(*) AS "Alerts"
+FROM alerts
+WHERE $__timeFilter(event_time)
+  AND NOT is_decoder_event AND src_ip IS NOT NULL
+GROUP BY signature ORDER BY 2 DESC LIMIT 10
+```
+
+<Frame caption="Over the last 24 hours: 13 real alerts, 4 source addresses, 6 signatures, and 73 decoder warnings counted but hidden">
+  ![Grafana dashboard with four number tiles and a bar chart of alerts over time](./images/netwatch-dashboard-overview.webp)
+</Frame>
+
+<Frame caption="Top signatures and top source addresses (addresses masked)">
+  ![Two Grafana tables, one of signatures with counts and one of source addresses that are masked](./images/netwatch-dashboard-top-tables.webp)
+</Frame>
+
+<Frame caption="Recent alerts, including the Nmap scan and the SSH scan from the tests (addresses masked)">
+  ![Grafana table of recent alerts with the source and destination columns masked](./images/netwatch-dashboard-recent-alerts.webp)
+</Frame>
+
+The first tile says 13 real alerts and the Recent alerts table lists 13 rows. The tables also show alerts from the earlier replay of my own Wi-Fi capture, next to the live sensor's alerts, because both are in the same table. The dashboard does not tell them apart yet.
 
 <Info>
   I used a small coding model running locally to draft the first version of several files in the early stages. Every draft needed fixes before it ran, so I reviewed and corrected each one before using it.
