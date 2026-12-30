@@ -1,0 +1,97 @@
+---
+title: "Limited Access: setfacl and Restricted SSH Keys"
+navTitle: "Limited access"
+description: "Giving one user read access to a folder without opening it to everyone, and locking an SSH key to a single command."
+order: 1
+---
+
+Two ways to let something in without giving it everything. Both came from letting another machine read one log file.
+
+## Access control lists: setfacl and getfacl
+
+Normal permissions have one owner, one group, and everyone else. An access control list adds a named user to that, for one file or folder.
+
+```bash
+command -v setfacl >/dev/null || sudo apt-get install -y acl
+sudo setfacl -m u:$USER:rx /var/log/suricata
+getfacl -p /var/log/suricata
+```
+
+| Part | Meaning |
+| --- | --- |
+| `command -v setfacl` | Is the command installed? Prints nothing if not |
+| `\|\| sudo apt-get install -y acl` | Only if it is missing, install the `acl` package |
+| `-m` | Modify the list |
+| `u:$USER:rx` | The current user gets read and execute |
+| `getfacl -p` | Show the list, keeping the path as typed |
+
+On a folder, `r` lets the user list the names and `x` lets them go inside. Without `x` the folder stays closed even with `r`.
+
+```text
+# owner: suricata
+user::rwx
+user:me:r-x
+```
+
+The extra `user:` line is the named entry. The folder is still closed to everyone else, which is the point.
+
+**When I'd use it:** when one account needs access and changing the owner, the group, or `chmod 755` would be too much.
+
+**Common mistake:** forgetting the folder needs `x` as well as `r`. A file inside it can be readable and still unreachable.
+
+## A restricted SSH key
+
+An `authorized_keys` line can start with options. These two turn a key into a single-purpose pass.
+
+```text
+restrict,command="tail -F -n +1 /var/log/suricata/eve.json" ssh-ed25519 <public key> comment
+```
+
+| Option | What it does |
+| --- | --- |
+| `restrict` | Turns off terminals, port forwarding, agent forwarding, and X11 for this key |
+| `command="..."` | Runs this command whatever the client asked for |
+
+The client side then needs no terminal and must never stop to ask a question:
+
+```bash
+ssh -T -i KEY -o IdentitiesOnly=yes -o BatchMode=yes user@host
+```
+
+| Part | Meaning |
+| --- | --- |
+| `-T` | Do not request a terminal |
+| `-i KEY` | Use this one key file |
+| `IdentitiesOnly=yes` | Offer only that key, not every key the agent holds |
+| `BatchMode=yes` | Fail instead of asking for a password |
+
+A line saying "PTY allocation request failed" is expected here. It means `restrict` refused the terminal.
+
+**When I'd use it:** for a script that only ever needs one thing from a machine. If the key is stolen, it can still do only that one thing.
+
+**Common mistake:** putting the options after the key. They must come first on the line.
+
+## A throwaway web server for testing
+
+```bash
+timeout 120 python3 -m http.server 8000
+```
+
+`python3 -m http.server` serves the current folder on port 8000. `timeout 120` stops it after two minutes, so it cannot be left open by accident. From another machine on the same network:
+
+```bash
+curl -sS -m 10 http://SERVER:8000/FILE
+```
+
+| Part | Meaning |
+| --- | --- |
+| `-s` | Silent, no progress bar |
+| `-S` | Still show errors |
+| `-m 10` | Give up after 10 seconds |
+
+I used this to test a detection rule with a page I controlled, after the public test site I first tried turned out to be gone.
+
+## Official docs
+
+- [setfacl manual](https://man7.org/linux/man-pages/man1/setfacl.1.html)
+- [sshd authorized_keys options](https://man.openbsd.org/sshd#AUTHORIZED_KEYS_FILE_FORMAT)

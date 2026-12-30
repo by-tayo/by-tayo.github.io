@@ -1,0 +1,154 @@
+---
+title: "NetWatch Trial and Error: What Broke and How I Fixed It"
+navTitle: "Trial and Error"
+description: "Every wrong turn building NetWatch so far, with the cause and the fix: a Wi-Fi capture Suricata could not read, a deduplication bug, a test site that no longer exists, a rule that ships disabled, and more."
+order: 5
+---
+
+Most of what I learned on this lab came from things that did not work. This page keeps them in the order they happened, each with what I saw, the cause, and the fix. Problems that are still open are marked.
+
+## Replay Stage
+
+### Zero alerts from a capture full of packets
+
+**What I saw:** Suricata read the file and raised nothing.
+
+**Cause:** The capture came from a Windows Wi-Fi adapter. The tool labelled the frames as Ethernet, but they were raw 802.11 frames, so Suricata found no IP packets inside.
+
+**Fix:** A short Python script that rewraps each frame as Ethernet, run in a throwaway container. A Linux sensor on a wired interface does not have this problem.
+
+### Most of the first alerts were not attacks
+
+**What I saw:** 51 alerts, of which 43 had names starting with `SURICATA`.
+
+**Cause:** Those are decoder warnings. The capture tool cut packets short, and Windows leaves checksums blank when the network card fills them in later, so Suricata complained about packets it could not fully read.
+
+**Fix:** Keep them, but flag them with `is_decoder_event` so the dashboard can hide them. Throwing them away would also have hidden real decoding problems.
+
+### The database rejected alerts with no addresses
+
+**What I saw:** Inserts failed on some rows.
+
+**Cause:** My first table required a source and destination address on every row, but decoder warnings often have neither.
+
+**Fix:** A migration made those two columns optional.
+
+### Replaying the same capture counted alerts twice
+
+**What I saw:** The deduplication fingerprint did not catch a repeated replay.
+
+**Cause:** The fingerprint included Suricata's `flow_id`, which can differ on every run, so the same alert looked new each time.
+
+**Fix:** Hash everything except `flow_id`.
+
+### Drafts from a local coding model
+
+**What I saw:** Each file the small local model drafted had a bug that stopped it running.
+
+**Fix:** Every draft was rewritten and tested before I used it. The model was useful for a first outline, but not as something to run without reading.
+
+## Setting Up the Sensor
+
+### The installer could not configure the network
+
+**What I saw:** The Ubuntu installer reported that automatic network configuration failed.
+
+**Cause:** The lab's private switch has no DHCP server, so there was nothing to hand out an address.
+
+**Fix:** Enter a fixed address by hand, as shown on the Build page.
+
+### A command that said it worked but changed nothing
+
+**What I saw:** A count of how many times a rule ID appeared in the rules file said `1`, so I assumed the rule was on.
+
+**Cause:** Rules that are switched off stay in the file with a `#` in front, and the count included them.
+
+**Fix:** Count lines that start with `alert`. This mattered later, as the section on the Nmap scan shows.
+
+### Permission denied reading Suricata's folders
+
+**What I saw:** `grep` on a file under `/etc/suricata` failed even though the file existed.
+
+**Cause:** The folder cannot be listed by a normal user, and a wildcard such as `*.yaml` is expanded by my shell before `sudo` runs, so it matched nothing.
+
+**Fix:** Run the whole command through `sudo sh -c '...'`, so the wildcard is expanded with root's view of the folder.
+
+### Stray characters in a pasted command
+
+**What I saw:** A file called `eve.json~` appeared.
+
+**Cause:** Pasting into the terminal added hidden "bracketed paste" characters, and the last one ended up in the name.
+
+**Fix:** Retype short commands instead of pasting them, or paste, check the line, and then press Enter.
+
+## Getting a First Real Detection
+
+### The test page was gone
+
+**What I saw:** I fetched a well-known test page that is meant to trigger a Suricata rule. The page loaded, but there were zero alerts.
+
+**Cause:** The domain has since been taken over and now shows a "for sale" parking page, so the response never contained the text the rule looks for. The rule itself was loaded, which I confirmed separately.
+
+**Fix:** I stopped depending on a site I do not control. The sensor now serves its own test page, a text file containing what the `id` command prints for root, and the Windows host fetches it across the switch. That fired a rule on the first attempt.
+
+<Frame caption="The test site returned a parking page: zero alerts, and the rule is present, so the test itself was the problem">
+  ![Terminal showing a for-sale parking page where the test response should be, and zero alerts in eve.json](./images/test-page-parked-domain.webp)
+</Frame>
+
+### Scans between private machines never match
+
+**What I saw:** An Nmap scan of the sensor from the Windows host raised no scan alerts.
+
+**Cause 1:** The default `HOME_NET` covers every private range, so both machines counted as "home" and rules that need an outside source could not match.
+
+**Fix 1:** Set `HOME_NET` to the sensor alone.
+
+**Cause 2:** The Nmap rule I wanted is disabled by default in the Emerging Threats Open set.
+
+**Fix 2:** List its ID in `enable.conf`, run `suricata-update`, and restart.
+
+**Still open:** After both fixes I have not yet seen the alert in the database. The next step is one clean scan, then following the alert from the sensor's log, to the pulled copy, to the table, to see where it stops.
+
+## On the Windows Side
+
+### Nmap installed but not found
+
+**What I saw:** `nmap --version` was not recognised straight after installing it.
+
+**Cause:** The installer does not add it to the PATH for the window that was already open.
+
+**Fix:** Call it by its full path, or open a new window.
+
+### One match turned into a letter
+
+**What I saw:** My script to find Nmap printed the single letter `C`.
+
+**Cause:** When a search finds exactly one file, PowerShell returns that one item and not a list, so asking for the first element gave the first character of the path.
+
+**Fix:** Wrap the search in `@(...)` so the result is always a list.
+
+### Pasted scripts that read input ate their own lines
+
+**What I saw:** A script that used `Read-Host` swallowed the next lines of the paste as its answers.
+
+**Fix:** Save scripts as `.ps1` files and run them, so each line goes where it should.
+
+### The password check did its job
+
+**What I saw:** The script that creates the database users refused some of my passwords.
+
+**Cause:** It requires at least 12 characters, letters and numbers only, so that the password is safe to put in a connection string without escaping.
+
+**Fix:** Use a longer password with no symbols. This one was not a bug, but I counted it, because I only learned it by hitting it.
+
+### The pull connection dropped
+
+**What I saw:** The SSH connection to the sensor was reset partway through a test.
+
+**Fix:** The pull script already retries after five seconds, and the consumer ignores the resent lines. I did not have to do anything except confirm that no alerts were lost.
+
+### Too many terminals open
+
+**What I saw:** I could not tell which window was the sensor, which was PowerShell, and which was the pull.
+
+**Fix:** Name each window. The long-running pull gets its own minimised window titled so it is obvious it must stay open, and I keep one administrator PowerShell for everything on the host.

@@ -1,0 +1,82 @@
+---
+title: "NetWatch Architecture: Services, Data Flow, and Database Roles"
+navTitle: "Architecture"
+description: "How alerts move from Suricata through Kafka into Postgres and Grafana, which ports are exposed, and the three database users with different rights."
+order: 1
+---
+
+NetWatch is a chain of small services. Each one does a single job, and each one can be restarted without losing alerts, because Kafka holds them in between.
+
+## Data Flow
+
+```text
+Sensor VM            Windows host (Docker Desktop)
+---------            ------------------------------------------------------------------
+Suricata  ->  SSH pull  ->  eve.json  ->  shipper  ->  Kafka  ->  consumer  ->  Postgres  ->  Grafana
+(detects)    (copies)      (log file)    (tails it)   (holds)    (writes)      (stores)     (shows)
+```
+
+Suricata writes one line of JSON for each event into a file called `eve.json`. On the live sensor that file sits on a separate Linux VM, and the Windows host pulls it over SSH into the folder the shipper already watches. The shipper reads new lines from the end of that file and sends only the alerts to a Kafka topic named `suricata-alerts`. The consumer reads that topic and inserts rows into the `alerts` table. Grafana queries the table.
+
+## Services
+
+| Service | Image | Memory limit | Reachable from |
+| --- | --- | --- | --- |
+| `postgres` | `postgres:16` | 512 MB | Other containers only |
+| `grafana` | `grafana/grafana-oss` | 512 MB | `127.0.0.1:3000` on the host only |
+| `suricata-replay` | `jasonish/suricata:7.0` | 2 GB | Not a server. Runs once per replay |
+| `kafka` | `apache/kafka:4.3.1` | 1 GB | Other containers only |
+| `shipper` | Built from `shipper/` | 128 MB | Not a server |
+| `consumer` | Built from `consumer/` | 128 MB | Not a server |
+
+All of them share one private Docker network named `netwatch-net`. The only published port is Grafana, and it is bound to `127.0.0.1`, so nothing else on the home network can open it. Postgres and Kafka publish no ports at all.
+
+The Suricata service uses a Compose profile named `replay`, so a plain `docker compose up` does not start it. I run it on purpose when I want to replay a capture.
+
+## The Live Sensor
+
+Live capture does not run in Docker. The sensor is its own Hyper-V virtual machine, so it can listen on a real network interface and its log can be read without giving the pipeline any access to it beyond that one file.
+
+| Item | Value |
+| --- | --- |
+| Machine | Hyper-V Generation 2 VM named `netwatch-sensor` |
+| OS | Ubuntu Server 24.04 |
+| Size | 2 vCPU, 2 GB RAM, 20 GB disk |
+| Network | The lab's private NAT switch, with a fixed address |
+| Software | Suricata 8.0 from the OISF stable PPA, capturing with `af-packet` |
+
+### How the Log Gets Out
+
+The Windows host runs a small PowerShell loop that opens an SSH connection to the sensor and writes whatever comes back into `eve.json`. The key it uses is locked to one job. In the sensor's `authorized_keys` file it is prefixed with `restrict` and a forced command, so it can do nothing except stream that one log file. It cannot open a shell, forward a port, or run anything else, even though the key has no passphrase.
+
+<Note>
+  If the connection drops, the loop waits five seconds and reconnects. Each reconnect sends the whole file again from the start, which is safe because the consumer already skips duplicates.
+</Note>
+
+## Database Roles
+
+Three users touch the database, and each can do only what its job needs.
+
+| User | Can do | Used by |
+| --- | --- | --- |
+| `netwatchuser` | Everything in the `netwatch` database | Me, for setup and maintenance |
+| `grafana_reader` | `SELECT` on all tables | Grafana |
+| `netwatch_writer` | `INSERT` on `alerts`, and use of its ID sequence | The consumer |
+
+The consumer's user cannot read, change, or delete anything, so a bug or a stolen password in that container cannot be used to wipe or leak the alerts. The Grafana user cannot change anything either.
+
+## The `alerts` Table
+
+| Column | Notes |
+| --- | --- |
+| `event_time` | When the packet was seen, not when it was stored |
+| `src_ip`, `dest_ip`, `dest_port` | Can be empty. Some Suricata alerts are about a broken packet and have no addresses |
+| `signature`, `category`, `severity` | What fired, and how serious Suricata thinks it is |
+| `proto`, `flow_id`, `signature_id` | Extra fields pulled out of the alert for easier filtering |
+| `is_decoder_event` | True when the signature starts with `SURICATA`, which marks a packet-decoding warning and not a real detection |
+| `event_hash` | A fingerprint of the alert, with a unique index, used to drop duplicates |
+| `raw` | The whole original alert as JSON |
+
+<Note>
+  The first version of this table required a source and destination address on every row. The first real alerts showed why that was wrong: many decoder warnings have neither. I relaxed those two columns in Stage 4 with a migration.
+</Note>

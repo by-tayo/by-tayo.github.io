@@ -1,0 +1,73 @@
+---
+title: "NetWatch: A Live Network Attack Dashboard"
+navTitle: "Overview"
+description: "A home-lab pipeline that turns Suricata alerts into a Postgres table and a Grafana dashboard, built in stages. Status: in progress. A live Suricata sensor now feeds the pipeline; scan detection and the dashboard are still being worked on."
+order: 0
+---
+
+NetWatch is a home-lab project to watch a network for attacks and show what was detected on a dashboard. Suricata inspects the traffic and writes alerts. Those alerts travel through Kafka into a Postgres table, and Grafana reads the table.
+
+I am building it one stage at a time on my Surface Book 3, so each stage is tested before the next one starts. Everything runs in Docker Desktop on Windows 11 and uses free tools with low memory limits.
+
+<Warning>
+  This lab is in progress. A live sensor on its own virtual machine now feeds real alerts into the pipeline, and two genuine detections have made it all the way into the database. Port-scan detection is still being debugged and the dashboard is not built. The Validation page lists exactly what has been tested and what has not.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Detection" icon="shield-halved">
+    Suricata 7.0 (replay) and 8.0 (live sensor), with about 54,000 rules enabled
+  </Card>
+
+  <Card title="Transport" icon="server">
+    Apache Kafka 4.3.1, single node in KRaft mode
+  </Card>
+
+  <Card title="Storage" icon="database">
+    PostgreSQL 16, one table of alerts
+  </Card>
+
+  <Card title="Dashboard" icon="chart-line">
+    Grafana, bound to localhost and reading as a read-only user
+  </Card>
+</CardGroup>
+
+## Where It Stands
+
+| Stage | What it adds | Status |
+| --- | --- | --- |
+| 1 | Postgres and Grafana, with a read-only database user | Done |
+| 2 | Suricata replaying a packet capture, with the Emerging Threats rules | Done |
+| 3 | Kafka and a shipper that sends new alerts into it | Done |
+| 4 | A consumer that writes alerts to Postgres without duplicates | Done |
+| 5 | A live Suricata sensor on its own Linux VM, pulled over SSH into the same pipeline | Done, with two real detections |
+| 6 | Attack tests against my own lab, then the Grafana dashboard | In progress. Scan detection is not confirmed yet |
+
+## How It Is Documented
+
+<Steps>
+  <Step title="Architecture">
+    The services, how data moves between them, and who is allowed to do what in the database.
+
+    → [Architecture](/labs/netwatch/architecture/)
+  </Step>
+  <Step title="Build">
+    The five finished stages, in the order I built them, with screenshots.
+
+    → [Build](/labs/netwatch/build/)
+  </Step>
+  <Step title="Configuration">
+    The settings that matter: the Suricata run, the Kafka limits, and how duplicates are prevented.
+
+    → [Configuration](/labs/netwatch/configuration/)
+  </Step>
+  <Step title="Validation">
+    What was tested, the numbers, and what is still unproven.
+
+    → [Validation](/labs/netwatch/validation/)
+  </Step>
+  <Step title="Trial and Error">
+    Every wrong turn so far, what caused it, and what fixed it. This is the page I learned the most from.
+
+    → [Trial and Error](/labs/netwatch/trial-and-error/)
+  </Step>
+</Steps>

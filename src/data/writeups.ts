@@ -24,6 +24,12 @@ export const labGroups: WriteupGroup[] = [
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/ad-homelab' }],
   },
   {
+    dir: 'netwatch',
+    title: 'NetWatch',
+    kicker: 'Suricata · Kafka · Postgres · Grafana',
+    summary: 'A home-lab pipeline from Suricata alerts through Kafka into Postgres and Grafana. In progress: a live sensor VM now feeds it, with a page on everything that went wrong along the way.',
+  },
+  {
     dir: 'azure-soc',
     title: 'Azure SOC Lab',
     kicker: 'Microsoft Sentinel · KQL',
@@ -149,6 +155,12 @@ export const linuxGroups: WriteupGroup[] = [
     title: 'Software',
     kicker: 'apt · repositories · Synaptic · git',
     summary: 'Adding, updating, and removing programs, where they come from, and the git commands for everyday work.',
+  },
+  {
+    dir: 'services-logs',
+    title: 'Services, Logs, and Access',
+    kicker: 'systemctl · tail -F · setfacl · authorized_keys',
+    summary: 'Restarting a service and waiting for it, following a log that gets replaced, and letting one user or one key in without opening everything.',
   },
   {
     dir: 'exercises',

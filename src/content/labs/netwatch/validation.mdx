@@ -1,0 +1,55 @@
+---
+title: "NetWatch Validation: What Is Proven and What Is Not"
+navTitle: "Validation"
+description: "The checks that passed on the replayed capture and on the live sensor, the measured memory use, and a plain list of what has not been proven yet, including port-scan detection."
+order: 4
+---
+
+This lab is a work in progress. This page separates what I have measured from what is still ahead, and it is updated as each stage finishes.
+
+## Confirmed Working: The Replayed Capture
+
+| Item | Result |
+| --- | --- |
+| Read-only database user | A `DELETE` as `grafana_reader` was refused with `permission denied for table alerts` |
+| Grafana to Postgres | The data source test passed, and a test row appeared in Explore |
+| Rules | 53,874 rules loaded, 0 failed |
+| Replay of the capture | 53 packets read, 51 alerts raised, and both of my test rules fired |
+| Kafka | The topic held 51 messages, matching the alert count |
+| Consumer | 51 received, 51 inserted, 0 duplicates, 0 bad |
+| Contents of the table | 51 rows: 43 decoder warnings and 8 detections |
+| Duplicate handling | After restarting the shipper, the consumer logged 51 duplicates and the table still held 51 rows |
+| Memory | Kafka 355 MiB of 1 GiB, consumer 25 MiB of 128, shipper 16 MiB of 128 |
+| Crashes | No container was killed for running out of memory, and none restarted |
+
+The 8 real detections are the 4 ICMP echo requests and 4 DNS queries that my two test rules match. The 43 decoder warnings break down as 26 IPv6 truncated packets, 10 UDPv6 invalid checksums, 4 IPv4 invalid checksums, 2 TCPv6 invalid checksums, and 1 IPv4 truncated packet.
+
+## Confirmed Working: The Live Sensor
+
+| Item | Result |
+| --- | --- |
+| Capture | On its first run the sensor saw 5,958 packets with 0 dropped |
+| Rules | 69,851 loaded, 53,864 enabled, and the configuration test passed |
+| Log size | Alert-only logging, with 46 event-type lines switched off |
+| Pull over SSH | The log reaches Windows through a key that is restricted to a single command |
+| First live detections | `GPL ATTACK_RESPONSE id check returned root` and `ET INFO Python SimpleHTTP ServerBanner`, both from a test page I served from the sensor |
+| End to end | The shipper sent 53 alerts and the consumer received 104 messages, inserted 53, and skipped 51 duplicates. The 51 are the old replay alerts, read again from the start of the file |
+| In the database | Both live detections appear as rows, above the replay rows |
+
+## What This Does Not Prove
+
+<Warning>
+  Port-scan detection is not confirmed. I ran an Nmap SYN scan against the sensor twice and neither run produced a scan alert in the database. I have since found two likely causes and fixed both, a `HOME_NET` setting that was too broad and a rule that ships disabled, but I have not yet shown that the alert appears. Until I have, this page does not claim that scans are detected.
+</Warning>
+
+| Gap | Plan |
+| --- | --- |
+| Scan alerts are missing | Find where they stop: in the sensor's log, in the pulled copy, or in the database |
+| A password-guessing test has not been confirmed | Run repeated bad SSH logins against the sensor and look for the matching alert |
+| Only two real detections so far, both from a test page I served myself | Run more varied tests from other lab machines |
+| There is no dashboard yet | Build Grafana panels that hide decoder warnings and explain each signature |
+| The pull script is started by hand | Make it start on its own when Windows starts |
+
+## Next
+
+Work out why the scan does not alert, confirm a scan and a password-guessing test end to end, and then build the Grafana dashboard on top of the table. The Trial and Error page records each problem as I hit it.
