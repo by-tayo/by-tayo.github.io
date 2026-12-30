@@ -1,7 +1,7 @@
 ---
 title: "NetWatch Configuration: Sensor Settings, Kafka Limits, and Duplicate Handling"
 navTitle: "Configuration"
-description: "The settings that make NetWatch behave: how Suricata is run on a capture and on the live sensor, how the log is pulled over a locked-down SSH key, how Kafka is kept small, and how duplicates are avoided."
+description: "The settings that make NetWatch behave: how Suricata is run on a capture and on the live sensor, how the log is pulled over a locked-down SSH key and started at sign-in, how the dashboard is set up, how Kafka is kept small, and how duplicates are avoided."
 order: 3
 ---
 
@@ -92,6 +92,36 @@ restrict,command="tail -F -n +1 /var/log/suricata/eve.json" ssh-ed25519 <public 
 | `tail -F -n +1` | Send the whole file from the first line, then keep following it, even if it is replaced |
 
 On the Windows side, `pull-sensor.ps1` runs `ssh` with `-T` and `BatchMode=yes` so it never waits at a prompt, writes the output to `eve.json`, and starts over after five seconds whenever the connection ends. A message saying a terminal could not be allocated is expected, because `restrict` refuses one.
+
+### Starting the Pull at Sign-in
+
+A Windows scheduled task named `NetWatch-Pull` runs `pull-sensor.ps1` for me. A script creates it, and running that script again replaces the old copy.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Trigger | When I sign in | The pull needs my user's SSH key |
+| Runs as | My own user, with limited rights | No administrator rights, and no stored password |
+| Window | Hidden | No stray window to close by accident |
+| On battery | May start and keep running | This is a laptop |
+| Time limit | None | The loop is meant to run all the time |
+| A second copy | Ignored | Two pulls would write to the same file |
+| If it crashes | Restart up to 3 times, one minute apart | Covers short failures without my help |
+
+Ctrl+C does nothing to it, because there is no window to press it in. Killing only the `ssh` process does not stop it either, since the loop starts a new connection within five seconds. To stop it, stop the task first and then end any leftover connection:
+
+```powershell
+Stop-ScheduledTask -TaskName NetWatch-Pull
+```
+
+## The Dashboard
+
+| Setting | Value |
+| --- | --- |
+| Data source | PostgreSQL, connecting as the read-only `grafana_reader` user |
+| Panels | Four number tiles, one chart over time, three tables |
+| Filter | `NOT is_decoder_event AND src_ip IS NOT NULL` on every panel except the decoder warnings tile, which counts the rows the others hide |
+| Time range | The last 7 days by default, refreshing every 30 seconds |
+| Import | A script sends the JSON file to Grafana's API and picks the data source then, so the file has no connection details |
 
 ## Decoder Warnings Are Not Attacks
 

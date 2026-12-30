@@ -1,11 +1,11 @@
 ---
 title: "NetWatch Validation: What Is Proven and What Is Not"
 navTitle: "Validation"
-description: "The checks that passed on the replayed capture and on the live sensor, the measured memory use, and a plain list of what has not been proven yet, including port-scan detection."
+description: "The checks that passed on the replayed capture and on the live sensor, the port-scan and SSH-scan tests against my own lab, the Grafana dashboard, the measured memory use, and a plain list of what is still unproven."
 order: 4
 ---
 
-This lab is a work in progress. This page separates what I have measured from what is still ahead, and it is updated as each stage finishes.
+This page separates what I have measured from what is still ahead, and it is updated as each stage finishes.
 
 ## Confirmed Working: The Replayed Capture
 
@@ -36,20 +36,46 @@ The 8 real detections are the 4 ICMP echo requests and 4 DNS queries that my two
 | End to end | The shipper sent 53 alerts and the consumer received 104 messages, inserted 53, and skipped 51 duplicates. The 51 are the old replay alerts, read again from the start of the file |
 | In the database | Both live detections appear as rows, above the replay rows |
 
+## Confirmed Working: Attack Tests Against My Own Lab
+
+Both tests ran from my own Windows host against my own sensor VM on the lab's private switch. Before each one I counted the matching rows in Postgres, and I counted again afterwards. A test only passed if the number went up.
+
+| Test | What I did | Result |
+| --- | --- | --- |
+| Port scan | An Nmap SYN scan of ports 1 to 1000 against the sensor | The `ET SCAN NMAP -sS window 1024` rows in the database went from 1 to 2 within 30 seconds |
+| Rapid SSH connections | Eight quick failed SSH connections to the sensor, as a user that does not exist | The `ET SCAN Potential SSH Scan` rows went from 0 to 1 |
+
+Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postgres. One scan alert was already in the table from an earlier scan, so I ran a fresh one to be sure the first was not a leftover.
+
+<Note>
+  The SSH rule looks for a burst of new connections to port 22, as I understand it. So this shows that bursts are detected. It does not show that a real password-guessing tool would be caught, because I have not run one.
+</Note>
+
+## Confirmed Working: The Dashboard
+
+| Item | Result |
+| --- | --- |
+| Panels | Eight: four number tiles, one chart over time, and three tables |
+| Data source | PostgreSQL, connecting as the read-only `grafana_reader` user |
+| Filter | Decoder warnings and rows with no source address are hidden on every panel except the tile that counts the hidden warnings |
+| Numbers over 24 hours | 13 real alerts, 4 source addresses, 6 signatures, and 73 decoder warnings hidden |
+| Cross-check | The first tile says 13 and the Recent alerts table lists 13 rows |
+| Pull at sign-in | I started the scheduled task by hand with no other pull running. There was exactly one hidden SSH connection and alerts kept arriving |
+
 ## What This Does Not Prove
 
 <Warning>
-  Port-scan detection is not confirmed. I ran an Nmap SYN scan against the sensor twice and neither run produced a scan alert in the database. I have since found two likely causes and fixed both, a `HOME_NET` setting that was too broad and a rule that ships disabled, but I have not yet shown that the alert appears. Until I have, this page does not claim that scans are detected.
+  Every test so far was a simple attack that I ran myself, from one lab machine, against one sensor. It shows that the pipeline detects and stores those attacks. It says nothing about how many other attacks it would catch or how noisy it would be on a busy network.
 </Warning>
 
 | Gap | Plan |
 | --- | --- |
-| Scan alerts are missing | Find where they stop: in the sensor's log, in the pulled copy, or in the database |
-| A password-guessing test has not been confirmed | Run repeated bad SSH logins against the sensor and look for the matching alert |
-| Only two real detections so far, both from a test page I served myself | Run more varied tests from other lab machines |
-| There is no dashboard yet | Build Grafana panels that hide decoder warnings and explain each signature |
-| The pull script is started by hand | Make it start on its own when Windows starts |
+| Only simple tests from one machine | Run other kinds of test from other lab machines |
+| No password-guessing tool has been tried | Run one against a throwaway account on the sensor, inside my own lab |
+| The dashboard mixes replayed and live alerts | Add a way to tell them apart, such as a filter on the source of each row |
+| The start at sign-in has not been tried after a real restart | Restart Windows once and check that the pull is running |
+| Memory was measured only for the replay stage | Measure it again with the live pull and the dashboard running |
 
 ## Next
 
-Work out why the scan does not alert, confirm a scan and a password-guessing test end to end, and then build the Grafana dashboard on top of the table. The Trial and Error page records each problem as I hit it.
+The build is finished and working. What remains is wider testing and some polish. The Trial and Error page records each problem as I hit it, including the ones that are still open.

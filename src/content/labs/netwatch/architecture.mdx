@@ -47,7 +47,7 @@ Live capture does not run in Docker. The sensor is its own Hyper-V virtual machi
 
 ### How the Log Gets Out
 
-The Windows host runs a small PowerShell loop that opens an SSH connection to the sensor and writes whatever comes back into `eve.json`. The key it uses is locked to one job. In the sensor's `authorized_keys` file it is prefixed with `restrict` and a forced command, so it can do nothing except stream that one log file. It cannot open a shell, forward a port, or run anything else, even though the key has no passphrase.
+The Windows host runs a small PowerShell loop that opens an SSH connection to the sensor and writes whatever comes back into `eve.json`. A scheduled task starts that loop, hidden, whenever I sign in. The key it uses is locked to one job. In the sensor's `authorized_keys` file it is prefixed with `restrict` and a forced command, so it can do nothing except stream that one log file. It cannot open a shell, forward a port, or run anything else, even though the key has no passphrase.
 
 <Note>
   If the connection drops, the loop waits five seconds and reconnects. Each reconnect sends the whole file again from the start, which is safe because the consumer already skips duplicates.

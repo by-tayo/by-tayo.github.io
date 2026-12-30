@@ -1,7 +1,7 @@
 ---
 title: "NetWatch Trial and Error: What Broke and How I Fixed It"
 navTitle: "Trial and Error"
-description: "Every wrong turn building NetWatch so far, with the cause and the fix: a Wi-Fi capture Suricata could not read, a deduplication bug, a test site that no longer exists, a rule that ships disabled, and more."
+description: "Every wrong turn building NetWatch so far, with the cause and the fix: a Wi-Fi capture Suricata could not read, a deduplication bug, a test site that no longer exists, a rule that ships disabled, a hidden pull that Ctrl+C cannot stop, and more."
 order: 5
 ---
 
@@ -107,7 +107,7 @@ Most of what I learned on this lab came from things that did not work. This page
 
 **Fix 2:** List its ID in `enable.conf`, run `suricata-update`, and restart.
 
-**Still open:** After both fixes I have not yet seen the alert in the database. The next step is one clean scan, then following the alert from the sensor's log, to the pulled copy, to the table, to see where it stops.
+**Result:** After both fixes the scan alert reached the database. A fresh Nmap scan raised the count from 1 to 2 within 30 seconds, and a burst of SSH connections raised the SSH scan alert from 0 to 1. The Validation page has the details.
 
 ## On the Windows Side
 
@@ -152,3 +152,37 @@ Most of what I learned on this lab came from things that did not work. This page
 **What I saw:** I could not tell which window was the sensor, which was PowerShell, and which was the pull.
 
 **Fix:** Name each window. The long-running pull gets its own minimised window titled so it is obvious it must stay open, and I keep one administrator PowerShell for everything on the host.
+
+## Dashboard and Start-up
+
+### The console froze itself
+
+**What I saw:** A container line stuck on "Waiting" and nothing moved, even though the containers were fine.
+
+**Cause:** I had clicked inside the PowerShell window. A click starts text selection, which pauses whatever is printing. The title bar then starts with "Select".
+
+**Fix:** Press Esc. After that I did not click inside the window while a command was running.
+
+### Connection refused lines when the consumer starts
+
+**What I saw:** The consumer logged "connection refused" right after a start.
+
+**Cause:** It started before Kafka was healthy and tried to connect too early.
+
+**Fix:** None needed. It retries, and it connected once Kafka was up. I checked that it went on to receive and insert alerts.
+
+### Ctrl+C no longer stops the pull
+
+**What I saw:** I assumed I could still stop the pull with Ctrl+C, as I could when it ran in its own window.
+
+**Cause:** Under the scheduled task it runs hidden, so there is no window to press it in. And killing only the `ssh` process does nothing, because the loop starts a new one within five seconds.
+
+**Fix:** Stop the task first, then end any leftover connection. The shutdown step in my start-up notes used to end `ssh` and nothing else, so it no longer works on its own.
+
+### The dashboard mixes replayed and live alerts
+
+**What I saw:** The source address table lists my home network's addresses next to the lab's.
+
+**Cause:** The alerts from replaying my Wi-Fi capture are in the same table as the live sensor's alerts, and nothing marks which is which.
+
+**Still open:** I plan to add a way to tell them apart. Until then, any screenshot of those tables has to have the addresses masked, and the ones on this site do.
