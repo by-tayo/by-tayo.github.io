@@ -105,5 +105,25 @@
         "href": "https://github.com/by-tayo/ad-homelab"
       }
     ]
+  },
+  {
+    "id": "netwatch",
+    "order": 5,
+    "title": "NetWatch",
+    "summary": "Live network attack dashboard pipeline in a home lab: a Suricata sensor on its own VM sends alerts through Kafka into Postgres for Grafana. In progress, with the build, the failures, and what is still unproven written up in the Labs section.",
+    "stack": [
+      "Suricata",
+      "Kafka",
+      "PostgreSQL",
+      "Grafana",
+      "Python",
+      "Docker"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/by-tayo/netwatch"
+      }
+    ]
   }
 ]
