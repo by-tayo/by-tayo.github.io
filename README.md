@@ -45,7 +45,6 @@ There is no origin server and no backend at request time. A push to `main` is bu
 - `src/content/labs/<lab>/*.mdx` and `src/content/ctfs/<platform>/<room>/*.mdx`: the lab builds (`/labs/`) and CTF writeups (`/ctfs/`), one MDX file per page, with screenshots in an `images/` folder beside them. `src/data/writeups.ts` lists the groups and their index-page text. Pages can use `<Steps>`, `<Card>`, `<Note>`, `<Tip>`, `<Warning>`, `<Accordion>` and `<Frame>` (in `src/components/doc/`), all plain HTML.
 - `src/content/coding/<set>/*.mdx`: coding practice (`/coding/`), set up the same way as the labs, with groups in `codingGroups` in `src/data/writeups.ts`.
 - `src/content/linux/<skill>/*.mdx`: Linux command notes (`/linux/`), set up the same way, with groups in `linuxGroups` in `src/data/writeups.ts`.
-  - To add a practice lab, copy a file in `src/content/linux/exercises/`, give it the next lab number and `order`, and keep its shape: goal, numbered parts, answers in `<Accordion>`, links to the notes. Then add a row to the table in `exercises/overview.mdx`. The sidebar and the previous/next links update on their own.
 - `src/data/site.ts`: name, email, links and the music tracks.
 - `src/pages/index.astro`: home page section order. `src/pages/labs/`, `src/pages/ctfs/`, `src/pages/coding/` and `src/pages/linux/`: the index pages and one route per lab or writeup page.
 - `src/components/*.astro`: sections, rendered to plain HTML at build time. ASCII headings are generated at build time by `src/lib/ascii.ts`.
