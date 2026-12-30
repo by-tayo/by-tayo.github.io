@@ -1,0 +1,116 @@
+---
+title: "Stopping Processes: kill, killall, pkill"
+navTitle: "kill and killall"
+description: "Signals, what each one asks a process to do, and sending them by PID or by name."
+order: 2
+---
+
+`kill` sounds like it only ends things, but what it does is send a **signal**, a short message to a process. Ending is the most common one.
+
+## The signals I use
+
+| Signal | Number | What it asks | Can the process ignore it? |
+| --- | --- | --- | --- |
+| `HUP` | 1 | The terminal closed. Many services reload their settings instead | Yes |
+| `INT` | 2 | Interrupt, the same as Ctrl+C | Yes |
+| `QUIT` | 3 | Quit and save a core dump for debugging, the same as Ctrl+\ | Yes |
+| `KILL` | 9 | End immediately, with no cleanup | No |
+| `TERM` | 15 | Please finish and close. The default | Yes |
+| `CONT` | 18 | Continue after being stopped | It always resumes |
+| `STOP` | 19 | Pause | No |
+| `TSTP` | 20 | Pause, the same as Ctrl+Z | Yes |
+
+These are the numbers on ordinary PCs. A few differ on other hardware, so names are safer than numbers.
+
+## kill
+
+Sends a signal to a process by PID.
+
+```bash
+kill -TERM 2417
+```
+
+| Part | Meaning |
+| --- | --- |
+| `kill` | Send a signal |
+| `-TERM` | Which one. Without it, `TERM` is used |
+| `2417` | The PID, from `ps` or `top` |
+
+These four do the same thing: `kill 2417`, `kill -15 2417`, `kill -TERM 2417`, and `kill -s TERM 2417`.
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `kill 2417` | Asks it to close |
+| Basics | `kill -9 2417` | Forces it to end |
+| Everyday | `kill -l` | Lists every signal |
+| Everyday | `kill -l 15` | Gives the name for a number |
+| Everyday | `kill 2417 2533` | Several at once |
+| Everyday | `kill -INT 2417` | The same as pressing Ctrl+C in its terminal |
+| Everyday | `kill -STOP 2417` | Pauses it |
+| Everyday | `kill -CONT 2417` | Lets it continue |
+| Everyday | `kill %1` | Ends a [job](/linux/processes/jobs/) by its job number |
+| Everyday | `kill -0 2417 && echo running` | Sends nothing. Only checks that it exists and I may signal it |
+| Everyday | `sudo kill -HUP 812` | Tells a service to reload, if it supports that |
+| Hacker use | `sudo kill -STOP 2417` | Freezes a suspicious process so I can look at it before it ends |
+
+**When I'd use it:** a program stopped responding and won't close normally.
+
+**Common mistake:** starting with `-9`. The program can't save its work or remove its temporary files. I try plain `kill`, wait a few seconds, and use `-9` only if it is still there.
+
+If `-9` doesn't seem to work, I check `STAT`. A zombie (`Z`) has already ended, and its parent has to clean it up. A process in `D` ends once its wait is over.
+
+## killall
+
+Sends a signal to every process with a given name.
+
+```bash
+killall -i sleep
+```
+
+| Part | Meaning |
+| --- | --- |
+| `killall` | Match by name, not PID |
+| `-i` | Ask before each one |
+| `sleep` | The program's name |
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Basics | `killall sleep` | Asks all of them to close |
+| Basics | `killall -9 sleep` | Forces all of them |
+| Everyday | `killall -i sleep` | Asks me about each one |
+| Everyday | `killall -v sleep` | Reports what was signaled |
+| Everyday | `killall -w sleep` | Waits until they have all ended |
+| Everyday | `killall -I Sleep` | Ignores upper and lower case |
+| Everyday | `killall -s STOP sleep` | Sends a different signal |
+| Everyday | `killall -o 2h sleep` | Only those started more than 2 hours ago |
+| Everyday | `killall -y 5m sleep` | Only those started in the last 5 minutes |
+| Everyday | `killall -r '^sle'` | Matches a pattern |
+| Everyday | `sudo killall -u maria sleep` | Only one user's |
+
+**When I'd use it:** one program left several copies running.
+
+**Common mistake:** running it with `sudo` out of habit. It then reaches every user's copies, not only mine.
+
+## pkill
+
+Also works by name, but matches part of it. `pgrep` uses the same rules and only lists, so I run it first.
+
+```bash
+pgrep -af report.py
+pkill -f report.py
+```
+
+| Level | Command | What it does |
+| --- | --- | --- |
+| Everyday | `pgrep -a python` | Shows what would match |
+| Everyday | `pkill -x sleep` | The whole name must match |
+| Everyday | `pkill -f report.py` | Searches the full command, not only the name |
+| Everyday | `pkill -n python3` | Only the newest one |
+| Everyday | `pkill -STOP -f report.py` | Sends a different signal |
+| Hacker use | `sudo pkill -u labuser` | Ends everything a test account is running |
+
+**When I'd use it:** several scripts all run as `python3`, and I want to end one of them by its file name.
+
+**Common mistake:** a short pattern. `pkill ss` would match `sshd` and end remote connections too.
+
+The [signal manual](https://man7.org/linux/man-pages/man7/signal.7.html) lists all of them.
