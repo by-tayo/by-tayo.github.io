@@ -1,0 +1,126 @@
+---
+title: "NetWatch Configuration: Sensor Settings, Kafka Limits, and Duplicate Handling"
+navTitle: "Configuration"
+description: "The settings that make NetWatch behave: how Suricata is run on a capture and on the live sensor, how the log is pulled over a locked-down SSH key, how Kafka is kept small, and how duplicates are avoided."
+order: 3
+---
+
+## Running Suricata on a Capture
+
+```bash
+suricata -c /etc/suricata/suricata.yaml \
+  -r /pcaps/capture_eth.pcap \
+  -l /var/log/suricata \
+  -k none \
+  -s /etc/suricata/local.rules \
+  -v
+```
+
+| Option | What it does |
+| --- | --- |
+| `-r` | Read this capture file instead of a network interface |
+| `-l` | Write `eve.json` and the other logs here |
+| `-k none` | Skip checksum checking |
+| `-s` | Load my extra rules file as well as the main one |
+| `-v` | Print more detail |
+
+The two rules in `local.rules` are:
+
+```text
+alert icmp any any -> any any (msg:"NETWATCH TEST: ICMP echo request"; itype:8; sid:9000001; rev:1;)
+alert udp any any -> any 53 (msg:"NETWATCH TEST: DNS query"; sid:9000002; rev:1;)
+```
+
+## The Live Sensor
+
+These changes are on the sensor VM, in `/etc/suricata/`. Each was made with a backup first and tested with `suricata -T` before Suricata was restarted.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Capture | `af-packet` on the network interface | Reads the VM's own interface directly |
+| `eve.json` event types | `alert` only | The default logs about thirty kinds of event and fills a 20 GB disk. The pipeline only uses alerts |
+| `stats.log` | Off | Not needed, and it grows on its own |
+| `HOME_NET` | The sensor's own address as a single host | See below |
+| Rules | Emerging Threats Open, plus one rule switched on by hand | See below |
+
+### Why HOME_NET Is One Host
+
+Many rules in the scan and attack categories are written as traffic from `$EXTERNAL_NET` to `$HOME_NET`. The default `HOME_NET` covers every private address range, and `EXTERNAL_NET` is "everything that is not `HOME_NET`". On my lab every machine is private, so every one of them counted as home and those rules could never match traffic between two of them. Setting `HOME_NET` to just the sensor makes the other lab machines "external" from its point of view.
+
+```yaml
+vars:
+  address-groups:
+    HOME_NET: "[<sensor address>/32]"
+```
+
+### Turning On a Rule That Ships Disabled
+
+Some Emerging Threats rules are off by default. The one that recognises an Nmap SYN scan is among them. `suricata-update` can be told to enable it by its ID in `/etc/suricata/enable.conf`, and the setting survives every rules update.
+
+```text
+2009582
+```
+
+```bash
+sudo suricata-update
+sudo systemctl restart suricata
+```
+
+A line starting with `#` in the rules file is a disabled rule, so counting how many lines mention an ID proves nothing. Count lines that start with `alert` instead.
+
+### Letting One User Read the Log
+
+```bash
+sudo setfacl -m u:$USER:rx /var/log/suricata
+getfacl -p /var/log/suricata
+```
+
+The folder stays closed to everyone else. This adds a single named user with read and traverse rights.
+
+## Pulling the Log to Windows
+
+The key pair is created on the Windows host and the public half is added to the sensor's `authorized_keys` file with options in front of it:
+
+```text
+restrict,command="tail -F -n +1 /var/log/suricata/eve.json" ssh-ed25519 <public key> netwatch-pull
+```
+
+| Part | What it does |
+| --- | --- |
+| `restrict` | Turns off every extra feature: no terminal, no port forwarding, no agent forwarding |
+| `command="..."` | Whatever the client asks for, the sensor runs only this command |
+| `tail -F -n +1` | Send the whole file from the first line, then keep following it, even if it is replaced |
+
+On the Windows side, `pull-sensor.ps1` runs `ssh` with `-T` and `BatchMode=yes` so it never waits at a prompt, writes the output to `eve.json`, and starts over after five seconds whenever the connection ends. A message saying a terminal could not be allocated is expected, because `restrict` refuses one.
+
+## Decoder Warnings Are Not Attacks
+
+Most of the alerts from the first capture were not attacks. Suricata also raises an alert when it meets a packet it cannot decode properly, with names that start with `SURICATA`. My capture tool, `pktmon`, cuts packets to 128 bytes by default, and Windows leaves checksums unfilled at the capture point when the network card computes them. Both make Suricata complain. These alerts are kept, but flagged with `is_decoder_event`, so the dashboard can hide them.
+
+## Kafka
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Mode | KRaft, one node | No separate coordination service to run |
+| Topic | `suricata-alerts`, 1 partition, replication 1 | One broker, small volume |
+| Retention | 7 days | Enough to replay after a mistake |
+| Java heap | 256 MB start, 512 MB maximum | Keeps the container well inside its 1 GB limit |
+
+## Not Losing Alerts, and Not Counting Them Twice
+
+Kafka delivers each message at least once, so the pipeline has to cope with repeats. They happen for real: restarting the shipper makes it read the log again from the start.
+
+<Steps>
+  <Step title="Commit after the write">
+    The consumer tells Kafka a batch is done only after Postgres has stored it. If the database is down, it waits and retries, and Kafka still holds the messages.
+  </Step>
+  <Step title="Fingerprint every alert">
+    Each row stores a SHA-256 hash of the alert, and the column has a unique index. The insert uses `ON CONFLICT DO NOTHING`, so a repeated alert is quietly skipped.
+  </Step>
+  <Step title="Leave out flow_id">
+    Suricata may give the same traffic a different `flow_id` on each run, so replaying the same capture could slip past a fingerprint that included it. The hash covers everything except that one field.
+  </Step>
+  <Step title="Skip bad rows, not good ones">
+    A message that is not valid JSON, or a row Postgres rejects, is logged and skipped without discarding the rest of its batch.
+  </Step>
+</Steps>

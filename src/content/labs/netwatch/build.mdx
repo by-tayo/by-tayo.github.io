@@ -1,0 +1,174 @@
+---
+title: "Building NetWatch: Five Stages From Database to Live Sensor"
+navTitle: "Build"
+description: "The five finished stages in the order they were built, with screenshots and the problems met along the way, from a Wi-Fi capture Suricata could not read to a live sensor VM."
+order: 2
+---
+
+Each stage ended with a check, and I did not start the next one until the check passed.
+
+## Stage 1: Postgres and Grafana
+
+<Steps>
+  <Step title="Write the Compose file">
+    Postgres 16 and Grafana in one Compose file, with passwords kept in a `.env` file and never in the Compose file itself. Postgres publishes no port. Grafana is bound to `127.0.0.1:3000`.
+  </Step>
+  <Step title="Create the table">
+    `init.sql` creates the `alerts` table the first time the database volume is created.
+  </Step>
+  <Step title="Add a read-only user">
+    A script prompts for a password, checks it is letters and numbers only and at least 12 characters, and creates `grafana_reader` with `SELECT` rights. Grafana connects as this user.
+  </Step>
+</Steps>
+
+<Frame caption="Grafana's PostgreSQL data source pointing at the postgres container and the netwatch database">
+  ![Grafana data source settings showing host postgres:5432 and database name netwatch](./images/grafana-datasource-connection.webp)
+</Frame>
+
+<Frame caption="Save and test passes: Database Connection OK">
+  ![Grafana data source page with a green Database Connection OK message](./images/grafana-connection-ok.webp)
+</Frame>
+
+<Frame caption="A test row I inserted by hand, read back through Grafana Explore">
+  ![Grafana Explore showing one alerts row with a test SSH password guessing signature](./images/grafana-explore-test-row.webp)
+</Frame>
+
+The check was that test row showing up in Grafana's Explore view, then proof that Grafana really connects as the read-only user, and a `DELETE` as `grafana_reader` that Postgres refused with `permission denied`.
+
+<Frame caption="SELECT current_user returns grafana_reader">
+  ![Grafana Explore showing the query SELECT current_user and the result grafana_reader](./images/grafana-current-user-reader.webp)
+</Frame>
+
+<Frame caption="The same user trying to delete rows: permission denied, SQLSTATE 42501">
+  ![Grafana Explore showing DELETE FROM alerts failing with permission denied for table alerts](./images/grafana-delete-denied.webp)
+</Frame>
+
+## Stage 2: Suricata Replaying a Capture
+
+I do not have a live sensor yet, so this stage reads a recorded capture file instead of a network interface.
+
+<Steps>
+  <Step title="Download the rules">
+    `suricata-update` ran inside the container and produced one rules file of about 45 MB. Suricata loaded 53,874 rules with none failing.
+  </Step>
+  <Step title="Add two rules of my own">
+    A file called `local.rules` holds one rule for ICMP echo requests and one for DNS queries. They fire on any ping or lookup, so they prove the pipeline works without needing an attack.
+  </Step>
+  <Step title="Capture some packets">
+    I recorded 53 packets from the laptop's Wi-Fi with the built-in Windows tool `pktmon`, while running a few `ping` and `nslookup` commands.
+  </Step>
+  <Step title="Replay it">
+    A script deletes the old `eve.json`, runs Suricata against the capture, and counts the alerts.
+  </Step>
+</Steps>
+
+### What Went Wrong: Zero Alerts
+
+The first replay read the file but decoded nothing and raised no alerts. The cause was in the capture. `pktmon` labelled the packets as Ethernet, but on Wi-Fi they were really raw 802.11 frames, so Suricata could not find any IP packets inside them. I wrote a small Python script that rewraps each frame as an Ethernet frame, and ran it in a throwaway container. The second replay read all 53 packets and raised 51 alerts.
+
+<Note>
+  This problem exists only because the capture came from a Windows Wi-Fi adapter. A Linux sensor listening on its own network interface sees ordinary Ethernet and needs no conversion.
+</Note>
+
+## Stage 3: Kafka and the Shipper
+
+<Steps>
+  <Step title="Start Kafka">
+    A single-node Kafka in KRaft mode, which needs no separate coordination service. A second internal listener is required for the controller. The container has a 1 GB limit and a smaller Java heap so it cannot use all of it.
+  </Step>
+  <Step title="Write the shipper">
+    A short Python program that follows `eve.json`, keeps any half-written line until it is complete, and sends alert lines to Kafka unchanged. It starts over if the file is replaced or shortened, which is what happens on every replay.
+  </Step>
+</Steps>
+
+The check was reading the topic back with Kafka's own console consumer: 51 messages, matching the 51 alerts.
+
+## Stage 4: The Consumer
+
+<Steps>
+  <Step title="Change the table">
+    A migration made the address columns optional and added the columns for flow ID, signature ID, protocol, the decoder flag, and the duplicate fingerprint. It is safe to run more than once.
+  </Step>
+  <Step title="Create the writer user">
+    `netwatch_writer`, with insert rights only, and its password added to `.env` by a script that never prints it.
+  </Step>
+  <Step title="Run the consumer">
+    A Python service that reads the topic in batches, writes each batch to Postgres, and only then tells Kafka it is finished with those messages.
+  </Step>
+</Steps>
+
+## Stage 5: A Live Sensor on Its Own VM
+
+Replaying a capture proves the pipeline moves alerts. It does not prove anything can be detected on a live network, so this stage adds a real sensor.
+
+<Steps>
+  <Step title="Create the VM">
+    A PowerShell script builds a Generation 2 Hyper-V VM with 2 vCPUs, 2 GB of RAM, and a 20 GB disk, attached to the lab's private NAT switch. It checks that each piece exists before creating it, so running it twice does no harm.
+  </Step>
+  <Step title="Install Ubuntu Server">
+    Minimal install, OpenSSH server only, no extra snaps. The installer's automatic network setup failed, because that switch has no DHCP server. I entered a fixed address, gateway, and DNS servers by hand.
+  </Step>
+  <Step title="Check the network">
+    A ping to a public address and to the Ubuntu mirror worked, which confirmed the NAT switch gives the VM internet access.
+  </Step>
+  <Step title="Install Suricata">
+    From the OISF stable PPA, which gives version 8.0 and not the older one in the default Ubuntu repository.
+  </Step>
+  <Step title="Download the rules">
+    `suricata-update` fetched the Emerging Threats Open rules: 69,851 loaded and 53,864 enabled.
+  </Step>
+</Steps>
+
+<Frame caption="The installer's automatic setup failed, so the address, gateway, and DNS are entered by hand (addresses masked)">
+  ![Ubuntu installer manual IPv4 form with the address fields masked](./images/installer-manual-ip.webp)
+</Frame>
+
+<Frame caption="From the sensor: the public address and the Ubuntu mirror answer, so the NAT switch gives it internet access (lab addresses masked)">
+  ![Terminal on the sensor showing successful pings to a public DNS server and the Ubuntu archive](./images/sensor-network-checks.webp)
+</Frame>
+
+One ping did not work. The sensor could not reach the Windows host's address on the same switch, with 100% loss. Everything the pipeline needs goes the other way, from the host to the sensor, and that worked, so I left it alone. I think the Windows firewall blocks echo requests by default, but I have not confirmed that.
+
+<Frame caption="Suricata 8.0.9 installed from the PPA (hardware address masked)">
+  ![Terminal showing the end of the Suricata package install and its version](./images/suricata-install-complete.webp)
+</Frame>
+
+<Frame caption="suricata-update: 69,851 rules written, 53,864 of them enabled, and Suricata's own config test passed">
+  ![Terminal showing suricata-update output ending with rules written and the test passing](./images/suricata-update-rules.webp)
+</Frame>
+
+### Keeping the Log Small
+
+By default Suricata writes about thirty kinds of event into `eve.json`: every DNS lookup, every connection, every TLS handshake. On a 20 GB disk that fills up quickly, and the pipeline only needs alerts. I inspected the file, then used a short Python script to comment out every event type except `alert`, tested the new file with `suricata -T` before using it, and only then swapped it in.
+
+<Frame caption="Finding which event types and outputs are switched on before changing anything">
+  ![Terminal listing the eve-log event types and the af-packet interface in the Suricata config](./images/suricata-config-inspect.webp)
+</Frame>
+
+<Frame caption="The edit script reports 46 lines commented out, leaving only alert, and the config still tests OK">
+  ![Terminal showing the Python edit script, the remaining alert event type, and a successful configuration test](./images/suricata-alert-only-test.webp)
+</Frame>
+
+<Frame caption="Stop, swap the file, empty the old logs, start: the engine comes up with two capture threads on the network interface">
+  ![Terminal showing Suricata restarted with the new configuration and reporting Engine started](./images/suricata-engine-started.webp)
+</Frame>
+
+### Letting Windows Read the Log
+
+Suricata's log folder belongs to the `suricata` user and is closed to everyone else. Rather than make it world-readable or log in as root, I gave my own user read and traverse rights on that one folder with an access control list.
+
+<Frame caption="setfacl grants one user read access to the log folder. getfacl shows it, and the newest line of eve.json is readable">
+  ![Terminal showing the acl package install, setfacl and getfacl output, and a line of eve.json](./images/suricata-setfacl-eve.webp)
+</Frame>
+
+### Pulling the Log Into the Pipeline
+
+On the Windows host, a key pair dedicated to this job is locked to one command in the sensor's `authorized_keys` file. A looping PowerShell script uses it to stream `eve.json` into the folder the shipper already watches. Nothing downstream changed, which was the point of the design. The Configuration page has the details.
+
+### The First Live Detections
+
+With the pull running, I needed an attack that would reliably fire a rule. That turned out to take two attempts, and the first one is on the Trial and Error page. The second used a throwaway web server on the sensor that returned the text a compromised Linux box would print for the `id` command. When the host fetched that page across the switch, Suricata raised an alert for a command response containing `uid=0(root)`, and a second one for the Python web server's banner. Both travelled through the pull, the shipper, Kafka, and the consumer and are now rows in Postgres.
+
+<Info>
+  I used a small coding model running locally to draft the first version of several files in the early stages. Every draft needed fixes before it ran, so I reviewed and corrected each one before using it.
+</Info>
