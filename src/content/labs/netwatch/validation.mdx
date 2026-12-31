@@ -83,7 +83,7 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | No password-guessing tool has been tried | Run one against a throwaway account on the sensor, inside my own lab |
 | The dashboard mixes replayed and live alerts | Add a way to tell them apart, such as a filter on the source of each row |
 | The Wi-Fi feed sees only this laptop's traffic | Use a second machine or a wired sensor to cover more of the network |
-| The Wi-Fi feed ran for one hour on a quiet network, and I have not found which program sends the repeating NULL-byte message | Run it longer, and match the alert to a program on the laptop |
+| The Wi-Fi feed ran for one hour on a quiet network. A second 10-minute run with the GitHub page closed suggests it caused most of the repeating NULL-byte alerts, but the alerts stopped a few minutes before I closed it, and one Google Cloud address still triggered it | Run it longer, and match the remaining alert to a program on the laptop |
 | Nothing deletes old rows from the `traffic` table | Add a cleanup job that keeps a fixed number of days |
 | The start at sign-in has not been tried after a real restart | Restart Windows once and check that the pull is running |
 | Memory was measured only for the replay stage | Measure it again with the live pull and the dashboard running |
