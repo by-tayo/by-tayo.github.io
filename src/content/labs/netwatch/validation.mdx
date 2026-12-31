@@ -62,6 +62,15 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | Cross-check | The first tile says 13 and the Recent alerts table lists 13 rows |
 | Pull at sign-in | I started the scheduled task by hand with no other pull running. There was exactly one hidden SSH connection and alerts kept arriving |
 
+## Confirmed Working: The Live Wi-Fi View
+
+| Item | Result |
+| --- | --- |
+| Run | One hour, 120 capture files from the laptop's Wi-Fi adapter, all read by Suricata with 0 rules failing to load |
+| Traffic summaries | DNS lookups and secure-connection server names reached the dashboard within seconds. Data volumes followed a few minutes later |
+| Duplicates | Replaying 102 traffic rows into a scratch database a second time added none |
+| Alerts | Two kinds only: a repeating `ET HUNTING Single NULL Byte Port 443` and the Windows `ET INFO Microsoft Connection Test`. No attack was detected |
+
 ## What This Does Not Prove
 
 <Warning>
@@ -73,6 +82,9 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | Only simple tests from one machine | Run other kinds of test from other lab machines |
 | No password-guessing tool has been tried | Run one against a throwaway account on the sensor, inside my own lab |
 | The dashboard mixes replayed and live alerts | Add a way to tell them apart, such as a filter on the source of each row |
+| The Wi-Fi feed sees only this laptop's traffic | Use a second machine or a wired sensor to cover more of the network |
+| The Wi-Fi feed ran for one hour on a quiet network, and I have not found which program sends the repeating NULL-byte message | Run it longer, and match the alert to a program on the laptop |
+| Nothing deletes old rows from the `traffic` table | Add a cleanup job that keeps a fixed number of days |
 | The start at sign-in has not been tried after a real restart | Restart Windows once and check that the pull is running |
 | Memory was measured only for the replay stage | Measure it again with the live pull and the dashboard running |
 

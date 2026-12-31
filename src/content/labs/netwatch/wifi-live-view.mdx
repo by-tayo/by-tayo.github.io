@@ -1,0 +1,67 @@
+---
+title: "NetWatch Live Wi-Fi View: Real Traffic From My Own Laptop"
+navTitle: "Live Wi-Fi View"
+description: "An optional stage that records my laptop's own Wi-Fi traffic, runs it through Suricata, and shows where the traffic goes next to the alerts. It ran for an hour and found nothing hostile. What it can and cannot see is spelled out."
+order: 6
+---
+
+The first seven stages proved that NetWatch can detect attacks I run myself. They did not show what ordinary traffic on my own network looks like, and that was the point of the project: see real traffic, see where it goes, and see an alert if something looks like an attack. This stage adds that view.
+
+<Warning>
+  This feed sees only the traffic to and from the laptop it runs on, plus broadcasts on the network. A normal Wi-Fi adapter cannot see other devices' traffic, so it is not a view of my whole home network. It ran for one hour and raised no alert that I would call an attack.
+</Warning>
+
+## How It Works
+
+The recording and the analysis are separate, because the recorder has to run on Windows and Suricata runs in a container.
+
+```text
+Wi-Fi adapter -> dumpcap -> 30-second capture files -> Suricata (container)
+      -> eve.json -> shipper -> Kafka (two topics) -> two consumers -> Postgres -> Grafana
+```
+
+| Part | What it does |
+| --- | --- |
+| Recorder | A PowerShell script runs Wireshark's `dumpcap` on the Wi-Fi adapter and starts a new file every 30 seconds. Each finished file is handed to Suricata, and files older than 20 minutes are deleted |
+| Suricata 7.0 | Reads the folder of finished files continuously, with about 54,000 rules loaded |
+| Shipper | Sends alerts to the existing alerts topic. It sends a summary of normal traffic (connections, DNS lookups, and the server name in each secure connection) to a second topic. It leaves out Suricata's own `SURICATA` decoder warnings for this feed |
+| Second consumer | Writes the traffic summaries to a new `traffic` table, skipping duplicates |
+| Dashboard | "NetWatch Live Traffic", eleven panels that refresh every five seconds |
+
+The new pieces sit behind a Docker Compose profile, so the original stages run exactly as before when the profile is off. Postgres and Kafka still publish no ports, and Grafana is still bound to localhost and reads as the read-only user.
+
+## What the Dashboard Shows
+
+- Number tiles for DNS lookups, secure connections, data moved, and real alerts
+- Lookups and secure connections per minute, and data per minute
+- The names I talk to most, and the destinations that received the most data
+- The latest lookups, as they happen
+- A panel for connections that started from outside the laptop
+- The recent alerts
+
+<Frame caption="The top of the live view for a 15-minute window near the end of the hour: 320 DNS lookups, 32 secure connections, 1.60 MB in finished connections, and 9 real alerts">
+  ![Grafana dashboard with four number tiles, a bar chart of lookups and secure connections per minute, and a line chart of data per minute](./images/netwatch-live-wifi-tiles-and-charts.webp)
+</Frame>
+
+I am showing only the number tiles and the two charts. The tables below them list the sites I visit, and my home network's addresses show up too, so I am not publishing those.
+
+## What I Saw
+
+Over an hour the recorder handed 120 capture files to Suricata. DNS lookups and secure connections appeared on the dashboard within seconds. Data volumes appear later, because a connection's total is only written when it ends or times out, which can take a few minutes. In a 15-minute window the tiles showed roughly 140 to 320 DNS lookups, 17 to 33 secure connections, and 0.7 to 2.2 MB of data, depending on what I was doing.
+
+The alerts were harmless:
+
+| Alert | What I think it is | Severity |
+| --- | --- | --- |
+| `ET HUNTING Single NULL Byte Port 443` | A repeating short message from the laptop to a handful of cloud addresses, every 15 to 30 seconds for about ten minutes at a time. It looks like a program's keep-alive. I have not yet found which program | Lowest |
+| `ET INFO Microsoft Connection Test` | Windows checking that it has internet access | Informational |
+
+Nothing on the network attacked the laptop during this hour, as far as the rules could tell. A quiet result is real information, but it is also a short test on a quiet network, and I do not want it read as proof of safety.
+
+## What It Cannot Do
+
+- It cannot see other devices on the network
+- It cannot decrypt secure traffic, so for most connections it knows the name of the server and how much data moved, not what was said
+- It has run for one hour, so I do not know how it behaves over days
+- Nothing deletes old rows from the `traffic` table yet
+- The recorder runs in a console window that pauses if I click in it

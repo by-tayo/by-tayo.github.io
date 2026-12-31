@@ -110,7 +110,7 @@
     "id": "netwatch",
     "order": 5,
     "title": "NetWatch",
-    "summary": "Live network attack dashboard pipeline in a home lab: a Suricata sensor on its own VM sends alerts through Kafka into Postgres for a Grafana dashboard. Port-scan and SSH-scan detections are confirmed against my own lab, with the build, the failures, and what is still unproven written up in the Labs section.",
+    "summary": "Live network attack dashboard pipeline in a home lab: a Suricata sensor on its own VM sends alerts through Kafka into Postgres for a Grafana dashboard. Port-scan and SSH-scan detections are confirmed against my own lab, and an optional view shows my laptop's own Wi-Fi traffic. The build, the failures, and what is still unproven are written up in the Labs section.",
     "stack": [
       "Suricata",
       "Kafka",
