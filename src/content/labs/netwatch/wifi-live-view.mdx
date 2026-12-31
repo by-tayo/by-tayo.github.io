@@ -39,11 +39,15 @@ The new pieces sit behind a Docker Compose profile, so the original stages run e
 - A panel for connections that started from outside the laptop
 - The recent alerts
 
-I am not publishing screenshots of this dashboard. The tables list the sites I visit, and my home network's addresses show up too.
+<Frame caption="The top of the live view for a 15-minute window near the end of the hour: 320 DNS lookups, 32 secure connections, 1.60 MB in finished connections, and 9 real alerts">
+  ![Grafana dashboard with four number tiles, a bar chart of lookups and secure connections per minute, and a line chart of data per minute](./images/netwatch-live-wifi-tiles-and-charts.webp)
+</Frame>
+
+I am showing only the number tiles and the two charts. The tables below them list the sites I visit, and my home network's addresses show up too, so I am not publishing those.
 
 ## What I Saw
 
-Over an hour the recorder handed 120 capture files to Suricata. DNS lookups and secure connections appeared on the dashboard within seconds. Data volumes appear later, because a connection's total is only written when it ends or times out, which can take a few minutes. In a 15-minute window the tiles showed roughly 140 to 230 DNS lookups, 17 to 33 secure connections, and 0.7 to 2.2 MB of data, depending on what I was doing.
+Over an hour the recorder handed 120 capture files to Suricata. DNS lookups and secure connections appeared on the dashboard within seconds. Data volumes appear later, because a connection's total is only written when it ends or times out, which can take a few minutes. In a 15-minute window the tiles showed roughly 140 to 320 DNS lookups, 17 to 33 secure connections, and 0.7 to 2.2 MB of data, depending on what I was doing.
 
 The alerts were harmless:
 
