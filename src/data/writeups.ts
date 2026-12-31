@@ -27,7 +27,7 @@ export const labGroups: WriteupGroup[] = [
     dir: 'netwatch',
     title: 'NetWatch',
     kicker: 'Suricata · Kafka · Postgres · Grafana',
-    summary: 'A home-lab pipeline from Suricata alerts through Kafka into Postgres and Grafana. Working end to end on a live sensor VM, with scan detections confirmed, a Grafana dashboard, and a page on everything that went wrong along the way.',
+    summary: 'A home-lab pipeline from Suricata alerts through Kafka into Postgres and Grafana. Working end to end on a live sensor VM, with scan detections confirmed, a Grafana dashboard, a one-hour live view of the traffic on my own laptop\'s Wi-Fi, and a page on everything that went wrong along the way.',
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/netwatch' }],
   },
   {

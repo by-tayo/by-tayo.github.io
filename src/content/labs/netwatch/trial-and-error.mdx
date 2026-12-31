@@ -186,3 +186,43 @@ Most of what I learned on this lab came from things that did not work. This page
 **Cause:** The alerts from replaying my Wi-Fi capture are in the same table as the live sensor's alerts, and nothing marks which is which.
 
 **Still open:** I plan to add a way to tell them apart. Until then, any screenshot of those tables has to have the addresses masked, and the ones on this site do.
+
+## Live Wi-Fi View
+
+### The capture stopped by itself, twice
+
+**What I saw:** After a couple of minutes the recorder printed "The process cannot access the file" and stopped.
+
+**Cause:** The script tried to hand over the newest capture file while the recorder was still writing it. My script treated that small error as fatal.
+
+**Fix:** The move is now tried inside a block that catches the error, and the file is picked up on the next pass. The second stop was my own mistake: Windows had saved the fixed script under a slightly different name, so the old one was still running. I now check the installed file for the fix before starting.
+
+### Thousands of warnings that were not attacks
+
+**What I saw:** 4,521 of the first 4,525 rows in the alerts table were `SURICATA` checksum warnings.
+
+**Cause:** I was recording on the laptop's own adapter. Windows leaves checksums blank when the network card fills them in later, so Suricata complained about almost every packet. Turning off its checksum checking did not stop the warnings from being logged.
+
+**Fix:** The shipper skips alerts whose name starts with `SURICATA` for this feed. The rows already stored stay, and the dashboards hide them.
+
+### Connections from "outside" that were my own
+
+**What I saw:** A panel meant to show connections started from outside the laptop listed my own addresses.
+
+**Cause:** The laptop has a public IPv6 address, and a midstream capture sometimes records the reply before the request, which swaps the direction.
+
+**Fix:** The panel now ignores any address that the laptop itself has used for lookups or secure connections in the last day, and the usual private and local ranges.
+
+### An old dashboard kept coming back
+
+**What I saw:** I imported the new dashboard file, but the old panel titles were still there.
+
+**Cause:** The import script preferred the copy already in the project folder over the newer download.
+
+**Fix:** It now takes whichever copy is newer.
+
+### The recorder still pauses if I click in its window
+
+**What I saw:** The title bar started with "Select" and the file counter stopped. Pressing Esc let it catch up with nothing lost.
+
+**Still open:** I plan to turn off click-to-select for that window. Until then I leave it alone while it runs.
