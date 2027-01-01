@@ -1,0 +1,67 @@
+---
+title: "Broken Authentication: Logging In as Someone Else"
+navTitle: "Broken Authentication"
+description: "What broken authentication is, the common weaknesses in logins, password resets, and sessions, and the fixes: multi-factor login, safe sessions, and rate limits."
+order: 2
+---
+
+## Definition
+
+Broken authentication covers flaws in how an application proves who a user is and keeps them logged in. If login, password reset, or session handling is weak, an attacker can take over another user's account, or sometimes an administrator's.
+
+## How It Happens
+
+The weakness can be in any of these places:
+
+- **Login:** no limit on guesses, so passwords can be tried again and again.
+- **Passwords:** weak or default passwords are allowed, or stolen lists of passwords from other breaches work on this site.
+- **Password reset:** the recovery question is something an attacker can look up, such as a pet's name or a birthplace.
+- **Sessions:** the session ID is guessable, shows up in the address bar, is reused after login, or stays valid after the user logs out.
+- **Storage:** passwords are saved in plain text or with a weak hash.
+- **No second factor:** a stolen password is enough.
+
+## Example: Guessing and Reusing Passwords
+
+An attacker takes a list of email and password pairs leaked from another site and tries each one against this login form. This is called credential stuffing. It works because many people reuse passwords, and it keeps working when the form allows unlimited attempts.
+
+## Example: A Weak Recovery Question
+
+A reset page asks for the answer to a question such as "What was your first pet's name?". If the answer can be found on someone's public profile, the attacker does not need the password. They answer the question, set a new password, and log in.
+
+## Example: A Session That Lives Too Long
+
+A site puts the session ID in the address, like `/account?session=ab12`. If the user shares that link, or it is saved in a log, whoever has it is logged in as that user. The same is true if the session is not ended on logout.
+
+## Fixes
+
+<Steps>
+  <Step title="Add multi-factor authentication">
+    A second factor stops most stolen-password attacks, because the password alone is no longer enough.
+  </Step>
+  <Step title="Slow down guessing">
+    Limit failed attempts per account and per address, add growing delays, and alert on spikes. Return the same message whether the email or the password was wrong, so the form does not confirm which accounts exist.
+  </Step>
+  <Step title="Check passwords sensibly">
+    Require a minimum length, reject passwords that appear in known breach lists and common-password lists, and do not ship any default accounts.
+  </Step>
+  <Step title="Store passwords as slow hashes">
+    Use a salted, slow password hash such as Argon2, bcrypt, or scrypt. Never store the password itself or a fast hash.
+  </Step>
+  <Step title="Make resets safe">
+    Send a single-use, short-lived reset link to the address on file. Avoid knowledge-based questions.
+  </Step>
+  <Step title="Manage sessions on the server">
+    Generate long random session IDs, keep them out of the address, issue a new one after login, and end them on logout and after a period of inactivity.
+  </Step>
+</Steps>
+
+## What to Check While Testing
+
+- Does the login allow unlimited tries?
+- Do the error messages differ between an unknown email and a wrong password?
+- How is the password reset done, and could the answer be found?
+- Where does the session ID live, and does it change after login and logout?
+
+<Note>
+The 2021 edition renamed this category Identification and Authentication Failures.
+</Note>

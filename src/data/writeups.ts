@@ -88,6 +88,12 @@ export const ctfGroups: WriteupGroup[] = [
     kicker: 'Shared across writeups',
     summary: 'The methodology, tools, and terminology the writeups rely on.',
   },
+  {
+    dir: 'owasp-juice-shop',
+    title: 'OWASP Juice Shop',
+    kicker: 'TryHackMe · OWASP Top 10 (2017)',
+    summary: 'Definitions, examples, and fixes for injection, broken authentication, sensitive data exposure, broken access control, and cross-site scripting. Room walkthrough coming soon.',
+  },
 ]
 
 export const codingGroups: WriteupGroup[] = [
