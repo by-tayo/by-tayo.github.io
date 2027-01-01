@@ -80,7 +80,7 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | Duplicates | Sending earlier runs a second time added no rows. The consumer counted them as duplicates |
 | Alert link | Alerts that fell inside a loaded capture matched a Zeek connection by addresses, port and time. Alerts in minutes I had not loaded showed no match |
 | Names | For the destinations of the NULL-byte alerts, the DNS log gave ollama.com and, for one alert, grafana.com |
-| Packet check | For the one NULL-byte alert on the Google Cloud address inside the loaded captures, two one-byte packets 15 seconds apart each carried a zero byte with only the ACK flag, and Wireshark labelled the second a TCP keep-alive. The other seven alerts are unchecked |
+| Packet check | Across all 35 saved captures merged into one, Wireshark labelled 50 of the 54 one-byte zero packets to port 443 as TCP keep-alives. Every IPv4 destination showed the pattern. I have not matched each of the eight alerts to its own packets |
 | Connections with no reply | The top entries were multicast discovery traffic: mDNS, SSDP, LLMNR and WS-Discovery |
 
 ## What This Does Not Prove
@@ -95,7 +95,7 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | No password-guessing tool has been tried | Run one against a throwaway account on the sensor, inside my own lab |
 | The dashboard mixes replayed and live alerts | Add a way to tell them apart, such as a filter on the source of each row |
 | The Wi-Fi feed sees only this laptop's traffic | Use a second machine or a wired sensor to cover more of the network |
-| The Wi-Fi feed ran for one hour on a quiet network. The NULL-byte alerts went to GitHub-range addresses, one Google Cloud address (which the DNS log names as grafana.com for the alert it covered) and ollama.com. I think they are keep-alive probes. For one of the eight I read the packets: a single zero byte with only the ACK flag, and Wireshark labels it a TCP keep-alive. The other seven are unchecked | Read the packets for the other seven, and run the feed longer |
+| The Wi-Fi feed ran for one hour on a quiet network. The NULL-byte alerts went to GitHub-range addresses, one Google Cloud address (which the DNS log names as grafana.com for the alert it covered) and ollama.com. I think they are keep-alive probes. Merging all 35 captures, Wireshark labels 50 of the 54 one-byte zero packets to port 443 as TCP keep-alives, and every IPv4 destination shows the pattern. I have not matched each of the eight alerts to its own packets | Match each alert to its packets, and run the feed longer |
 | Zeek has only run offline, on 17 files. A connection that spans two files is cut in two, and the alert-to-connection match is a guess from addresses, port and time | Run Zeek live on the capture, and test the match on more alerts |
 | Nothing deletes old rows from the `traffic` table | Add a cleanup job that keeps a fixed number of days |
 | The start at sign-in has not been tried after a real restart | Restart Windows once and check that the pull is running |
