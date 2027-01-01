@@ -50,7 +50,7 @@ I loaded 17 capture files, about eight and a half minutes of traffic around the 
 The destinations are all services that I, or the tools I run, talk to, and I think each alert is a short probe on a connection that had gone idle. A TCP keep-alive is that kind of probe, and [RFC 1122](https://www.rfc-editor.org/rfc/rfc1122) says a keep-alive may carry one garbage byte. That fits one byte sent with nothing coming back. The GitHub alerts also stopped a few minutes before I closed the GitHub page, which fits a connection that had gone quiet.
 
 <Note>
-  This is my best reading, not a confirmed one. I have not read the byte itself, so I do not know that it is a zero, or that the packet is a keep-alive. The test that would settle it is to pull that packet out of the capture and look at its flags and payload.
+  I read the packets for one of the eight, the alert on the Google Cloud address that fell inside the captures I loaded. With `tshark`, Wireshark's command-line tool, I found two packets to that address 15 seconds apart. Each carried a single byte, and the byte was a zero, with only the ACK flag set. Wireshark labels the second one a TCP keep-alive. It did not label the first, probably because the connection began before the capture did, so it had nothing earlier to compare with. That confirms one alert, not all eight. I have not read the packets for the other seven, so for those, keep-alive is still my best reading.
 </Note>
 
 ## What It Cannot Do
