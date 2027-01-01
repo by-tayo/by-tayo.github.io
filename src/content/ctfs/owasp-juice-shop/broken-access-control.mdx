@@ -1,0 +1,74 @@
+---
+title: "Broken Access Control: Doing What You Are Not Allowed To"
+navTitle: "Broken Access Control"
+description: "What broken access control is, how horizontal and vertical privilege problems appear, examples such as changing an ID in a request, and the fixes."
+order: 4
+---
+
+## Definition
+
+Access control decides what each user is allowed to see and do. It is broken when those rules are missing or not enforced, so a user can reach another person's data or use functions meant for someone with more rights.
+
+Authentication asks who you are. Access control asks what you are allowed to do once the application knows. A site can log people in perfectly and still fail here.
+
+## Two Kinds of Problem
+
+- **Horizontal:** a user reaches another user's data at the same level, such as someone else's orders or basket.
+- **Vertical:** a user reaches functions meant for a higher role, such as an administrator page.
+
+## How It Happens
+
+- The check exists in the page, for example a hidden button, but not on the server.
+- The server trusts an ID, a role, or a price that the browser sends.
+- A function is protected for one request method but open for another.
+- Pages that nobody links to are assumed to be private.
+
+## Example: Changing an ID
+
+A logged-in user opens their order at `/api/orders/1042`. They change the number to `1043` and see someone else's order. The server checked that the user was logged in, but not that the order belongs to them. This is often called an insecure direct object reference.
+
+## Example: Forced Browsing
+
+The admin area is at `/admin`. The menu only shows the link to administrators, but the server does not check the role when the address is requested directly, so anyone who types it in gets the page.
+
+## Example: Trusting a Value the Client Sends
+
+A profile update sends `{"name": "Sam", "role": "customer"}`. If the server accepts whatever fields arrive, changing `role` to `admin` in the request can promote the account.
+
+## Fixes
+
+<Steps>
+  <Step title="Deny by default">
+    Anything that is not clearly allowed should be refused. Add permissions on purpose rather than removing them by accident.
+  </Step>
+  <Step title="Enforce on the server, on every request">
+    Hiding a button is not a control. Check who the user is and what they may do every time, for every method.
+  </Step>
+  <Step title="Check ownership">
+    Look up the record and confirm it belongs to the logged-in user, or that the user's role allows it, before returning or changing it.
+  </Step>
+  <Step title="Use one central access-control layer">
+    Reuse a single, well-tested mechanism instead of writing separate checks in each handler, where one is easy to forget.
+  </Step>
+  <Step title="Never accept roles or prices from the client">
+    Take the role from the server-side session and allow only the fields the user may change.
+  </Step>
+  <Step title="Log and limit">
+    Log denied attempts and alert on repeated ones, and rate limit the API to slow down scripted guessing.
+  </Step>
+</Steps>
+
+<Tip>
+Random, hard-to-guess IDs help a little, but they are a second layer. The ownership check is the real fix.
+</Tip>
+
+## What to Check While Testing
+
+- Change an ID in the address or in a request body. Does another user's data come back?
+- Request admin or internal pages directly while logged in as a normal user.
+- Repeat a request with a different method, such as changing a GET to a PUT or DELETE.
+- Add fields such as `role` to a request and see whether the server accepts them.
+
+<Note>
+In the 2021 edition this category moved to first place on the list, A01.
+</Note>

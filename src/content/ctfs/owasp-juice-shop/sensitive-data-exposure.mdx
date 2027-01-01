@@ -1,0 +1,67 @@
+---
+title: "Sensitive Data Exposure: Data That Was Not Protected"
+navTitle: "Sensitive Data Exposure"
+description: "What sensitive data exposure is, the ways private data leaks in transit, at rest, and from the application itself, and the fixes."
+order: 3
+---
+
+## Definition
+
+Sensitive data exposure is when an application fails to protect data that needs protecting, such as passwords, payment details, health records, personal information, and business documents. The data is not stolen by breaking in. It is simply readable by someone who should not be able to read it.
+
+## How It Happens
+
+Data can be exposed in three states:
+
+- **In transit:** traffic goes over plain HTTP, or over an old protocol version or weak cipher, so anyone on the path can read it.
+- **At rest:** the database or backups are not encrypted, passwords are stored with a fast or unsalted hash, or encryption keys sit next to the data.
+- **From the application:** the app hands out more than it should, through a folder listing, an old backup file, a verbose error, or an API response with extra fields.
+
+## Example: Files Left in a Public Folder
+
+A site leaves a folder reachable from the web, and the listing shows files meant for staff, such as a backup or an internal document. Nobody attacked anything. They opened a link. This is why a directory listing and a forgotten backup file are worth checking for first.
+
+## Example: A Response With Too Much in It
+
+A profile page calls an API that returns the whole user record, including fields the page never shows, such as a password hash or an internal note. The browser hides them, but anyone looking at the network traffic can read them.
+
+## Example: Weak Password Storage
+
+If passwords are saved as unsalted MD5 hashes, an attacker who gets the database can look most of them up in precomputed tables within minutes.
+
+## Fixes
+
+<Steps>
+  <Step title="Know what is sensitive">
+    Classify the data, and do not collect or keep what the application does not need. Data that is not stored cannot leak.
+  </Step>
+  <Step title="Encrypt in transit">
+    Serve everything over HTTPS with a current TLS version, redirect HTTP to HTTPS, and send the `Strict-Transport-Security` header so browsers stay on HTTPS.
+  </Step>
+  <Step title="Encrypt at rest and guard the keys">
+    Encrypt sensitive fields and backups with a strong, standard algorithm. Keep keys apart from the data and rotate them.
+  </Step>
+  <Step title="Hash passwords properly">
+    Use a salted, slow hash such as Argon2, bcrypt, or scrypt.
+  </Step>
+  <Step title="Return only what the page needs">
+    Build API responses from a list of allowed fields rather than returning the whole record.
+  </Step>
+  <Step title="Close the leaks">
+    Turn off directory listing, keep backups and source files out of the web root, stop secrets from reaching the browser, and show generic errors instead of stack traces.
+  </Step>
+  <Step title="Stop sensitive pages from being cached">
+    Send `Cache-Control: no-store` on responses that hold private data.
+  </Step>
+</Steps>
+
+## What to Check While Testing
+
+- Is the site reachable over plain HTTP?
+- Does a folder or file path show a listing, a backup, or an internal document?
+- Does an API response contain fields the page does not show?
+- Do error messages include code paths, queries, or versions?
+
+<Note>
+The 2021 edition renamed this category Cryptographic Failures, which puts the focus on the cause, weak or missing cryptography.
+</Note>

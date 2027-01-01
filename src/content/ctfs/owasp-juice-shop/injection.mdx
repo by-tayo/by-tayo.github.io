@@ -1,0 +1,87 @@
+---
+title: "Injection: When Input Becomes a Command"
+navTitle: "Injection"
+description: "What injection is, how SQL and OS command injection work, and the fixes that stop them: parameterized queries, allow-lists, and least privilege."
+order: 1
+---
+
+## Definition
+
+Injection happens when an application sends untrusted data to an interpreter as part of a command or query, and the interpreter cannot tell the data apart from the instructions. The attacker's input gets run as code.
+
+The interpreter can be a database (SQL, NoSQL), an operating system shell, or a directory service (LDAP). SQL injection is the best known, and it is the one to expect in a web shop.
+
+## How It Happens
+
+Three things usually line up:
+
+- The application builds a command by joining strings together.
+- User input reaches that string without being kept separate from the command.
+- The account running the command has more rights than it needs.
+
+## Example: SQL Injection in a Login
+
+The vulnerable version joins the input straight into the query text.
+
+```js
+const sql = "SELECT * FROM users WHERE email = '" + email + "' AND password = '" + password + "'"
+```
+
+If someone types `admin@example.com'--` in the email field, the query becomes:
+
+```sql
+SELECT * FROM users WHERE email = 'admin@example.com'--' AND password = '...'
+```
+
+In SQL, `--` starts a comment, so everything after it is ignored. The password check disappears and the login succeeds as that user. Another common test input is `' OR '1'='1`, which makes the condition true for every row.
+
+## Example: OS Command Injection
+
+```js
+exec('ping -c 1 ' + host)
+```
+
+If `host` is `8.8.8.8; cat /etc/passwd`, the shell treats the semicolon as the end of the ping and runs the second command too.
+
+## Fixes
+
+<Steps>
+  <Step title="Use parameterized queries">
+    Send the query and the data separately. The database fixes the shape of the query first, so the data can never change it.
+
+    ```js
+    const user = await db.get('SELECT id, password_hash FROM users WHERE email = ?', [email])
+    ```
+
+    Then check the password against the stored hash in application code.
+  </Step>
+  <Step title="Be careful with ORMs">
+    An ORM is safe when it builds queries from parameters. Its raw query functions bring the problem back if they are fed joined strings.
+  </Step>
+  <Step title="Allow-list what cannot be a parameter">
+    Table names, column names, and sort directions cannot be parameters. Map the user's choice to a fixed list and never place their text in the query.
+  </Step>
+  <Step title="Avoid the shell">
+    Use a library or an API instead of running a command. If a command is unavoidable, pass the arguments as a list, as in `execFile('ping', ['-c', '1', host])`, and check that the value looks like a host name or an address.
+  </Step>
+  <Step title="Limit the database account">
+    Give the application's database user only the rights it needs. No administrator rights, and no access to file or command functions.
+  </Step>
+  <Step title="Hide error details">
+    Show users a generic error. A raw database error tells an attacker how the query is built.
+  </Step>
+</Steps>
+
+<Tip>
+A web application firewall can block some payloads, but it is an extra layer and not a fix. The fix is keeping data out of the command.
+</Tip>
+
+## What to Check While Testing
+
+Look at every place that takes input and talks to a backend: login forms, search boxes, filters, IDs in the address, headers, and cookies.
+
+Signs worth noting are an error or a changed page after a single quote, a response that takes noticeably longer, and results that should not appear.
+
+<Note>
+In the 2021 edition of the list this category keeps the name Injection and also absorbs cross-site scripting.
+</Note>

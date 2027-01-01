@@ -27,7 +27,7 @@ export const labGroups: WriteupGroup[] = [
     dir: 'netwatch',
     title: 'NetWatch',
     kicker: 'Suricata · Kafka · Postgres · Grafana',
-    summary: 'A home-lab pipeline from Suricata alerts through Kafka into Postgres and Grafana. Working end to end on a live sensor VM, with scan detections confirmed, a Grafana dashboard, a one-hour live view of the traffic on my own laptop\'s Wi-Fi, and a page on everything that went wrong along the way.',
+    summary: 'A home-lab pipeline from Suricata alerts through Kafka into Postgres and Grafana. Working end to end on a live sensor VM, with scan detections confirmed, a Grafana dashboard, a one-hour live view of the traffic on my own laptop\'s Wi-Fi, Zeek logs from the saved captures, and a page on everything that went wrong along the way.',
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/netwatch' }],
   },
   {
@@ -88,6 +88,12 @@ export const ctfGroups: WriteupGroup[] = [
     kicker: 'Shared across writeups',
     summary: 'The methodology, tools, and terminology the writeups rely on.',
   },
+  {
+    dir: 'owasp-juice-shop',
+    title: 'OWASP Juice Shop',
+    kicker: 'TryHackMe · OWASP Top 10 (2017)',
+    summary: 'Definitions, examples, and fixes for injection, broken authentication, sensitive data exposure, broken access control, and cross-site scripting. Room walkthrough coming soon.',
+  },
 ]
 
 export const codingGroups: WriteupGroup[] = [
@@ -102,7 +108,7 @@ export const codingGroups: WriteupGroup[] = [
     dir: 'leetcode-sql',
     title: 'SQL Mediums',
     kicker: 'LeetCode · SQL',
-    summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
+    summary: 'Fourteen medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
   },
 ]

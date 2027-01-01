@@ -1,0 +1,51 @@
+---
+title: "OWASP Juice Shop: Top 10 Notes for the TryHackMe Room"
+navTitle: "Overview"
+description: "Definitions, examples, and fixes for the five OWASP Top 10 (2017) categories covered in the TryHackMe OWASP Juice Shop room."
+order: 0
+---
+
+These are my reference notes for the TryHackMe OWASP Juice Shop room. Each page covers one category from the OWASP Top 10 (2017): what it is, how it shows up, an example, and how to fix it.
+
+Juice Shop is a web shop that is built to be vulnerable, so every category here has something to find. Writing the definitions and fixes first means I know what I am looking for before I start clicking.
+
+<CardGroup cols={2}>
+  <Card title="Platform" icon="flag">
+    TryHackMe
+  </Card>
+  <Card title="Room" icon="bug">
+    OWASP Juice Shop
+  </Card>
+  <Card title="List" icon="list">
+    OWASP Top 10 (2017)
+  </Card>
+  <Card title="Status" icon="pen">
+    Reference written, walkthrough to come
+  </Card>
+</CardGroup>
+
+## The Five Categories
+
+| Category | 2017 code | What goes wrong | Main fix |
+| --- | --- | --- | --- |
+| [Injection](https://owasp.org/www-project-top-ten/OWASP_Top_Ten_2017/Top_10-2017_A1-Injection) | A1 | Input is run as part of a command or query | Parameterized queries |
+| [Broken Authentication](https://owasp.org/www-project-top-ten/OWASP_Top_Ten_2017/Top_10-2017_A2-Broken_Authentication) | A2 | Attackers log in as someone else | Multi-factor login, safe sessions, rate limits |
+| [Sensitive Data Exposure](https://owasp.org/www-project-top-ten/OWASP_Top_Ten_2017/Top_10-2017_A3-Sensitive_Data_Exposure) | A3 | Private data is not protected or leaks out | Encrypt in transit and at rest, return less |
+| [Broken Access Control](https://owasp.org/www-project-top-ten/OWASP_Top_Ten_2017/Top_10-2017_A5-Broken_Access_Control) | A5 | Users act outside their permissions | Check on the server, deny by default |
+| [Cross-Site Scripting](https://owasp.org/www-project-top-ten/OWASP_Top_Ten_2017/Top_10-2017_A7-Cross-Site_Scripting_%28XSS%29) | A7 | A page runs an attacker's script | Output encoding, Content Security Policy |
+
+<Info>
+The later 2021 edition of the list changed some of these. Cross-site scripting was folded into Injection, Sensitive Data Exposure became Cryptographic Failures, and Broken Authentication became Identification and Authentication Failures. The room follows the 2017 names, so these notes do too.
+</Info>
+
+<Warning>
+Only try any of this on Juice Shop in the room or on a lab you own. Running these tests against a real site without permission is illegal.
+</Warning>
+
+<Note>
+The walkthrough of the room itself comes after I finish it. Until then, these pages are the reference I will work from.
+</Note>
+
+## How to Read Each Page
+
+Every category page has the same parts: a definition, how the flaw happens, an example, the fixes, and what to check while testing.

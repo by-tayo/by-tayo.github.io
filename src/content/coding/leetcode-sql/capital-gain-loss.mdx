@@ -1,0 +1,51 @@
+---
+title: "Capital Gain/Loss: Adding and Subtracting in One Sum"
+navTitle: "Capital Gain/Loss"
+description: "Working out the profit or loss on each stock with a single conditional sum."
+order: 11
+---
+
+## Challenge
+
+A `Stocks` table records every buy and sell. Report the total gain or loss for each stock. Every buy has a matching sell on a later day.
+
+```text
+Stocks(stock_name, operation, operation_day, price)
+
+Leetcode      buy 1000, sell 9000     →   8000
+Handbags      buy 30000, sell 7000    → -23000
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Skip the pairing">
+    Matching each buy to its sell isn't needed. The total is everything received from sales minus everything spent on purchases.
+  </Step>
+  <Step title="Give each price a sign">
+    A `CASE` expression keeps the price as it is for a sell and makes it negative for a buy.
+  </Step>
+  <Step title="Add up each stock">
+    Group by `stock_name` and sum the signed prices.
+  </Step>
+</Steps>
+
+<Note>
+This works because every buy is guaranteed a sell. If some shares were still held, their cost would count as a loss, and the open purchases would have to be left out first.
+</Note>
+
+The same pattern gives an account balance from a list of deposits and withdrawals.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `CASE` | Turns a buy into a negative number |
+| `SUM` | Adds the signed prices |
+| `GROUP BY` | Gives one total per stock |

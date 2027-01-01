@@ -1,0 +1,76 @@
+---
+title: "Cross-Site Scripting: Running a Script in Someone Else's Browser"
+navTitle: "Cross-Site Scripting"
+description: "What cross-site scripting is, the reflected, stored, and DOM-based types, a safe proof-of-concept example, and the fixes: output encoding and Content Security Policy."
+order: 5
+---
+
+## Definition
+
+Cross-site scripting, or XSS, happens when an application puts untrusted data into a web page without handling it properly, and the victim's browser runs it as a script. The script runs as if the site itself had written it, with access to that user's session on that site.
+
+## What an Attacker Can Do
+
+Running script in a logged-in user's page lets an attacker read what the page can read, act as the user, change what the page shows, or steal a session cookie if it is not protected. Common uses are stealing sessions, logging keystrokes, and showing a fake login box inside the real site.
+
+## The Three Types
+
+| Type | Where the payload lives | When it runs |
+| --- | --- | --- |
+| Reflected | In the request, such as a search term in the address | When the victim opens a crafted link |
+| Stored | In the application's data, such as a comment or a profile | Every time anyone views that content |
+| DOM-based | In the page's own JavaScript, which reads it from the address or other input | When the page's script writes it into the page |
+
+## Example: A Reflected Search
+
+A search page shows "You searched for:" followed by the text that was typed, without encoding it. Entering a harmless test such as `<script>alert('xss')</script>` makes the browser run it, and an alert box appears. That alert proves script can run. A real attacker would run something else in its place.
+
+## Example: A Stored Comment
+
+A product page saves reviews and shows them to every visitor. If a review containing script is saved as typed, it runs for every person who opens that page, not just one victim.
+
+## Example: DOM-Based
+
+```js
+// The page reads the address fragment and writes it into the page as HTML
+document.getElementById('welcome').innerHTML = location.hash.slice(1)
+```
+
+The server never sees this input, but the script still turns attacker-controlled text into HTML. Using `textContent` instead would show the text without running it.
+
+## Fixes
+
+<Steps>
+  <Step title="Encode output for where it lands">
+    Turn special characters into safe forms for the exact place the data is written: HTML body, an attribute, JavaScript, or a URL. The right encoding differs by context.
+  </Step>
+  <Step title="Use frameworks that escape by default">
+    Most modern frameworks encode values automatically. Be careful with the escape hatches, such as `innerHTML`, `dangerouslySetInnerHTML`, and `v-html`.
+  </Step>
+  <Step title="Sanitize when HTML is allowed">
+    If users may submit formatting, clean it with a maintained sanitizing library such as DOMPurify instead of writing filters by hand.
+  </Step>
+  <Step title="Set a Content Security Policy">
+    A `Content-Security-Policy` header limits which scripts the browser will run. It is a strong second layer when something slips through.
+  </Step>
+  <Step title="Protect cookies">
+    Mark session cookies `HttpOnly`, so scripts cannot read them, plus `Secure` and `SameSite`.
+  </Step>
+  <Step title="Validate input as an extra layer">
+    Reject input that does not fit the field. It helps, but it does not replace encoding the output.
+  </Step>
+</Steps>
+
+## What to Check While Testing
+
+- Anywhere typed text comes back on a page: search, error messages, names, comments, and reviews.
+- Whether a harmless test string is shown as text or runs as script.
+- Whether the page's own JavaScript writes address or form values into the page.
+
+<Warning>
+Use a harmless test such as an alert box, and only on Juice Shop or your own lab.
+</Warning>
+
+<Note>
+In the 2021 edition, cross-site scripting is no longer its own category. It sits inside Injection.
+</Note>
