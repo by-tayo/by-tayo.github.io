@@ -71,6 +71,17 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | Duplicates | Replaying 102 traffic rows into a scratch database a second time added none |
 | Alerts | Two kinds only: a repeating `ET HUNTING Single NULL Byte Port 443` and the Windows `ET INFO Microsoft Connection Test`. No attack was detected |
 
+## Confirmed Working: Zeek Logs
+
+| Item | Result |
+| --- | --- |
+| Run | Zeek 9.0.2 ran offline, with no network access, over 17 capture files of 30 seconds each |
+| Tables | 789 connection rows and 625 DNS rows reached Postgres through Kafka, with no unreadable lines |
+| Duplicates | Sending earlier runs a second time added no rows. The consumer counted them as duplicates |
+| Alert link | Alerts that fell inside a loaded capture matched a Zeek connection by addresses, port and time. Alerts in minutes I had not loaded showed no match |
+| Names | For the destinations of the NULL-byte alerts, the DNS log gave ollama.com and, for one alert, grafana.com |
+| Connections with no reply | The top entries were multicast discovery traffic: mDNS, SSDP, LLMNR and WS-Discovery |
+
 ## What This Does Not Prove
 
 <Warning>
@@ -83,7 +94,8 @@ Each alert went the whole way: sensor, SSH pull, shipper, Kafka, consumer, Postg
 | No password-guessing tool has been tried | Run one against a throwaway account on the sensor, inside my own lab |
 | The dashboard mixes replayed and live alerts | Add a way to tell them apart, such as a filter on the source of each row |
 | The Wi-Fi feed sees only this laptop's traffic | Use a second machine or a wired sensor to cover more of the network |
-| The Wi-Fi feed ran for one hour on a quiet network. A second 10-minute run with the GitHub page closed suggests it caused most of the repeating NULL-byte alerts, but the alerts stopped a few minutes before I closed it, and one Google Cloud address still triggered it | Run it longer, and match the remaining alert to a program on the laptop |
+| The Wi-Fi feed ran for one hour on a quiet network. The NULL-byte alerts went to GitHub-range addresses, one Google Cloud address (which the DNS log names as grafana.com for the alert it covered) and ollama.com. I think they are keep-alive probes, but I have not read the byte | Pull that packet from the capture and read its flags and payload, and run the feed longer |
+| Zeek has only run offline, on 17 files. A connection that spans two files is cut in two, and the alert-to-connection match is a guess from addresses, port and time | Run Zeek live on the capture, and test the match on more alerts |
 | Nothing deletes old rows from the `traffic` table | Add a cleanup job that keeps a fixed number of days |
 | The start at sign-in has not been tried after a real restart | Restart Windows once and check that the pull is running |
 | Memory was measured only for the replay stage | Measure it again with the live pull and the dashboard running |

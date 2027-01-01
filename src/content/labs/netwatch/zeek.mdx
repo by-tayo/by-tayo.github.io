@@ -1,0 +1,64 @@
+---
+title: "NetWatch Zeek Logs: Putting a Name on an Alert"
+navTitle: "Zeek Logs"
+description: "An optional stage that runs Zeek offline over the saved Wi-Fi captures and stores its connection and DNS logs next to the alerts. It put a name on the repeating NULL-byte alerts that Suricata could not explain, and it has clear limits."
+order: 7
+---
+
+Suricata told me that an alert fired and which address it involved. It did not tell me what the laptop was talking to, or which program was behind it. After the live Wi-Fi view I still could not say what sent the repeating `ET HUNTING Single NULL Byte Port 443` alert. Zeek is built for that question: it writes one log line for every connection and every DNS lookup it sees, so an address can be given a name and a size.
+
+<Warning>
+  Zeek's logs and the two tables they fill list the sites and addresses in a capture, so they are as private as the capture itself. I am not publishing the Zeek dashboard or any of its tables. This page has counts, and only the names that sit behind the alerts.
+</Warning>
+
+## How It Works
+
+I run Zeek offline, over the 30-second capture files the Wi-Fi recorder already makes. That keeps the first version simple and safe, and it needs nothing new on the network.
+
+```text
+saved capture file -> Zeek (container, no network) -> conn.log and dns.log
+      -> loader -> Kafka (zeek-logs) -> consumer -> Postgres (zeek_conn, zeek_dns) -> Grafana
+```
+
+| Part | What it does |
+| --- | --- |
+| Zeek 9.0.2 | Runs in a throwaway container with no network access. The image is pinned by its digest, so every run uses the same build |
+| Loader | A short-lived container that reads a run's connection and DNS logs and sends them to a new Kafka topic. Kafka publishes no ports, so the loader has to run inside the Docker network |
+| Consumer | Reads the topic and writes two tables as the insert-only database user, skipping rows it has already stored |
+| Tables | `zeek_conn` for connections and `zeek_dns` for lookups, readable by the read-only Grafana user |
+| Batch script | Runs Zeek over every capture file in a time window, so I can load the minutes around an alert in one go |
+
+Sending a run twice adds nothing. A batch I loaded included two runs I had already sent, and they added no rows.
+
+## Matching an Alert to a Connection
+
+Zeek's logs carry no connection ID that Suricata's alerts share, so I could not join them on a key. The dashboard matches on what both sides do have: the source address, the destination address and port, and a time window from two minutes before the alert to five seconds after it. It takes the nearest connection in time. The DNS name comes the same way, from the nearest lookup whose answers contain the destination address.
+
+This is a best guess and not a proof. It can return nothing, and in a busy moment it could pick the wrong connection.
+
+## What I Found
+
+I loaded 17 capture files, about eight and a half minutes of traffic around the alerts. The tables ended with 789 connections and 625 DNS lookups, and the consumer reported no unreadable lines. Alerts that fell inside a loaded capture matched a Zeek connection, and the rest, which fell in minutes I had not loaded, showed no match.
+
+- **Names behind the alerts.** Eight NULL-byte alerts fell in the roughly 22 minutes I looked at. Four went to addresses in GitHub's published ranges, three to one Google Cloud address, and one to an address that the DNS log ties to ollama.com. For the one alert on the Google Cloud address that fell inside the loaded captures, the DNS log names it grafana.com. The other two had no lookup in the loaded minutes, which fits a connection that was opened long before.
+- **The shape of one of them.** Zeek recorded the connection behind that alert as 15 seconds long, with one byte sent and nothing received.
+- **Connections that got no reply.** A connection attempt with no answer is state `S0` in Zeek's logs. The top of that list was all multicast discovery: mDNS, SSDP, LLMNR and WS-Discovery, which devices on a home network send all the time. The one ordinary destination in the top rows was a QUIC attempt that got no reply.
+- **A lookup that never succeeds.** My laptop looked up `wpad` on my router's local domain about a hundred times, and every answer I saw was "no such name". That is Windows looking for a proxy configuration file that nothing provides. It is harmless here, and I noted it because a network where something did answer that name would hand out proxy settings.
+
+## What I Think the NULL-Byte Alerts Are
+
+The destinations are all services that I, or the tools I run, talk to, and I think each alert is a short probe on a connection that had gone idle. A TCP keep-alive is that kind of probe, and [RFC 1122](https://www.rfc-editor.org/rfc/rfc1122) says a keep-alive may carry one garbage byte. That fits one byte sent with nothing coming back. The GitHub alerts also stopped a few minutes before I closed the GitHub page, which fits a connection that had gone quiet.
+
+<Note>
+  This is my best reading, not a confirmed one. I have not read the byte itself, so I do not know that it is a zero, or that the packet is a keep-alive. The test that would settle it is to pull that packet out of the capture and look at its flags and payload.
+</Note>
+
+## What It Cannot Do
+
+- It runs on saved files, not on live traffic. A connection that spans two 30-second files is cut in two, so some rows are partial
+- The alert-to-connection match is a guess from addresses, port and time
+- Seventeen files is a few minutes of traffic, so the counts say little about a normal day
+- It sees only what the capture sees: this laptop's traffic and network broadcasts, and for encrypted traffic the names and sizes but not the content
+- It has not caught an attack
+
+The scripts, the compose file and the dashboard definition are in the [NetWatch repository](https://github.com/by-tayo/netwatch), in the `zeek` folder and its neighbours. The logs themselves stay on my laptop and are ignored by git.

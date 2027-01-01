@@ -10,7 +10,7 @@ NetWatch is a home-lab project to watch a network for attacks and show what was 
 I am building it one stage at a time on my Surface Book 3, so each stage is tested before the next one starts. Everything runs in Docker Desktop on Windows 11 and uses free tools with low memory limits.
 
 <Note>
-  The pipeline now works end to end. A live sensor on its own virtual machine feeds real alerts through Kafka into Postgres, and a Grafana dashboard shows them. A port scan and a burst of SSH connections, both run by me against my own lab, were detected and stored. Those are simple tests from one machine, so treat them as a working proof and not a measure of coverage. The Validation page lists exactly what has been tested and what has not. A later, optional stage records my laptop's own Wi-Fi traffic. It ran for an hour and found nothing hostile.
+  The pipeline now works end to end. A live sensor on its own virtual machine feeds real alerts through Kafka into Postgres, and a Grafana dashboard shows them. A port scan and a burst of SSH connections, both run by me against my own lab, were detected and stored. Those are simple tests from one machine, so treat them as a working proof and not a measure of coverage. The Validation page lists exactly what has been tested and what has not. A later, optional stage records my laptop's own Wi-Fi traffic. It ran for an hour and found nothing hostile. A last optional stage reads the saved captures with Zeek to put names on the alerts.
 </Note>
 
 <CardGroup cols={2}>
@@ -43,6 +43,7 @@ I am building it one stage at a time on my Surface Book 3, so each stage is test
 | 6 | Attack tests against my own lab: a port scan and rapid SSH connections | Done. Both were detected and stored |
 | 7 | The Grafana dashboard, and a pull that starts when I sign in | Done. The sign-in start has not been tried after a real restart |
 | 8 | A live view of my laptop's own Wi-Fi traffic next to the alerts | Done as a one-hour run. It saw only the laptop's own traffic and raised no real attack alert |
+| 9 | Zeek over the saved Wi-Fi captures, with its connection and DNS logs stored next to the alerts | Done offline on 17 capture files. It put names on the repeating alerts. Not run live |
 
 <Frame caption="The dashboard over the last 24 hours: 13 real alerts, with the 73 decoder warnings counted but hidden from the tables">
   ![Grafana dashboard with four number tiles and a chart of alerts over time](./images/netwatch-dashboard-overview.webp)
@@ -80,5 +81,10 @@ I am building it one stage at a time on my Surface Book 3, so each stage is test
     The optional stage that shows my laptop's real traffic, where it goes, and what Suricata flagged. It also says plainly what that view cannot see.
 
     → [Live Wi-Fi View](/labs/netwatch/wifi-live-view/)
+  </Step>
+  <Step title="Zeek Logs">
+    The optional stage that runs Zeek over the saved captures, matches alerts to connections and DNS names, and says what that match can and cannot prove.
+
+    → [Zeek Logs](/labs/netwatch/zeek/)
   </Step>
 </Steps>

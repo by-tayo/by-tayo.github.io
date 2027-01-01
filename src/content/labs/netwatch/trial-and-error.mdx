@@ -226,3 +226,29 @@ Most of what I learned on this lab came from things that did not work. This page
 **What I saw:** The title bar started with "Select" and the file counter stopped. Pressing Esc let it catch up with nothing lost.
 
 **Still open:** I plan to turn off click-to-select for that window. Until then I leave it alone while it runs.
+
+## Zeek Logs
+
+### The script said there was nothing to analyze
+
+**What I saw:** The Zeek script stopped and said it found no capture files, while the folder held dozens.
+
+**Cause:** Every capture lived in the Wi-Fi folder, and the script skips Wi-Fi folders when it picks the newest file. I wrote it that way on purpose, to keep it away from the recorder's own folders.
+
+**Fix:** Pass the file by name. I later added a batch script that takes a time window and reads the start time from each file name.
+
+### Docker's download message looked like an error
+
+**What I saw:** The first run printed a PowerShell error, and the Zeek version line had download progress mixed into it.
+
+**Cause:** Docker writes its progress to the error stream, and PowerShell shows anything there as an error.
+
+**Fix:** The script checks whether the image is present, pulls it quietly if not, and then runs it. I also pinned the image by digest, so the version cannot change under me.
+
+### A zero that meant "no match"
+
+**What I saw:** In the table that matches alerts to connections, alerts with no match showed "Bytes out 0", which reads like a connection that sent nothing.
+
+**Cause:** My query turned a missing value into a zero to keep the column tidy.
+
+**Fix:** Unmatched rows now show blanks. The zeros on screen also showed me that the old dashboard file was still the one loaded.
