@@ -1,0 +1,56 @@
+---
+title: "Odd and Even Transactions: Two Sums per Day"
+navTitle: "Odd and Even Transactions"
+description: "Splitting each day's transactions into odd and even totals, side by side."
+order: 13
+---
+
+## Challenge
+
+For each date in a `transactions` table, return the sum of the odd amounts and the sum of the even amounts. Show `0` when a day has none, and sort by date.
+
+```text
+transactions(transaction_id, amount, transaction_date)
+
+2024-07-01  amounts 150, 200, 75  → odd 75, even 350
+2024-07-02  amounts 300, 50       → odd 0,  even 350
+2024-07-03  amount 120            → odd 0,  even 120
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Check what odd and even refer to">
+    The wording could mean the id or the amount. The sample settles it: ids 1 and 3 would give an odd sum of 225 on the first day, but the expected answer is 75, so it is the amount.
+  </Step>
+  <Step title="Test each amount">
+    `amount % 2` is 0 for an even number and 1 for an odd one.
+  </Step>
+  <Step title="Build two sums">
+    One `SUM` with a `CASE` inside adds only odd amounts, and a second adds only even ones. `ELSE 0` gives the zeros the problem asks for.
+  </Step>
+  <Step title="Group and sort">
+    Group by `transaction_date` and sort by it.
+  </Step>
+</Steps>
+
+<Warning>
+Without `ELSE 0`, the `CASE` gives `null` for rows that don't match, and a day with no odd amounts would show `null` instead of 0.
+</Warning>
+
+Putting a condition inside each sum turns rows into columns, which is often called a pivot. Filtering in `WHERE` wouldn't work here, because it would remove rows that the other column needs.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `%` | Gives the remainder, which tells odd from even |
+| `CASE` inside `SUM` | Adds only the rows that match |
+| `GROUP BY` | Gives one row per date |
+| `ORDER BY` | Sorts the dates |

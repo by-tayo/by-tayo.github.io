@@ -1,20 +1,21 @@
 ---
 title: "SQL Concepts and When to Use Them"
 navTitle: "Concepts and use cases"
-description: "What the core SQL tools are for, where they show up in real work, and which of nine LeetCode mediums used them."
-order: 10
+description: "What the core SQL tools are for, where they show up in real work, and which of fourteen LeetCode mediums used them."
+order: 15
 ---
 
-Each row says what the tool is for, where it shows up in real work, and which of the nine problems used it. The syntax is MySQL 8.
+Each row says what the tool is for, where it shows up in real work, and which of the fourteen problems used it. The syntax is MySQL 8.
 
 ## Choosing and sorting rows
 
 | Tool | What it's for | Real use case | Where it appeared |
 | --- | --- | --- | --- |
 | **DISTINCT** | Removes repeated rows | Listing every country that has customers | Second Highest Salary, Nth Highest Salary, Consecutive Numbers |
-| **ORDER BY** | Sorts the result | Newest orders first | Second Highest Salary, Nth Highest Salary, Rank Scores, Friend Requests II |
-| **LIMIT** and **OFFSET** | Take some rows after skipping others | Page 2 of search results | Second Highest Salary, Nth Highest Salary, Friend Requests II |
+| **ORDER BY** | Sorts the result | Newest orders first | Second Highest Salary, Nth Highest Salary, Rank Scores, Friend Requests II, Movie Rating, Odd and Even Transactions, COVID Recovery Patients |
+| **LIMIT** and **OFFSET** | Take some rows after skipping others | Page 2 of search results | Second Highest Salary, Nth Highest Salary, Friend Requests II, Movie Rating |
 | **IS NOT NULL** | Keeps rows that have a value | Finding users with a phone number saved | Managers with 5 Reports |
+| **BETWEEN** | Checks a range, both ends included | Orders placed in a price band | Count Salary Categories |
 
 `null` means unknown, so `= NULL` never matches. Use `IS NULL` or `IS NOT NULL`.
 
@@ -22,11 +23,13 @@ Each row says what the tool is for, where it shows up in real work, and which of
 
 | Tool | What it's for | Real use case | Where it appeared |
 | --- | --- | --- | --- |
-| **GROUP BY** | Turns many rows into one per group | Sales per month | Department Highest Salary, Game Play Analysis IV, Managers with 5 Reports, Friend Requests II |
+| **GROUP BY** | Turns many rows into one per group | Sales per month | Department Highest Salary, Game Play Analysis IV, Managers with 5 Reports, Friend Requests II, Movie Rating, Capital Gain/Loss, Odd and Even Transactions, COVID Recovery Patients |
 | **HAVING** | Filters groups after they are counted | Accounts with more than 10 failed logins | Managers with 5 Reports |
-| **COUNT** | Counts rows, or distinct values | Daily active users | Game Play Analysis IV, Managers with 5 Reports, Investments in 2016, Friend Requests II |
-| **MIN** and **MAX** | Smallest and largest value | First purchase date, highest bid | Department Highest Salary, Game Play Analysis IV |
-| **SUM** | Adds values up | Total revenue | Investments in 2016 |
+| **COUNT** | Counts rows, or distinct values | Daily active users | Game Play Analysis IV, Managers with 5 Reports, Investments in 2016, Friend Requests II, Movie Rating |
+| **MIN** and **MAX** | Smallest and largest value | First purchase date, highest bid | Department Highest Salary, Game Play Analysis IV, COVID Recovery Patients |
+| **SUM** | Adds values up | Total revenue | Investments in 2016, Capital Gain/Loss, Count Salary Categories, Odd and Even Transactions |
+| **AVG** | Finds the average | Average review score per product | Movie Rating |
+| **CASE** inside **SUM** | Adds only the rows that match a condition | Paid and refunded totals side by side | Capital Gain/Loss, Odd and Even Transactions |
 
 ## Window functions
 
@@ -46,11 +49,12 @@ Window functions run after `WHERE`, so filtering on one takes a subquery around 
 
 | Tool | What it's for | Real use case | Where it appeared |
 | --- | --- | --- | --- |
-| **JOIN** | Matches rows from two tables | Orders with customer names | Department Highest Salary, Game Play Analysis IV |
+| **JOIN** | Matches rows from two tables | Orders with customer names | Department Highest Salary, Game Play Analysis IV, Movie Rating, COVID Recovery Patients |
 | Self-join | Matches a table with itself | Employees and their managers | Managers with 5 Reports |
-| **UNION ALL** | Stacks results and keeps repeats | Combining logs from two servers | Friend Requests II |
+| **UNION ALL** | Stacks results and keeps repeats | Combining logs from two servers | Friend Requests II, Movie Rating, Count Salary Categories |
 | **UNION** | Stacks results and removes repeats | One mailing list from two sign-up forms | Not used |
-| Subquery | Uses one query inside another | Products priced above the average | Most of the nine |
+| Subquery | Uses one query inside another | Products priced above the average | Most of the first nine |
+| **WITH** | Names a query so later steps can use it | Breaking a long report into readable steps | COVID Recovery Patients |
 
 ## Functions and dates
 
@@ -58,6 +62,8 @@ Window functions run after `WHERE`, so filtering on one takes a subquery around 
 | --- | --- | --- | --- |
 | **ROUND** | Limits decimal places | Prices and percentages | Game Play Analysis IV, Investments in 2016 |
 | **DATE_ADD** | Moves a date forward | Working out a renewal date | Game Play Analysis IV |
+| **DATEDIFF** | Counts the days between two dates | Days from order to delivery | COVID Recovery Patients |
+| **%** | Gives the remainder after dividing | Splitting users into two test groups by id | Odd and Even Transactions |
 | **CREATE FUNCTION** | Saves logic that takes an input | A shared tax calculation | Nth Highest Salary |
 
 ## The order a query runs in

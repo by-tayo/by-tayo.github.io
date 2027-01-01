@@ -1,0 +1,64 @@
+---
+title: "Movie Rating: Two Questions, One Column"
+navTitle: "Movie Rating"
+description: "Finding the most active reviewer and the best rated movie of one month, then returning both in a single column."
+order: 10
+---
+
+## Challenge
+
+Return two rows in one `results` column:
+
+- the name of the user who rated the most movies
+- the title of the movie with the highest average rating in February 2020
+
+If there is a tie, take the name or title that comes first alphabetically.
+
+```text
+Movies(movie_id, title)
+Users(user_id, name)
+MovieRating(movie_id, user_id, rating, created_at)
+
+Daniel and Monica both rated 3 movies     → Daniel
+Frozen 2 and Joker both average 3.5       → Frozen 2
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Find the most active user">
+    Join ratings to users, group by user, and sort by the row count from highest to lowest. Sorting by name second settles a tie, and `LIMIT 1` keeps the winner.
+  </Step>
+  <Step title="Find the best movie of the month">
+    Join ratings to movies and keep only February 2020 dates before grouping. Then sort by `AVG(rating)` from highest to lowest, with the title as the tie-breaker.
+  </Step>
+  <Step title="Stack the two answers">
+    `UNION ALL` puts the two single-row results into one column.
+  </Step>
+</Steps>
+
+<Warning>
+Each half needs its own parentheses. Without them, MySQL doesn't accept an `ORDER BY` and `LIMIT` in the first half of a union.
+</Warning>
+
+<Note>
+`UNION ALL` is safer than `UNION` here. If a user and a movie had the same name, `UNION` would merge the two rows into one.
+</Note>
+
+The date filter uses a range: on or after February 1, and before March 1. That covers the whole month without having to know how many days it has.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `JOIN` | Brings in the user names and movie titles |
+| `GROUP BY` with `COUNT` and `AVG` | Scores each user and each movie |
+| `ORDER BY` on two columns | Sorts by score, then settles ties by name |
+| `LIMIT` | Keeps one row from each half |
+| `UNION ALL` | Stacks the two answers |

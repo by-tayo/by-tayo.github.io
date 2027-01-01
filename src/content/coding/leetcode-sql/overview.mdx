@@ -1,7 +1,7 @@
 ---
-title: "SQL Practice: Nine LeetCode Mediums"
+title: "SQL Practice: Fourteen LeetCode Mediums"
 navTitle: "Overview"
-description: "Study notes on nine medium SQL problems from LeetCode, covering what each one asks, the approach, and the concepts behind it."
+description: "Study notes on fourteen medium SQL problems from LeetCode, covering what each one asks, the approach, and the concepts behind it."
 order: 0
 ---
 
@@ -37,6 +37,11 @@ The queries are written for MySQL 8, which supports window functions.
 | Managers with 5 Reports | Filter groups by their size | `HAVING` |
 | Investments in 2016 | Count related rows, keep every row | `COUNT(*) OVER` |
 | Friend Requests II | Stack two columns, then count | `UNION ALL` |
+| Movie Rating | Answer two questions in one column | `UNION ALL`, `AVG` |
+| Capital Gain/Loss | Add sales, subtract purchases | `SUM`, `CASE` |
+| Count Salary Categories | Show a category even when it is empty | `UNION ALL`, `BETWEEN` |
+| Odd and Even Transactions | Split one column into two sums | `SUM`, `CASE`, `%` |
+| COVID Recovery Patients | Find the first event after another | `WITH`, `DATEDIFF` |
 
 ## Session Notes
 
@@ -86,6 +91,31 @@ The queries are written for MySQL 8, which supports window functions.
 
     → [Friend Requests II](/coding/leetcode-sql/friend-requests/)
   </Step>
+  <Step title="Movie Rating">
+    Settling ties, and stacking two separate answers.
+
+    → [Movie Rating](/coding/leetcode-sql/movie-rating/)
+  </Step>
+  <Step title="Capital Gain/Loss">
+    Turning buys and sells into one signed total.
+
+    → [Capital Gain/Loss](/coding/leetcode-sql/capital-gain-loss/)
+  </Step>
+  <Step title="Count Salary Categories">
+    Returning a row for a group with nothing in it.
+
+    → [Count Salary Categories](/coding/leetcode-sql/count-salary-categories/)
+  </Step>
+  <Step title="Odd and Even Transactions">
+    Putting a condition inside each sum.
+
+    → [Odd and Even Transactions](/coding/leetcode-sql/odd-even-transactions/)
+  </Step>
+  <Step title="COVID Recovery Patients">
+    Measuring the time between two events.
+
+    → [COVID Recovery Patients](/coding/leetcode-sql/covid-recovery-patients/)
+  </Step>
   <Step title="Concepts and use cases">
     What each concept is for and where it shows up in real work.
 
@@ -98,6 +128,7 @@ The queries are written for MySQL 8, which supports window functions.
 - Choosing between `GROUP BY` and a window function
 - Handling ties and missing answers
 - Joining a table to itself
+- Putting a condition inside a sum
 - Filtering rows with `WHERE` and groups with `HAVING`
 
 ## What's Next

@@ -108,7 +108,7 @@ export const codingGroups: WriteupGroup[] = [
     dir: 'leetcode-sql',
     title: 'SQL Mediums',
     kicker: 'LeetCode · SQL',
-    summary: 'Nine medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
+    summary: 'Fourteen medium problems on ranking, grouping, joins, and window functions, with the concepts behind each one.',
     links: [{ label: 'LeetCode', href: 'https://leetcode.com/u/tortiz' }],
   },
 ]

@@ -1,0 +1,57 @@
+---
+title: "Find COVID Recovery Patients: First Event, Then the Next"
+navTitle: "COVID Recovery Patients"
+description: "Measuring the days between a first positive test and the first negative test after it."
+order: 14
+---
+
+## Challenge
+
+Find patients who tested positive and later tested negative. Recovery time is the number of days from the first positive test to the first negative test after it. Sort by recovery time, then by name.
+
+```text
+patients(patient_id, patient_name, age)
+covid_tests(test_id, patient_id, test_date, result)
+
+Alice   positive Jan 15, negative Jan 25                    → 10 days
+Carol   negative Jan 20, positive Feb 10, negative Feb 20   → 10 days
+David   positive twice, never negative                      → left out
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="Find the first positive">
+    Keep only positive results, group by patient, and take the earliest date.
+  </Step>
+  <Step title="Find the next negative">
+    Join that back to the tests, keeping negative results dated after the first positive, and take the earliest one.
+  </Step>
+  <Step title="Work out the days">
+    `DATEDIFF` takes the later date first and returns the number of days between the two.
+  </Step>
+  <Step title="Add the patient details">
+    Join to `patients` for the name and age, then sort.
+  </Step>
+</Steps>
+
+<Warning>
+Taking each patient's earliest negative test without checking the date would go wrong for Carol, who had a negative test before the positive one.
+</Warning>
+
+Patients who never recovered need no extra filter. An inner join drops anyone without both dates. Each step is a common table expression, so the query reads from top to bottom in the order above.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| `WITH` | Names each step so a later one can use it |
+| `MIN` and `GROUP BY` | Find the earliest date for each patient |
+| `JOIN` with a date condition | Keeps only negatives after the first positive |
+| `DATEDIFF` | Counts the days between two dates |

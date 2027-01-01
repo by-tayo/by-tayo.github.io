@@ -1,0 +1,62 @@
+---
+title: "Count Salary Categories: Keeping the Zeros"
+navTitle: "Count Salary Categories"
+description: "Counting accounts in three income bands, including a band that has no accounts."
+order: 12
+---
+
+## Challenge
+
+From an `Accounts` table, count how many accounts fall in each category. All three must appear, with `0` for an empty one.
+
+- Low Salary: below 20000
+- Average Salary: 20000 to 50000, both ends included
+- High Salary: above 50000
+
+```text
+Accounts(account_id, income)
+
+incomes 108939, 12747, 87709, 91796
+
+Low Salary      1
+Average Salary  0
+High Salary     3
+```
+
+## Starter Code
+
+```sql
+# Write your MySQL query statement below
+```
+
+## Approach
+
+<Steps>
+  <Step title="See why grouping falls short">
+    Labelling each row and grouping by the label only returns labels that exist. With no average incomes, that row would be missing.
+  </Step>
+  <Step title="Write one query per category">
+    Each query has its category name as fixed text, so the row appears whether or not any account matches.
+  </Step>
+  <Step title="Count with a condition">
+    In MySQL a comparison gives 1 when true and 0 when false, so `SUM(income < 20000)` counts the matching rows.
+  </Step>
+  <Step title="Stack the three rows">
+    `UNION ALL` joins the three results into one table.
+  </Step>
+</Steps>
+
+<Warning>
+`SUM` returns `null` when the table has no rows at all, while `COUNT` returns 0. Counting with a `WHERE` filter, or wrapping the sum in `IFNULL`, covers that case.
+</Warning>
+
+Adding up a comparison is a MySQL shortcut. Databases such as PostgreSQL and SQL Server need a `CASE` expression inside the `SUM`.
+
+## SQL Used
+
+| Tool | Role here |
+| --- | --- |
+| Fixed text in `SELECT` | Makes sure each category has a row |
+| `SUM` of a comparison | Counts the rows that match |
+| `BETWEEN` | Checks a range with both ends included |
+| `UNION ALL` | Stacks the three categories |
