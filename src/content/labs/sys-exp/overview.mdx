@@ -1,11 +1,11 @@
 ---
-title: "sys-exp: A Small Host Exporter With a Security Pipeline Around It"
+title: "sys-exp: A System Information Exporter With a Security Pipeline Around It"
 navTitle: "Overview"
-description: "sys-exp is a small, tested host metrics exporter with token authentication, plus windows_exporter, scraped by Prometheus and shown in two Grafana dashboards, all on localhost. Status: most of the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead."
+description: "sys-exp is a tested, extensible system information exporter with token authentication, plus windows_exporter, scraped by Prometheus and shown in two Grafana dashboards, all on localhost. Status: most of the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead."
 order: 0
 ---
 
-I built a first version of sys-exp a while ago and wrote about it in [an article](https://medium.com/@bytayo/system-metrics-exporter-6f951ae555a3). Over time it stopped making sense to me, so I started over with a smaller version, and that version is the sys-exp described here. I am building it in phases, and each phase gets tested before the next one starts.
+I built a first version of sys-exp a while ago and wrote about it in [an article](https://medium.com/@bytayo/system-metrics-exporter-6f951ae555a3). Over time it stopped making sense to me, so I started over with a cleaner version that is easier to extend, and that version is the sys-exp described here. I am building it in phases, and each phase gets tested before the next one starts.
 
 The goal is a project that behaves like something I would run in production: tested, scanned on every change, least privilege, no secrets in code, and monitored. I am also using it to learn DevSecOps and cloud security, so the later phases bring in configuration management, a second CI tool, and one AWS server.
 
