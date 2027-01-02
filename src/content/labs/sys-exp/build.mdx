@@ -46,7 +46,7 @@ I started the exporter and called it three ways from a second window.
 
 ## Tests
 
-Seven pytest tests cover the exporter. They check that `/metrics` returns 401 without a header and with a wrong token, that the right token returns 200 with all five gauge names, that `/health` works without a token, and that the module refuses to start when the token is missing, empty or too short. All seven pass, and `ruff` reports no problems. Versions of every package are pinned in `requirements.txt` and `requirements-dev.txt`.
+Seven pytest tests cover the exporter. They check that `/metrics` returns 401 without a header and with a wrong token, that the right token returns 200 with all five gauge names, that `/health` works without a token, and that the module refuses to start when the token is missing, empty or too short. All seven pass, and `ruff` reports no problems. Versions of the exporter's packages are pinned in `requirements.txt`, and the test tools are pinned in the install command in the README.
 
 ## Secrets
 
