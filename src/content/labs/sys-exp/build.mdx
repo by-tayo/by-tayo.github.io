@@ -1,11 +1,11 @@
 ---
 title: "sys-exp Build: The Exporter, windows_exporter, Prometheus and Grafana"
 navTitle: "Build"
-description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, a checked install of windows_exporter bound to localhost, random secrets kept in files, and Prometheus and Grafana in Docker Compose on localhost with two dashboards showing live data."
+description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, a checked install of windows_exporter bound to localhost, random secrets kept in files, and Prometheus, Alertmanager and Grafana in Docker Compose on localhost with two dashboards showing live data and five alert rules that send to Discord."
 order: 1
 ---
 
-This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporters run directly on Windows, and Prometheus and Grafana run in Docker Desktop.
+This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporters run directly on Windows, and Prometheus, Alertmanager and Grafana run in Docker Desktop.
 
 ## The Exporter
 
@@ -103,10 +103,40 @@ I did not guess the metric names for the Windows dashboard. Metric names can dif
   Both dashboards now show live data in the browser, all six panels on the first and all twelve on the second.
 </Note>
 
+## Alerts
+
+I added Alertmanager to the same Compose file and wrote five alert rules in `rules.yml`.
+
+| Alert | Fires when | Severity |
+| --- | --- | --- |
+| `ExporterDown` | Any scrape target is down for 2 minutes | critical |
+| `HostCpuHigh` | CPU above 90 percent for 10 minutes | warning |
+| `HostMemoryHigh` | Memory above 90 percent for 10 minutes | warning |
+| `DiskSpaceLow` | A drive has under 10 percent free for 10 minutes | warning |
+| `ListeningPortsIncreased` | Listening ports are at least 2 higher than 30 minutes ago, for 5 minutes | warning |
+
+The port threshold is a guess. I will tune it after I see how often it fires.
+
+Alertmanager sends everything to one private Discord channel through a webhook. The webhook URL is a secret, because anyone who holds it can post to the channel. It lives in `secrets/discord_webhook`, and Alertmanager reads it with `webhook_url_file`, so the URL is in no config file. I saved it with a small PowerShell function that reads the clipboard, checks that the text looks like a Discord webhook URL, writes the file, and clears the clipboard. The URL is never printed and never pasted into a terminal.
+
+Before starting the stack I checked the configs. `promtool` found the rules file and reported 5 rules, and `amtool` reported one receiver. After the start, Prometheus listed all five rules as healthy, and it reported one Alertmanager.
+
+I tested delivery two ways:
+
+- **A hand-made test alert.** I posted one alert straight to Alertmanager. It arrived in Discord, and a resolved message arrived after the alert ended. This proves Alertmanager can reach Discord, but it skips Prometheus and the rules.
+- **A real rule.** I stopped my exporter with Ctrl+C. Prometheus could not scrape it, fired `ExporterDown` on its own, and the message arrived in Discord.
+
+<Note>
+  I have not yet confirmed that `ExporterDown` sends a resolved message once the exporter is running again.
+</Note>
+
 ## Limits
 
 - The bearer token travels over plain HTTP, on localhost and across the Docker network. There is no TLS yet.
 - My exporter runs on the host, not in a container. Containerising it belongs to the scanning phase.
+- My exporter also runs in a console window, not as a service, so closing that window fires `ExporterDown`.
+- Alertmanager has no login. It is published on localhost only.
+- The `Source` link in each Discord alert uses the Prometheus container's name, so it does not open in a browser.
 - The `service` and per-process collectors of windows_exporter are off. I will add them on purpose once I know how many series they create.
 - Grafana also has one data source I made by hand in the browser. It should be removed so the setup rebuilds from the folder alone.
 - I have tested it on one Windows 11 laptop only.

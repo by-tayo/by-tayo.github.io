@@ -1,7 +1,7 @@
 ---
 title: "sys-exp Trial and Error: What Broke and How I Fixed It"
 navTitle: "Trial and Error"
-description: "Wrong turns so far while building sys-exp, with the cause and the fix: a port another project already used, a health check that answered from the wrong Grafana, dashboards that said the data source was missing, a tile that looked like an alarm, a pasted command that failed, and mistakes from local-model drafts."
+description: "Wrong turns so far while building sys-exp, with the cause and the fix: a port another project already used, a health check that answered from the wrong Grafana, dashboards that said the data source was missing, a tile that looked like an alarm, a pasted command that failed, a webhook that would not save, and mistakes from local-model drafts."
 order: 2
 ---
 
@@ -46,6 +46,14 @@ This page keeps the things that went wrong in the order they happened, each with
 **Cause:** On my laptop that metric has four series. I did not look into what separates them.
 
 **Fix:** I wrapped the query in `max()`, so the tile shows Yes if any reason is set and No otherwise.
+
+## The Webhook Would Not Save
+
+**What I saw:** I had copied the Discord webhook URL and then pasted a script to save it. The step kept telling me to do the webhook step again, and no file appeared.
+
+**Cause:** My instructions told me to copy the URL and then paste the script. Pasting the script replaced the URL on the clipboard with the script text, so there was nothing valid left to save.
+
+**Fix:** I pasted the script once to define a function called `Save-Webhook`. Then I copied the URL and typed `Save-Webhook`. Typing does not touch the clipboard. It reported the file saved and the clipboard cleared.
 
 ## A Local Model Got the Authentication Wrong
 
