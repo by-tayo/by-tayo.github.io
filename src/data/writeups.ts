@@ -31,6 +31,12 @@ export const labGroups: WriteupGroup[] = [
     links: [{ label: 'GitHub', href: 'https://github.com/by-tayo/netwatch' }],
   },
   {
+    dir: 'sys-exp',
+    title: 'sys-exp',
+    kicker: 'Python · Prometheus · Grafana',
+    summary: 'My host metrics exporter with a security pipeline built around it: a FastAPI exporter with token authentication that is built to be extended, plus windows_exporter, scraped by Prometheus and shown in two Grafana dashboards, all on localhost. Most of the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead.',
+  },
+  {
     dir: 'azure-soc',
     title: 'Azure SOC Lab',
     kicker: 'Microsoft Sentinel · KQL',

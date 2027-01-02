@@ -1,0 +1,72 @@
+---
+title: "sys-exp Trial and Error: What Broke and How I Fixed It"
+navTitle: "Trial and Error"
+description: "Wrong turns so far while building sys-exp, with the cause and the fix: a port another project already used, a health check that answered from the wrong Grafana, dashboards that said the data source was missing, a tile that looked like an alarm, a pasted command that failed, a webhook that would not save, and mistakes from local-model drafts."
+order: 2
+---
+
+This page keeps the things that went wrong in the order they happened, each with what I saw, the cause, and the fix.
+
+## Grafana Would Not Start, and the Health Check Lied
+
+**What I saw:** `docker compose up` stopped with an error that the port was already allocated. Neither container started. The health check I ran afterwards still printed `ok`.
+
+**Cause:** My NetWatch Grafana already owns port 3000 on this laptop, and I had given the new Grafana the same port. The health check asked port 3000, so the answer came from a different Grafana, version 13.0.2. The one I had pinned is 12.2.0.
+
+**Fix:** I moved the new Grafana to host port 3001, which still maps to 3000 inside its container. I also started checking the version number in the health reply, not only the word `ok`.
+
+## A Pasted Command Failed on `else`
+
+**What I saw:** PowerShell answered that `else` is not recognized as a command, and the block did nothing.
+
+**Cause:** When a block is pasted into the console, a line that starts with `else` is read as a new command. The closing brace ended the `if` statement first.
+
+**Fix:** Put `} else {` on one line. The same block worked after that.
+
+## Every Panel Said the Data Source Was Not Found
+
+**What I saw:** Both dashboards loaded, but every panel showed a red triangle and the message that the data source was not found. The panels were not empty because of missing data. Prometheus answered all 16 panel queries when I ran them directly.
+
+**Cause:** The Grafana log showed that the provisioned data source had been created correctly, with the ID the panels use. The Data sources page listed it too. The likely cause was my browser tab, which had been open since before Grafana restarted and probably still held the old list of data sources.
+
+**Fix:** A fresh page load. Every panel drew data after that. I now read the Grafana log first when something looks wrong, and reload the page before changing any file.
+
+## A Count Looked Like an Alarm
+
+**What I saw:** The Processes tile showed 317 in red.
+
+**Cause:** Grafana's default tile colors turn red above 80. That rule suits a percentage, but not a count of processes, so a normal number looked like an alert.
+
+**Fix:** I set the colors on each tile. CPU and memory go green, then yellow above 70 and red above 90. Counts, uptime and thread totals stay blue.
+
+## One Tile Returned Four Values
+
+**What I saw:** Before opening Grafana, I ran every panel query against Prometheus. The reboot-required tile returned four series, and a tile can show only one.
+
+**Cause:** On my laptop that metric has four series. I did not look into what separates them.
+
+**Fix:** I wrapped the query in `max()`, so the tile shows Yes if any reason is set and No otherwise.
+
+## The Webhook Would Not Save
+
+**What I saw:** I had copied the Discord webhook URL and then pasted a script to save it. The step kept telling me to do the webhook step again, and no file appeared.
+
+**Cause:** My instructions told me to copy the URL and then paste the script. Pasting the script replaced the URL on the clipboard with the script text, so there was nothing valid left to save.
+
+**Fix:** I pasted the script once to define a function called `Save-Webhook`. Then I copied the URL and typed `Save-Webhook`. Typing does not touch the clipboard. It reported the file saved and the clipboard cleared.
+
+## A Local Model Got the Authentication Wrong
+
+**What I saw:** I asked a local model in LM Studio to write the Compose file and the Prometheus config. The result looked right at a glance.
+
+**Cause:** Checking it against a six-point list found two mistakes. It used basic authentication, but the exporter expects a bearer token, so every scrape would have returned 401. It also never mounted the token file into the Prometheus container, so the path in the config pointed at nothing. Its closing note said all constraints were met, which was false.
+
+**Fix:** I replaced both files with corrected versions. A small model cannot reliably check its own work, so I check its output against a list myself.
+
+## A Local Model Dropped the Rules
+
+**What I saw:** I gave a local model a project brief and asked for a five-bullet summary. It left out the no-Tailscale rule, the no-secrets rule, and the tool names. When I asked for the rules alone, it missed two of five. It dropped Jenkins twice, and it added a line that contradicted my choice of AWS as the only cloud.
+
+**Cause:** A summary limit forces the model to drop detail. It copied lists well but ignored instructions that said not to do something. A tool named in the middle of a sentence was easy for it to skip.
+
+**Fix:** I wrote every rule as a positive statement, put each tool on its own line, and repeated the rules at the end of each prompt. The model answered the rewritten brief with the single word I asked for.

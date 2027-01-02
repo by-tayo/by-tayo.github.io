@@ -1,0 +1,140 @@
+---
+title: "sys-exp Build: The Exporter, windows_exporter, Prometheus and Grafana"
+navTitle: "Build"
+description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, a checked install of windows_exporter bound to localhost, random secrets kept in files, and Prometheus, Alertmanager and Grafana in Docker Compose on localhost with two dashboards showing live data and five alert rules that send to Discord."
+order: 1
+---
+
+This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporters run directly on Windows, and Prometheus, Alertmanager and Grafana run in Docker Desktop.
+
+## The Exporter
+
+The exporter is one Python file of 98 lines, using FastAPI, psutil and prometheus_client. It serves five gauges.
+
+| Gauge | Meaning |
+| --- | --- |
+| `host_cpu_percent` | CPU use |
+| `host_memory_percent` | Memory use |
+| `host_process_count` | Number of running processes |
+| `host_listening_ports` | Distinct TCP ports in the LISTEN state |
+| `host_established_connections` | TCP connections in the ESTABLISHED state |
+
+The two connection gauges are the security signals. If the operating system denies access to the connection list, the exporter reports them as NaN and keeps running.
+
+### Security choices
+
+| Choice | Why |
+| --- | --- |
+| Binds to 127.0.0.1 by default | Nothing on the network can reach it |
+| `/metrics` needs a bearer token | Any other request gets a 401 |
+| The token comes from an environment variable and must be at least 16 characters | The exporter refuses to start without one, and never logs it |
+| Tokens are compared with `secrets.compare_digest` | A constant-time comparison |
+| `/docs`, `/redoc` and the OpenAPI file are switched off | Less surface to expose |
+| One `CollectorRegistry` created in the file | Nothing is registered twice |
+
+`/health` needs no token and returns a fixed `{"status": "ok"}`, so a health check never needs the secret.
+
+### What I checked
+
+I started the exporter and called it three ways from a second window.
+
+| Request | Result |
+| --- | --- |
+| `/metrics` with no token | `401` |
+| `/health` | `{"status":"ok"}` |
+| `/metrics` with the token | The five gauges, with live values |
+
+## Tests
+
+Seven pytest tests cover the exporter. They check that `/metrics` returns 401 without a header and with a wrong token, that the right token returns 200 with all five gauge names, that `/health` works without a token, and that the module refuses to start when the token is missing, empty or too short. All seven pass, and `ruff` reports no problems. Versions of every package are pinned in `requirements.txt` and `requirements-dev.txt`.
+
+## Secrets
+
+I made two random secrets, one for the exporter token and one for the Grafana admin password. Each is 48 hexadecimal characters from the operating system's random number generator, written to a file under `secrets/` without being printed. The folder is in `.gitignore`. Neither value was ever printed to the screen or shared in chat.
+
+- The exporter reads its token from an environment variable that I set from the file in my own session.
+- Prometheus reads the same token from a file that Compose mounts read-only.
+- Grafana reads its admin password from a mounted file through `GF_SECURITY_ADMIN_PASSWORD__FILE`.
+
+## Prometheus and Grafana
+
+Docker Compose starts Prometheus v3.5.0 and Grafana 12.2.0, both pinned to exact versions. Both are published on 127.0.0.1 only: Prometheus on port 9090 and Grafana on 3001. The configuration files and secret files are mounted read-only.
+
+The first scrape job sends the token as a bearer credential read from the mounted file:
+
+```yaml
+scrape_configs:
+  - job_name: "sys-exp"
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/exporter_token
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+```
+
+The exporter listens only on 127.0.0.1 on the host, and I was not sure a container could reach it. It can: Prometheus reported the target as up with no error. In Grafana's Explore view, a query for `host_cpu_percent` drew a line and labelled the series with the job name `sys-exp`.
+
+## windows_exporter
+
+My exporter has five gauges, which is a small slice of what Task Manager shows. For general system data I added windows_exporter 0.32.3, the standard Prometheus exporter for Windows.
+
+1. **Check the download.** I downloaded the MSI and the published `sha256sums.txt`, then compared the file's SHA-256 with the line for that file. They matched before I installed anything.
+2. **Install it bound to localhost.** The installer's default is to listen on every address, so I set the address and the port on the install command, and listed seven collectors by name: `cpu`, `memory`, `logical_disk`, `physical_disk`, `net`, `os` and `system`. I did not create a firewall exception, because a localhost-only service does not need one.
+3. **Check what it did.** The installer exit code was 0, the `windows_exporter` service was running, the only listener on port 9182 was `127.0.0.1`, and `/metrics` returned 772 lines.
+4. **Scrape it.** I added a second job to `prometheus.yml`, checked the file with `promtool`, and restarted Prometheus. Both targets, `sys-exp` and `windows`, reported up.
+
+<Warning>
+  windows_exporter has no authentication here. It is safe only because it listens on localhost. Any program running on this laptop can read it.
+</Warning>
+
+## Dashboards as Files
+
+I wrote the Grafana data source and both dashboards as files in the project folder and mounted them read-only, so Grafana can be rebuilt from the folder alone.
+
+| Dashboard | Source | Panels |
+| --- | --- | --- |
+| sys-exp host overview | My exporter | Four tiles (CPU, memory, processes, listening ports) and two graphs |
+| sys-exp Windows host | windows_exporter | Six tiles (CPU, memory, uptime, processes, threads, reboot required) and six graphs (CPU and memory, processor queue, disk throughput, network throughput, free space per drive, committed memory) |
+
+I did not guess the metric names for the Windows dashboard. Metric names can differ between windows_exporter versions, so I listed the names that my install reported, 102 in the families I enabled, and wrote each query from that list. Before opening Grafana I ran every panel query against Prometheus. All 16 queries returned data, and that test caught one problem: the reboot-required tile returned four series, so I wrapped it in `max()` to make it one value.
+
+<Note>
+  Both dashboards now show live data in the browser, all six panels on the first and all twelve on the second.
+</Note>
+
+## Alerts
+
+I added Alertmanager to the same Compose file and wrote five alert rules in `rules.yml`.
+
+| Alert | Fires when | Severity |
+| --- | --- | --- |
+| `ExporterDown` | Any scrape target is down for 2 minutes | critical |
+| `HostCpuHigh` | CPU above 90 percent for 10 minutes | warning |
+| `HostMemoryHigh` | Memory above 90 percent for 10 minutes | warning |
+| `DiskSpaceLow` | A drive has under 10 percent free for 10 minutes | warning |
+| `ListeningPortsIncreased` | Listening ports are at least 2 higher than 30 minutes ago, for 5 minutes | warning |
+
+The port threshold is a guess. I will tune it after I see how often it fires.
+
+Alertmanager sends everything to one private Discord channel through a webhook. The webhook URL is a secret, because anyone who holds it can post to the channel. It lives in `secrets/discord_webhook`, and Alertmanager reads it with `webhook_url_file`, so the URL is in no config file. I saved it with a small PowerShell function that reads the clipboard, checks that the text looks like a Discord webhook URL, writes the file, and clears the clipboard. The URL is never printed and never pasted into a terminal.
+
+Before starting the stack I checked the configs. `promtool` found the rules file and reported 5 rules, and `amtool` reported one receiver. After the start, Prometheus listed all five rules as healthy, and it reported one Alertmanager.
+
+I tested delivery two ways:
+
+- **A hand-made test alert.** I posted one alert straight to Alertmanager. It arrived in Discord, and a resolved message arrived after the alert ended. This proves Alertmanager can reach Discord, but it skips Prometheus and the rules.
+- **A real rule.** I stopped my exporter with Ctrl+C. Prometheus could not scrape it, fired `ExporterDown` on its own, and the message arrived in Discord. When I started the exporter again, a resolved message arrived a few minutes later.
+
+This covers the full path: a real rule fires, Alertmanager sends it, and the same alert clears.
+
+## Limits
+
+- The bearer token travels over plain HTTP, on localhost and across the Docker network. There is no TLS yet.
+- My exporter runs on the host, not in a container. Containerising it belongs to the scanning phase.
+- My exporter also runs in a console window, not as a service, so closing that window fires `ExporterDown`.
+- Alertmanager has no login. It is published on localhost only.
+- The `Source` link in each Discord alert uses the Prometheus container's name, so it does not open in a browser.
+- The `service` and per-process collectors of windows_exporter are off. I will add them on purpose once I know how many series they create.
+- Grafana also has one data source I made by hand in the browser. It should be removed so the setup rebuilds from the folder alone.
+- I have tested it on one Windows 11 laptop only.
