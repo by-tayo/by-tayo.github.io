@@ -32,9 +32,9 @@ export const labGroups: WriteupGroup[] = [
   },
   {
     dir: 'sys-exp',
-    title: 'sys-exp Rebuild',
+    title: 'sys-exp',
     kicker: 'Python · Prometheus · Grafana',
-    summary: 'A from-scratch rebuild of my host metrics exporter: a small FastAPI exporter with token authentication, plus windows_exporter, scraped by Prometheus and shown in two Grafana dashboards, all on localhost. Most of the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead.',
+    summary: 'My host metrics exporter with a security pipeline built around it: a small FastAPI exporter with token authentication, plus windows_exporter, scraped by Prometheus and shown in two Grafana dashboards, all on localhost. Most of the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead.',
   },
   {
     dir: 'azure-soc',

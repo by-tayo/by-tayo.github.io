@@ -3,15 +3,14 @@
     "id": "system-information-exporter",
     "order": 0,
     "title": "System Information Exporter",
-    "summary": "Host-level metrics exporter (FastAPI + Prometheus client) exposing CPU, memory, disk, network, process, and GPU stats — scrape-ready for Prometheus/Grafana, with Alertmanager rules and an IsolationForest anomaly detector. Runs per-device across a Tailscale VPN.",
+    "summary": "Host metrics exporter (FastAPI and psutil) with token authentication, scraped by Prometheus alongside windows_exporter and shown in two Grafana dashboards, all on localhost. Built in phases toward alerts to Discord, CI security scanning, Ansible and a single AWS server.",
     "stack": [
       "FastAPI",
       "Prometheus",
       "Grafana",
       "psutil",
-      "scikit-learn",
-      "Docker",
-      "Tailscale"
+      "windows_exporter",
+      "Docker"
     ],
     "links": [
       {
