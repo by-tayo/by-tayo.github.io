@@ -124,11 +124,9 @@ Before starting the stack I checked the configs. `promtool` found the rules file
 I tested delivery two ways:
 
 - **A hand-made test alert.** I posted one alert straight to Alertmanager. It arrived in Discord, and a resolved message arrived after the alert ended. This proves Alertmanager can reach Discord, but it skips Prometheus and the rules.
-- **A real rule.** I stopped my exporter with Ctrl+C. Prometheus could not scrape it, fired `ExporterDown` on its own, and the message arrived in Discord.
+- **A real rule.** I stopped my exporter with Ctrl+C. Prometheus could not scrape it, fired `ExporterDown` on its own, and the message arrived in Discord. When I started the exporter again, a resolved message arrived a few minutes later.
 
-<Note>
-  I have not yet confirmed that `ExporterDown` sends a resolved message once the exporter is running again.
-</Note>
+This covers the full path: a real rule fires, Alertmanager sends it, and the same alert clears.
 
 ## Limits
 
