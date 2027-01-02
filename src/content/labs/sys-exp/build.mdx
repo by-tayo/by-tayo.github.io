@@ -1,11 +1,11 @@
 ---
-title: "sys-exp Build: The Exporter, Prometheus and Grafana"
+title: "sys-exp Build: The Exporter, windows_exporter, Prometheus and Grafana"
 navTitle: "Build"
-description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, random secrets kept in files, and Prometheus and Grafana in Docker Compose on localhost, with the scrape confirmed."
+description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, a checked install of windows_exporter bound to localhost, random secrets kept in files, and Prometheus and Grafana in Docker Compose on localhost with two dashboards showing live data."
 order: 1
 ---
 
-This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporter runs directly on Windows, and Prometheus and Grafana run in Docker Desktop.
+This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporters run directly on Windows, and Prometheus and Grafana run in Docker Desktop.
 
 ## The Exporter
 
@@ -60,7 +60,7 @@ I made two random secrets, one for the exporter token and one for the Grafana ad
 
 Docker Compose starts Prometheus v3.5.0 and Grafana 12.2.0, both pinned to exact versions. Both are published on 127.0.0.1 only: Prometheus on port 9090 and Grafana on 3001. The configuration files and secret files are mounted read-only.
 
-The scrape job sends the token as a bearer credential read from the mounted file:
+The first scrape job sends the token as a bearer credential read from the mounted file:
 
 ```yaml
 scrape_configs:
@@ -75,17 +75,38 @@ scrape_configs:
 
 The exporter listens only on 127.0.0.1 on the host, and I was not sure a container could reach it. It can: Prometheus reported the target as up with no error. In Grafana's Explore view, a query for `host_cpu_percent` drew a line and labelled the series with the job name `sys-exp`.
 
-## Dashboard as Files
+## windows_exporter
 
-I wrote the Grafana data source and a six-panel dashboard as files in the project folder and mounted them read-only, so Grafana can be rebuilt from the folder alone. Four tiles show CPU, memory, process count and listening ports. Two graphs show CPU with memory, and connections with listening ports.
+My exporter has five gauges, which is a small slice of what Task Manager shows. For general system data I added windows_exporter 0.32.3, the standard Prometheus exporter for Windows.
+
+1. **Check the download.** I downloaded the MSI and the published `sha256sums.txt`, then compared the file's SHA-256 with the line for that file. They matched before I installed anything.
+2. **Install it bound to localhost.** The installer's default is to listen on every address, so I set the address and the port on the install command, and listed seven collectors by name: `cpu`, `memory`, `logical_disk`, `physical_disk`, `net`, `os` and `system`. I did not create a firewall exception, because a localhost-only service does not need one.
+3. **Check what it did.** The installer exit code was 0, the `windows_exporter` service was running, the only listener on port 9182 was `127.0.0.1`, and `/metrics` returned 772 lines.
+4. **Scrape it.** I added a second job to `prometheus.yml`, checked the file with `promtool`, and restarted Prometheus. Both targets, `sys-exp` and `windows`, reported up.
+
+<Warning>
+  windows_exporter has no authentication here. It is safe only because it listens on localhost. Any program running on this laptop can read it.
+</Warning>
+
+## Dashboards as Files
+
+I wrote the Grafana data source and both dashboards as files in the project folder and mounted them read-only, so Grafana can be rebuilt from the folder alone.
+
+| Dashboard | Source | Panels |
+| --- | --- | --- |
+| sys-exp host overview | My exporter | Four tiles (CPU, memory, processes, listening ports) and two graphs |
+| sys-exp Windows host | windows_exporter | Six tiles (CPU, memory, uptime, processes, threads, reboot required) and six graphs (CPU and memory, processor queue, disk throughput, network throughput, free space per drive, committed memory) |
+
+I did not guess the metric names for the Windows dashboard. Metric names can differ between windows_exporter versions, so I listed the names that my install reported, 102 in the families I enabled, and wrote each query from that list. Before opening Grafana I ran every panel query against Prometheus. All 16 queries returned data, and that test caught one problem: the reboot-required tile returned four series, so I wrapped it in `max()` to make it one value.
 
 <Note>
-  The files are written and mounted, and Grafana restarted with them. I have not yet checked that all six panels show data, so I am not counting the dashboard as done.
+  Both dashboards now show live data in the browser, all six panels on the first and all twelve on the second.
 </Note>
 
 ## Limits
 
-- The token travels over plain HTTP, on localhost and across the Docker network. There is no TLS yet.
-- The exporter runs on the host, not in a container. Containerising it belongs to the scanning phase.
-- Five metrics are a small slice of what Task Manager shows. I plan to add `windows_exporter` for general system data and keep this exporter for the security signals.
+- The bearer token travels over plain HTTP, on localhost and across the Docker network. There is no TLS yet.
+- My exporter runs on the host, not in a container. Containerising it belongs to the scanning phase.
+- The `service` and per-process collectors of windows_exporter are off. I will add them on purpose once I know how many series they create.
+- Grafana also has one data source I made by hand in the browser. It should be removed so the setup rebuilds from the folder alone.
 - I have tested it on one Windows 11 laptop only.

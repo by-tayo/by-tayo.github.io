@@ -1,7 +1,7 @@
 ---
 title: "sys-exp Trial and Error: What Broke and How I Fixed It"
 navTitle: "Trial and Error"
-description: "Wrong turns so far in the sys-exp rebuild, with the cause and the fix: a port that another project already used and a health check that answered from the wrong Grafana, a pasted command that failed, and two mistakes from local-model drafts."
+description: "Wrong turns so far in the sys-exp rebuild, with the cause and the fix: a port another project already used, a health check that answered from the wrong Grafana, dashboards that said the data source was missing, a tile that looked like an alarm, a pasted command that failed, and mistakes from local-model drafts."
 order: 2
 ---
 
@@ -22,6 +22,30 @@ This page keeps the things that went wrong in the order they happened, each with
 **Cause:** When a block is pasted into the console, a line that starts with `else` is read as a new command. The closing brace ended the `if` statement first.
 
 **Fix:** Put `} else {` on one line. The same block worked after that.
+
+## Every Panel Said the Data Source Was Not Found
+
+**What I saw:** Both dashboards loaded, but every panel showed a red triangle and the message that the data source was not found. The panels were not empty because of missing data. Prometheus answered all 16 panel queries when I ran them directly.
+
+**Cause:** The Grafana log showed that the provisioned data source had been created correctly, with the ID the panels use. The Data sources page listed it too. The likely cause was my browser tab, which had been open since before Grafana restarted and probably still held the old list of data sources.
+
+**Fix:** A fresh page load. Every panel drew data after that. I now read the Grafana log first when something looks wrong, and reload the page before changing any file.
+
+## A Count Looked Like an Alarm
+
+**What I saw:** The Processes tile showed 317 in red.
+
+**Cause:** Grafana's default tile colors turn red above 80. That rule suits a percentage, but not a count of processes, so a normal number looked like an alert.
+
+**Fix:** I set the colors on each tile. CPU and memory go green, then yellow above 70 and red above 90. Counts, uptime and thread totals stay blue.
+
+## One Tile Returned Four Values
+
+**What I saw:** Before opening Grafana, I ran every panel query against Prometheus. The reboot-required tile returned four series, and a tile can show only one.
+
+**Cause:** On my laptop that metric has four series. I did not look into what separates them.
+
+**Fix:** I wrapped the query in `max()`, so the tile shows Yes if any reason is set and No otherwise.
 
 ## A Local Model Got the Authentication Wrong
 
