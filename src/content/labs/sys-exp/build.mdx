@@ -103,6 +103,18 @@ I did not guess the metric names for the Windows dashboard. Metric names can dif
   Both dashboards now show live data in the browser, all six panels on the first and all twelve on the second.
 </Note>
 
+<Frame caption="sys-exp host overview, from my exporter: CPU, memory, process count and listening ports, with the connection graphs below">
+  ![Grafana dashboard sys-exp host overview with four live tiles for CPU, memory, processes and listening ports, and two graphs](./images/host-overview-dashboard.webp)
+</Frame>
+
+<Frame caption="sys-exp Windows host, from windows_exporter: the six tiles and the first two graphs">
+  ![Grafana dashboard sys-exp Windows host with tiles for CPU, memory, uptime, processes, threads and reboot required, plus CPU and memory and processor queue graphs](./images/windows-dashboard-top.webp)
+</Frame>
+
+<Frame caption="The same dashboard further down: disk and network throughput, free space on drive C, and committed memory">
+  ![Grafana dashboard sys-exp Windows host showing disk throughput, network throughput, disk free space by drive and committed memory graphs](./images/windows-dashboard-bottom.webp)
+</Frame>
+
 ## Alerts
 
 I added Alertmanager to the same Compose file and wrote five alert rules in `rules.yml`.
@@ -127,6 +139,14 @@ I tested delivery two ways:
 - **A real rule.** I stopped my exporter with Ctrl+C. Prometheus could not scrape it, fired `ExporterDown` on its own, and the message arrived in Discord. When I started the exporter again, a resolved message arrived a few minutes later.
 
 This covers the full path: a real rule fires, Alertmanager sends it, and the same alert clears.
+
+<Frame caption="ExporterDown firing in my Discord channel after I stopped the exporter">
+  ![Discord message from the SYSEXP app reading FIRING ExporterDown sys-exp, critical, with the job, instance and description labels](./images/discord-exporterdown-firing.webp)
+</Frame>
+
+<Frame caption="The same alert resolved after I started the exporter again">
+  ![Discord message from the SYSEXP app reading RESOLVED ExporterDown sys-exp, critical, with the same labels](./images/discord-exporterdown-resolved.webp)
+</Frame>
 
 ## Limits
 
