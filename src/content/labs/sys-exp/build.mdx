@@ -1,0 +1,91 @@
+---
+title: "sys-exp Build: The Exporter, Prometheus and Grafana"
+navTitle: "Build"
+description: "Phase 1 so far: a 98-line exporter with token authentication and seven passing tests, random secrets kept in files, and Prometheus and Grafana in Docker Compose on localhost, with the scrape confirmed."
+order: 1
+---
+
+This page covers what I built in the first phase and what I checked at each step. It all runs on my Surface Book 3 under Windows 11. The exporter runs directly on Windows, and Prometheus and Grafana run in Docker Desktop.
+
+## The Exporter
+
+The exporter is one Python file of 98 lines, using FastAPI, psutil and prometheus_client. It serves five gauges.
+
+| Gauge | Meaning |
+| --- | --- |
+| `host_cpu_percent` | CPU use |
+| `host_memory_percent` | Memory use |
+| `host_process_count` | Number of running processes |
+| `host_listening_ports` | Distinct TCP ports in the LISTEN state |
+| `host_established_connections` | TCP connections in the ESTABLISHED state |
+
+The two connection gauges are the security signals. If the operating system denies access to the connection list, the exporter reports them as NaN and keeps running.
+
+### Security choices
+
+| Choice | Why |
+| --- | --- |
+| Binds to 127.0.0.1 by default | Nothing on the network can reach it |
+| `/metrics` needs a bearer token | Any other request gets a 401 |
+| The token comes from an environment variable and must be at least 16 characters | The exporter refuses to start without one, and never logs it |
+| Tokens are compared with `secrets.compare_digest` | A constant-time comparison |
+| `/docs`, `/redoc` and the OpenAPI file are switched off | Less surface to expose |
+| One `CollectorRegistry` created in the file | Nothing is registered twice |
+
+`/health` needs no token and returns a fixed `{"status": "ok"}`, so a health check never needs the secret.
+
+### What I checked
+
+I started the exporter and called it three ways from a second window.
+
+| Request | Result |
+| --- | --- |
+| `/metrics` with no token | `401` |
+| `/health` | `{"status":"ok"}` |
+| `/metrics` with the token | The five gauges, with live values |
+
+## Tests
+
+Seven pytest tests cover the exporter. They check that `/metrics` returns 401 without a header and with a wrong token, that the right token returns 200 with all five gauge names, that `/health` works without a token, and that the module refuses to start when the token is missing, empty or too short. All seven pass, and `ruff` reports no problems. Versions of every package are pinned in `requirements.txt` and `requirements-dev.txt`.
+
+## Secrets
+
+I made two random secrets, one for the exporter token and one for the Grafana admin password. Each is 48 hexadecimal characters from the operating system's random number generator, written to a file under `secrets/` without being printed. The folder is in `.gitignore`. Neither value was ever printed to the screen or shared in chat.
+
+- The exporter reads its token from an environment variable that I set from the file in my own session.
+- Prometheus reads the same token from a file that Compose mounts read-only.
+- Grafana reads its admin password from a mounted file through `GF_SECURITY_ADMIN_PASSWORD__FILE`.
+
+## Prometheus and Grafana
+
+Docker Compose starts Prometheus v3.5.0 and Grafana 12.2.0, both pinned to exact versions. Both are published on 127.0.0.1 only: Prometheus on port 9090 and Grafana on 3001. The configuration files and secret files are mounted read-only.
+
+The scrape job sends the token as a bearer credential read from the mounted file:
+
+```yaml
+scrape_configs:
+  - job_name: "sys-exp"
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/exporter_token
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+```
+
+The exporter listens only on 127.0.0.1 on the host, and I was not sure a container could reach it. It can: Prometheus reported the target as up with no error. In Grafana's Explore view, a query for `host_cpu_percent` drew a line and labelled the series with the job name `sys-exp`.
+
+## Dashboard as Files
+
+I wrote the Grafana data source and a six-panel dashboard as files in the project folder and mounted them read-only, so Grafana can be rebuilt from the folder alone. Four tiles show CPU, memory, process count and listening ports. Two graphs show CPU with memory, and connections with listening ports.
+
+<Note>
+  The files are written and mounted, and Grafana restarted with them. I have not yet checked that all six panels show data, so I am not counting the dashboard as done.
+</Note>
+
+## Limits
+
+- The token travels over plain HTTP, on localhost and across the Docker network. There is no TLS yet.
+- The exporter runs on the host, not in a container. Containerising it belongs to the scanning phase.
+- Five metrics are a small slice of what Task Manager shows. I plan to add `windows_exporter` for general system data and keep this exporter for the security signals.
+- I have tested it on one Windows 11 laptop only.

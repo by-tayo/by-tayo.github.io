@@ -1,0 +1,48 @@
+---
+title: "sys-exp Rebuild: A Small Host Exporter With a Security Pipeline Around It"
+navTitle: "Overview"
+description: "I started sys-exp over as a small, tested host metrics exporter with token authentication, scraped by Prometheus and shown in Grafana, all on localhost. Status: the first phase works on one laptop. Alerts, a second host, CI scanning and AWS are still ahead."
+order: 0
+---
+
+I built a first version of sys-exp a while ago and wrote about it in [an article](https://medium.com/@bytayo/system-metrics-exporter-6f951ae555a3). Over time it stopped making sense to me, so I am starting over with a smaller version and building it in phases. Each phase gets tested before the next one starts.
+
+The goal is a project that behaves like something I would run in production: tested, scanned on every change, least privilege, no secrets in code, and monitored. I am also using it to learn DevSecOps and cloud security, so the later phases bring in configuration management, a second CI tool, and one AWS server.
+
+<Note>
+  Only part of the first phase is built. On my laptop, the exporter, Prometheus and Grafana work together and the scrape is confirmed. Alerts to Discord and a second host are not started, and nothing is deployed to the cloud. The table below says exactly where each phase stands.
+</Note>
+
+## Where It Stands
+
+| Phase | What it adds | Status |
+| --- | --- | --- |
+| 1 | Exporter, Prometheus, Grafana, Discord alerts, a second host | Exporter, Prometheus and Grafana done on one host. Dashboard files written, panel check still pending. Alerts and second host not started |
+| 2 | Security checks on every push (gitleaks, Bandit, pip-audit, Trivy, CodeQL), then the same checks in Jenkins | Not started |
+| 3 | An Ansible playbook that deploys the exporter to both hosts | Not started |
+| 4 | One AWS server built with Terraform and scanned with Checkov, reached only through Session Manager | Not started |
+| 5 | Detection with CloudTrail and Wazuh | Not started |
+| 6 | Vulnerability scans of my own hosts with Nessus Essentials | Not started |
+
+## Ground Rules
+
+- Free tools only.
+- AWS is the only cloud.
+- Secrets live in files or environment variables, never in code or the repository.
+- I scan and test only my own machines and my own lab.
+- Private access to the cloud server goes through AWS Session Manager, with no inbound ports, and not through a third-party VPN.
+
+## How It Is Documented
+
+<Steps>
+  <Step title="Build">
+    The exporter, its tests, how the secrets are made, and the Prometheus and Grafana setup, with what I checked at each step.
+
+    → [Build](/labs/sys-exp/build/)
+  </Step>
+  <Step title="Trial and Error">
+    What went wrong so far, with the cause and the fix.
+
+    → [Trial and Error](/labs/sys-exp/trial-and-error/)
+  </Step>
+</Steps>
